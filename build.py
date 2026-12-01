@@ -1,0 +1,361 @@
+#!/usr/bin/env python3
+"""Iowa Game Today: static site builder (code-only, no AI in the loop).
+
+Reads data/config.json + data/games.json, writes the site to dist/,
+and appends an honest run-log line to data/run-log.jsonl.
+
+  python3 build.py              # production build (clean URLs like /football/)
+  python3 build.py --preview    # links end in index.html, for file previews
+  python3 build.py --now 2026-12-01T13:00:00Z   # pretend it's this time (tests)
+"""
+import argparse, json, shutil, sys, hashlib
+from datetime import datetime, timedelta, timezone
+from html import escape
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).parent
+DATA, SRC, DIST = ROOT / "data", ROOT / "src", ROOT / "dist"
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--preview", action="store_true")
+ap.add_argument("--now")
+args = ap.parse_args()
+
+cfg = json.loads((DATA / "config.json").read_text())
+db = json.loads((DATA / "games.json").read_text())
+SOURCES, GAMES = db["sources"], db["games"]
+HOME = ZoneInfo(cfg["home_tz"])
+VIEW = ZoneInfo(cfg["default_viewer_tz"])
+NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
+       else datetime.now(timezone.utc))
+TODAY = NOW.astimezone(HOME).date()
+SPORTS = {s["id"]: s for s in cfg["sports"]}
+SITE = cfg["site_name"]
+BASE_URL = f"https://{cfg['domain']}"
+warnings, errors = [], []
+
+# ---------- helpers ----------
+def e(s): return escape(str(s), quote=True)
+
+def kickoff(g):
+    if not g.get("date") or not g["time"].get("value"): return None
+    d = datetime.fromisoformat(f"{g['date']}T{g['time']['value']}")
+    return d.replace(tzinfo=HOME)
+
+def game_date(g):
+    return datetime.fromisoformat(g["date"]).date() if g.get("date") else None
+
+def clock(dt):
+    """6 PM / 6:30 PM — never 'p.m.'"""
+    h = dt.hour % 12 or 12
+    m = f":{dt.minute:02d}" if dt.minute else ""
+    return f"{h}{m} {'AM' if dt.hour < 12 else 'PM'}"
+
+def day_label(d, long=False):
+    if d is None: return "Date TBA"
+    if d == TODAY: return "Today"
+    if d == TODAY + timedelta(days=1): return "Tomorrow"
+    return d.strftime("%a, %b %-d" + (", %Y" if long else ""))
+
+def time_html(g):
+    k = kickoff(g)
+    if not k: return '<span class="time tba">Time TBA</span>'
+    v = k.astimezone(VIEW)
+    iso = k.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return (f'<span class="time" data-start="{iso}">{clock(v)} {cfg["default_viewer_tz_label"]}'
+            f' <span class="dim">· {clock(k)} {cfg["home_tz_label"]}</span></span>')
+
+def matchup(g):
+    if g["site"] == "away": return f"at {g['opponent']}"
+    if g["site"] == "tba": return g["opponent"]
+    return f"vs. {g['opponent']}"
+
+def title_matchup(g):
+    if g["site"] == "away": return f"Iowa at {g['opponent']}"
+    if g["site"] == "tba": return f"Iowa {g['opponent'].lower()}"
+    return f"Iowa vs. {g['opponent']}"
+
+BADGE = {"confirmed": ("Confirmed", "ok"), "listed": ("Listed · not yet confirmed", "listed"),
+         "tba": ("TBA", "tba"), "conflict": ("Sources disagree", "warn")}
+
+def badge(fact, short=False):
+    label, cls = BADGE.get(fact.get("status", "tba"), BADGE["tba"])
+    if short and cls == "listed": label = "Listed"
+    out = f'<span class="badge {cls}">{e(label)}</span>'
+    if fact.get("changed_from"):
+        out += f' <span class="badge chg">Changed from {e(fact["changed_from"])}</span>'
+    return out
+
+def outlet(g): return g["outlet"].get("value") or "TBA"
+
+def game_path(g):
+    return f"{SPORTS[g['sport']]['slug']}/{g['id'].split('-', 1)[1]}/"
+
+def is_final(g): return "result" in g
+
+def link(root, path):
+    if args.preview: return root + (path + "index.html" if path.endswith("/") or path == "" else path)
+    return "/" + path
+
+def source_links(ids):
+    bits = []
+    for sid in ids:
+        s = SOURCES.get(sid)
+        if not s: errors.append(f"unknown source id {sid}"); continue
+        bits.append(f'<a href="{e(s["url"])}" rel="nofollow noopener" target="_blank">{e(s["label"])}</a>')
+    return ", ".join(bits) or "none yet"
+
+# ---------- page shell ----------
+CSS_V = hashlib.md5((SRC / "styles.css").read_bytes()).hexdigest()[:8]
+
+def page(path, title, desc, body, jsonld=None):
+    depth = path.count("/")
+    root = "../" * depth
+    canon = f"{BASE_URL}/{path}"
+    an = cfg["analytics"]
+    analytics = ""
+    if an.get("umami_website_id"):
+        analytics += f'<script defer src="https://cloud.umami.is/script.js" data-website-id="{e(an["umami_website_id"])}"></script>'
+    if an.get("cloudflare_token"):
+        analytics += f"<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{e(an['cloudflare_token'])}\"}}'></script>"
+    ld = f'<script type="application/ld+json">{json.dumps(jsonld)}</script>' if jsonld else ""
+    nav = "".join(f'<a href="{link(root, s["slug"] + "/")}">{e(s["short"])}</a>' for s in cfg["sports"])
+    html = f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#0b0b0b">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
+<link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
+</head><body>
+<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true"></span>{e(SITE)}</a>
+<span class="indie">Independent fan guide</span></header>
+<nav class="sports" aria-label="Sports">{nav}</nav>
+<main>{body}</main>
+<footer><p>Checked <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
+Channels can change, and we show how sure we are on every game.</p>
+<p><a href="{link(root, 'report/')}">Report a correction</a> · <a href="{link(root, 'about/')}">About</a></p>
+<p class="dim">Not affiliated with the University of Iowa, the Big Ten or any network. We link to where to watch and never host streams.</p></footer>
+<script src="{root}app.js?v={CSS_V}" defer></script>
+</body></html>"""
+    out = DIST / path / "index.html" if path.endswith("/") or path == "" else DIST / path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+    return root
+
+def root_for(path): return "../" * path.count("/")
+
+# ---------- building blocks ----------
+def row(g, root, big=False):
+    s = SPORTS[g["sport"]]
+    if is_final(g):
+        r = g["result"]; wl = "W" if r["iowa"] > r["opp"] else "L"
+        right = f'<span class="score {wl.lower()}">{wl} {r["iowa"]}–{r["opp"]}</span>'
+        meta = f'{day_label(game_date(g))} · scheduled on {e(outlet(g))}'
+    else:
+        tba_cls = " tba" if not g["outlet"].get("value") else ""
+        right = f'<span class="outlet{tba_cls}">{e(outlet(g))}</span>'
+        meta = f'{"" if big else day_label(game_date(g)) + " · "}{time_html(g)}'
+    tag = f' <span class="tag">{e(g["tag"])}</span>' if g.get("tag") else ""
+    badges = "" if is_final(g) or g["outlet"].get("status") == "tba" else f'<div class="badges">{badge(g["outlet"], short=True)}</div>'
+    return f"""<a class="row{' big' if big else ''}" href="{link(root, game_path(g))}">
+<div class="l"><div class="sport">{e(s['name'])}{tag}</div><div class="opp">{e(matchup(g))}</div>
+<div class="meta">{meta}</div>{badges}</div><div class="r">{right}<span class="go" aria-hidden="true">›</span></div></a>"""
+
+upcoming = sorted([g for g in GAMES if g.get("date") and not is_final(g) and game_date(g) >= TODAY],
+                  key=lambda g: (g["date"], g["time"].get("value") or "99"))
+finals = sorted([g for g in GAMES if is_final(g)], key=lambda g: g["date"], reverse=True)
+undated = [g for g in GAMES if not g.get("date")]
+
+# ---------- home ----------
+def build_home():
+    root = ""
+    today = [g for g in upcoming if game_date(g) == TODAY]
+    later = [g for g in upcoming if game_date(g) > TODAY][:8]
+    if today:
+        n = len(today)
+        hero = (f'<h1 class="h">Today <span class="dim">· {TODAY.strftime("%a, %b %-d")}</span></h1>'
+                f'<p class="sub">{n} Iowa game{"s" if n > 1 else ""} today. Tap one for the watch link, radio and sources.</p>'
+                + "".join(row(g, root, big=True) for g in today))
+    else:
+        nxt = upcoming[0] if upcoming else None
+        hero = ('<h1 class="h">No Iowa games today</h1>' +
+                (f'<p class="sub">Next up: {day_label(game_date(nxt), long=True)}</p>' + row(nxt, root, big=True) if nxt else ""))
+        later = upcoming[1:9]
+    body = f"""<section class="glass hero">{hero}</section>
+<section><h2>Coming up</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing scheduled yet.</p>'}</section>
+{''.join(f'<section><h2>Postseason</h2>{row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
+<section><h2>Recent results</h2>{''.join(row(g, root) for g in finals[:3])}</section>
+<section class="glass key"><h2>How sure are we?</h2><ul>
+<li>{badge({'status':'confirmed'})} The broadcaster, or Iowa's own game-day notes, list this exact game.</li>
+<li>{badge({'status':'listed'})} It's on a season schedule, but nobody has confirmed it closer to game time.</li>
+<li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
+<li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li></ul></section>"""
+    page("", f"{SITE}: where to watch the Iowa game today",
+         "What channel is the Iowa game on today? Every Iowa Hawkeyes game with the TV channel, stream and start time, checked and sourced.", body)
+
+# ---------- sport pages ----------
+def build_sport(sid):
+    s = SPORTS[sid]; path = s["slug"] + "/"; root = root_for(path)
+    up = [g for g in upcoming if g["sport"] == sid]
+    fin = [g for g in finals if g["sport"] == sid]
+    und = [g for g in undated if g["sport"] == sid]
+    body = f"""<section class="glass hero"><h1 class="h">Iowa {e(s['name'].lower())} TV schedule <span class="dim">{e(s['season'])}</span></h1>
+<p class="sub">Every game with the channel, stream and start time in your time zone. Tap a game for sources and the watch link.</p></section>
+{''.join(f'<section>{row(g, root, big=True)}<p class="note">{e(g.get("note",""))}</p></section>' for g in und)}
+<section><h2>Upcoming</h2>{''.join(row(g, root) for g in up) or '<p class="dim">No upcoming games listed yet.</p>'}</section>
+{f'<section><h2>Results</h2>{"".join(row(g, root) for g in fin)}</section>' if fin else ''}"""
+    page(path, f"Iowa {s['name'].lower()} TV schedule {s['season']}: channel and streaming for every game | {SITE}",
+         f"Where to watch Iowa Hawkeyes {s['name'].lower()}: the TV channel, stream and start time for every {s['season']} game, checked and sourced.", body)
+
+# ---------- game pages ----------
+def build_game(g):
+    s = SPORTS[g["sport"]]; path = game_path(g); root = root_for(path)
+    d = game_date(g); k = kickoff(g)
+    o = outlet(g)
+    watch = (f'<a class="btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank">Watch on {e(o)}</a>'
+             if g.get("watch_url") and g["outlet"]["status"] == "confirmed" else "")
+    cal = f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics">Add to calendar</a>' if k and not is_final(g) else ""
+    local = ""
+    if o in cfg["local_tv_outlets"]:
+        local = f'<div class="fact"><div class="k">Local TV</div><div class="v">{e(o)} is over the air. The local {e(o)} station carries it in your area. A city-by-city list is coming.</div></div>'
+    radio = cfg["radio"]
+    radio_v = (f'<a href="{e(radio["url"])}" target="_blank" rel="noopener">{e(radio["name"])}</a>' if radio.get("url") else e(radio["name"]))
+    result = ""
+    if is_final(g):
+        r = g["result"]; wl = "Win" if r["iowa"] > r["opp"] else "Loss"
+        result = f'<div class="final">Final: Iowa {r["iowa"]}, {e(g["opponent"])} {r["opp"]} ({wl})</div>'
+    when = f"{day_label(d, long=True)}" if d else "Date TBA"
+    h1 = f"{title_matchup(g)}: where to watch"
+    answer_label = "Scheduled on" if is_final(g) else "Watch on"
+    body = f"""<section class="glass answer">
+<div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
+<h1 class="h">{e(h1)}</h1>
+<div class="when">{e(when)} · {time_html(g)}</div>
+<div class="big-outlet"><span class="k">{answer_label}</span><span class="v">{e(o)}</span></div>
+<div class="badges">{badge(g['outlet'])}</div>{result}
+<div class="actions">{watch}{cal}<button class="btn ghost share" type="button">Share</button></div>
+</section>
+<section class="glass facts"><h2>The details</h2>
+<div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'])}
+<div class="src">Source: {source_links(g['outlet'].get('sources', []))}</div>{f'<div class="note">{e(g["outlet"]["note"])}</div>' if g['outlet'].get('note') else ''}</div></div>
+<div class="fact"><div class="k">Start time</div><div class="v">{time_html(g)} {badge(g['time'])}
+<div class="src">Source: {source_links(g['time'].get('sources', []))}</div>{f'<div class="note">{e(g["time"]["note"])}</div>' if g['time'].get('note') else ''}</div></div>
+<div class="fact"><div class="k">Where</div><div class="v">{e(g['venue'])}</div></div>
+<div class="fact"><div class="k">Radio</div><div class="v">{radio_v}</div></div>{local}
+{f'<p class="note">{e(g["note"])}</p>' if g.get('note') else ''}
+<p class="dim">Something wrong? <a href="{link(root, 'report/')}?game={e(g['id'])}">Report a correction</a> and we'll check it.</p>
+</section>
+<p class="back"><a href="{link(root, s['slug'] + '/')}">‹ Full {e(s['name'].lower())} schedule</a></p>"""
+    desc = (f"What channel is {title_matchup(g)} on? {s['name']}, {when}: "
+            f"{'TV/stream ' + o if o != 'TBA' else 'channel TBA'}"
+            f"{', ' + clock(k) + ' Iowa time' if k else ''}. Checked and sourced.")
+    jsonld = None
+    if d:
+        jsonld = {"@context": "https://schema.org", "@type": "SportsEvent",
+                  "name": f"{title_matchup(g)} ({s['name']})", "sport": s["name"],
+                  "startDate": k.isoformat() if k else g["date"],
+                  "location": {"@type": "Place", "name": g["venue"]},
+                  "eventStatus": "https://schema.org/EventScheduled",
+                  "url": f"{BASE_URL}/{path}"}
+    page(path, f"{title_matchup(g)} {s['name'].lower()}: TV channel and stream, {when} | {SITE}", desc, body, jsonld)
+    if k and not is_final(g): write_ics(g, k, o)
+
+def write_ics(g, k, o):
+    s = SPORTS[g["sport"]]
+    start = k.astimezone(timezone.utc); end = start + timedelta(hours=3 if g["sport"] == "fb" else 2)
+    f = lambda dt: dt.strftime("%Y%m%dT%H%M%SZ")
+    ics = "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{SITE}//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+        f"UID:{g['id']}@{cfg['domain']}",  # stable UID: a changed time updates the event, no duplicate
+        f"DTSTAMP:{f(NOW)}", f"DTSTART:{f(start)}", f"DTEND:{f(end)}",
+        f"SUMMARY:{title_matchup(g)} ({s['short']}) · {o}",
+        f"LOCATION:{g['venue'].replace(',', chr(92) + ',')}",
+        f"DESCRIPTION:Watch on {o}. Channels can change\\, so check {BASE_URL}/{game_path(g)} for the latest.",
+        f"URL:{BASE_URL}/{game_path(g)}", "END:VEVENT", "END:VCALENDAR", ""])
+    p = DIST / "cal" / f"{g['id']}.ics"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(ics)
+
+# ---------- about + report ----------
+def build_about():
+    body = f"""<section class="glass prose"><h1 class="h">About {e(SITE)}</h1>
+<p>Figuring out where the Iowa game is on shouldn't take five Google searches. BTN, FS1, FOX, Peacock, B1G+, ESPN+... it changes every game.</p>
+<p>This site answers one question fast: <b>where can I watch the Iowa game?</b> Every game shows the channel or stream, the start time in your time zone, and <b>how sure we are</b>, with a link to the source.</p>
+<h2>How it works</h2><ul>
+<li>A script checks the schedules every morning, with extra checks on game days.</li>
+<li>Season schedules are a starting point. Closer to game time we look for the broadcaster's listing or Iowa's game-day notes before we call it Confirmed.</li>
+<li>If two current listings disagree, we show both instead of guessing.</li></ul>
+<h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
+<p class="dim">Not affiliated with the University of Iowa, the Big Ten Conference or any network. Team names are used only to identify games.</p></section>"""
+    page("about/", f"About | {SITE}", f"How {SITE} checks where every Iowa game is on.", body)
+
+def build_report():
+    body = """<section class="glass prose"><h1 class="h">Report a correction</h1>
+<p>See a wrong channel or time? Tell us and we'll check it against the broadcaster.</p>
+<form name="correction" method="POST" data-netlify="true" netlify-honeypot="company" class="form">
+<input type="hidden" name="form-name" value="correction"><p class="hp"><label>Leave empty <input name="company"></label></p>
+<label>Which game?<input name="game" id="game" placeholder="e.g. Women's basketball at Drake, Dec 1" required></label>
+<label>What's wrong?<textarea name="issue" rows="3" placeholder="e.g. It's on BTN, not FS1" required></textarea></label>
+<label>Where did you see it? (optional)<input name="source" placeholder="Link or channel guide"></label>
+<label>Email (optional, only if you want a reply)<input type="email" name="email"></label>
+<button class="btn" type="submit">Send</button></form></section>"""
+    page("report/", f"Report a correction | {SITE}", "Tell us about a wrong channel or start time.", body)
+
+def build_extras():
+    urls = [""] + [s["slug"] + "/" for s in cfg["sports"]] + [game_path(g) for g in GAMES] + ["about/"]
+    sm = "".join(f"<url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
+    (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
+    for f in ("styles.css", "app.js"): shutil.copy(SRC / f, DIST / f)
+
+# ---------- checks + run log ----------
+def checks():
+    for g in GAMES:
+        if g["sport"] not in SPORTS: errors.append(f"{g['id']}: unknown sport")
+        k = kickoff(g)
+        if is_final(g) or not g.get("date"): continue
+        d = game_date(g); hrs = (k - NOW).total_seconds() / 3600 if k else None
+        if d == TODAY and g["outlet"]["status"] != "confirmed":
+            warnings.append(f"TODAY {g['id']}: outlet is '{g['outlet']['status']}' ({outlet(g)}), needs a broadcaster or game-notes check")
+        elif d and (d - TODAY).days <= 2 and g["outlet"]["status"] == "tba":
+            warnings.append(f"{g['id']}: outlet still TBA with under 48h to go")
+        if g["outlet"].get("status") == "conflict":
+            warnings.append(f"CONFLICT {g['id']}: needs a human look")
+        if k and hrs is not None and hrs < -4 and not is_final(g):
+            warnings.append(f"{g['id']}: game should be over, no result entered")
+
+def run_log(pages):
+    snap_path = DATA / "last_build.json"
+    prev = json.loads(snap_path.read_text()) if snap_path.exists() else {}
+    snap = {g["id"]: {"time": g["time"].get("value"), "outlet": g["outlet"].get("value"),
+                      "status": g["outlet"].get("status")} for g in GAMES}
+    changes = []
+    for gid, v in snap.items():
+        p = prev.get(gid)
+        if p is None: changes.append(f"new {gid}") if prev else None; continue
+        for f_ in ("time", "outlet", "status"):
+            if p[f_] != v[f_]: changes.append(f"{gid} {f_}: {p[f_]} → {v[f_]}")
+    snap_path.write_text(json.dumps(snap, indent=1))
+    st = [g["outlet"]["status"] for g in GAMES if not is_final(g)]
+    entry = {"run_at": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "result": "failed" if errors else ("partial" if warnings else "ok"),
+             "pages": pages, "games": len(GAMES),
+             "outlets": {k: st.count(k) for k in ("confirmed", "listed", "tba", "conflict")},
+             "changes": changes, "warnings": warnings, "errors": errors,
+             "needs_brent": [w for w in warnings if w.startswith(("CONFLICT", "TODAY"))]}
+    with open(DATA / "run-log.jsonl", "a") as fh: fh.write(json.dumps(entry) + "\n")
+    return entry
+
+# ---------- go ----------
+if DIST.exists(): shutil.rmtree(DIST)
+DIST.mkdir()
+checks()
+build_home()
+for sid in SPORTS: build_sport(sid)
+for g in GAMES: build_game(g)
+build_about(); build_report(); build_extras()
+pages = len(list(DIST.rglob("*.html")))
+entry = run_log(pages)
+print(json.dumps(entry, indent=2))
+sys.exit(1 if errors else 0)

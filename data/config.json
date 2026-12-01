@@ -1,0 +1,19 @@
+{
+  "site_name": "Iowa Game Today",
+  "tagline": "Where to watch every Iowa game. Checked, sourced, no guessing.",
+  "domain": "iowagametoday.com",
+  "home_tz": "America/Chicago",
+  "home_tz_label": "Iowa",
+  "default_viewer_tz": "America/New_York",
+  "default_viewer_tz_label": "ET",
+  "team": "Iowa",
+  "sports": [
+    {"id": "mbb", "slug": "mens-basketball", "name": "Men's basketball", "short": "Men's hoops", "season": "2026–27"},
+    {"id": "wbb", "slug": "womens-basketball", "name": "Women's basketball", "short": "Women's hoops", "season": "2026–27"},
+    {"id": "fb", "slug": "football", "name": "Football", "short": "Football", "season": "2026"}
+  ],
+  "radio": {"name": "Hawkeye Radio Network", "url": ""},
+  "local_tv_outlets": ["FOX", "CBS", "NBC", "ABC"],
+  "analytics": {"umami_website_id": "", "cloudflare_token": ""},
+  "author": {"name": "Brent", "handle": "@bunkrich"}
+}

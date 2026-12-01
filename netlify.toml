@@ -1,0 +1,11 @@
+[build]
+  command = "python3 build.py"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.12"
+
+[[headers]]
+  for = "/cal/*"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
