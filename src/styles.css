@@ -53,6 +53,8 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim)
 .row .r{display:flex;align-items:center;gap:8px;flex:none}
 .outlet{font-weight:800;font-size:15px;color:var(--bg);background:var(--gold);padding:7px 11px;border-radius:10px;white-space:nowrap}
 .outlet.tba{background:var(--glass-2);color:var(--dim)}
+.svc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55)}
+.big-outlet .svc{width:14px;height:14px;margin-right:10px;vertical-align:4px;box-shadow:none}
 .row.big .outlet{font-size:17px;padding:9px 13px}
 .score{font-weight:800;font-size:15px;padding:7px 10px;border-radius:10px;background:var(--glass-2)}
 .score.w{color:var(--gold)}

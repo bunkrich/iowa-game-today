@@ -46,6 +46,13 @@
     });
   });
 
+  // Count key taps (only when Umami is loaded on the real site)
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest && ev.target.closest('[data-track]');
+    if (!t) return;
+    try { if (window.umami) umami.track(t.getAttribute('data-track'), { game: t.getAttribute('data-game') || '' }); } catch (e) {}
+  });
+
   // Prefill the correction form from ?game=
   var g = document.getElementById('game');
   if (g) { var q = new URLSearchParams(location.search).get('game'); if (q) g.value = q; }

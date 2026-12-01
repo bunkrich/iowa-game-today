@@ -89,6 +89,11 @@ def badge(fact, short=False):
 
 def outlet(g): return g["outlet"].get("value") or "TBA"
 
+def svc_dot(name):
+    col = cfg.get("services", {}).get(name)
+    return f'<i class="svc" style="background:{col}" aria-hidden="true"></i>' if col else ""
+
+
 def game_path(g):
     return f"{SPORTS[g['sport']]['slug']}/{g['id'].split('-', 1)[1]}/"
 
@@ -115,10 +120,17 @@ def page(path, title, desc, body, jsonld=None):
     canon = f"{BASE_URL}/{path}"
     an = cfg["analytics"]
     analytics = ""
-    if an.get("umami_website_id"):
-        analytics += f'<script defer src="https://cloud.umami.is/script.js" data-website-id="{e(an["umami_website_id"])}"></script>'
-    if an.get("cloudflare_token"):
-        analytics += f"<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{e(an['cloudflare_token'])}\"}}'></script>"
+    if an.get("cloudflare_token") or an.get("umami_website_id"):
+        hosts = json.dumps(an.get("hosts", [cfg["domain"]]))
+        analytics = ('<script>(()=>{let me=false;try{me=!!localStorage.getItem("umami.disabled")}catch(e){}'
+                     f'if(me||!{hosts}.includes(location.hostname))return;')
+        if an.get("cloudflare_token"):
+            analytics += ('const c=document.createElement("script");c.defer=true;c.src="https://static.cloudflareinsights.com/beacon.min.js";'
+                          f'c.dataset.cfBeacon=JSON.stringify({{token:"{an["cloudflare_token"]}"}});document.head.appendChild(c);')
+        if an.get("umami_website_id"):
+            analytics += ('const s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";'
+                          f's.dataset.websiteId="{an["umami_website_id"]}";s.dataset.domains="{",".join(an.get("hosts", []))}";document.head.appendChild(s);')
+        analytics += '})();</script>'
     ld = f'<script type="application/ld+json">{json.dumps(jsonld)}</script>' if jsonld else ""
     nav = "".join(f'<a href="{link(root, s["slug"] + "/")}">{e(s["short"])}</a>' for s in cfg["sports"])
     html = f"""<!doctype html>
@@ -128,6 +140,7 @@ def page(path, title, desc, body, jsonld=None):
 <link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#0b0b0b">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
+<link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body>
 <header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true"></span>{e(SITE)}</a>
@@ -156,7 +169,7 @@ def row(g, root, big=False):
         meta = f'{day_label(game_date(g))} · scheduled on {e(outlet(g))}'
     else:
         tba_cls = " tba" if not g["outlet"].get("value") else ""
-        right = f'<span class="outlet{tba_cls}">{e(outlet(g))}</span>'
+        right = f'<span class="outlet{tba_cls}">{svc_dot(outlet(g))}{e(outlet(g))}</span>'
         meta = f'{"" if big else day_label(game_date(g)) + " · "}{time_html(g)}'
     tag = f' <span class="tag">{e(g["tag"])}</span>' if g.get("tag") else ""
     badges = "" if is_final(g) or g["outlet"].get("status") == "tba" else f'<div class="badges">{badge(g["outlet"], short=True)}</div>'
@@ -215,9 +228,9 @@ def build_game(g):
     s = SPORTS[g["sport"]]; path = game_path(g); root = root_for(path)
     d = game_date(g); k = kickoff(g)
     o = outlet(g)
-    watch = (f'<a class="btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank">Watch on {e(o)}</a>'
+    watch = (f'<a class="btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g['id'])}">Watch on {e(o)}</a>'
              if g.get("watch_url") and g["outlet"]["status"] == "confirmed" else "")
-    cal = f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics">Add to calendar</a>' if k and not is_final(g) else ""
+    cal = f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g['id']}">Add to calendar</a>' if k and not is_final(g) else ""
     local = ""
     if o in cfg["local_tv_outlets"]:
         local = f'<div class="fact"><div class="k">Local TV</div><div class="v">{e(o)} is over the air. The local {e(o)} station carries it in your area. A city-by-city list is coming.</div></div>'
@@ -234,9 +247,9 @@ def build_game(g):
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <h1 class="h">{e(h1)}</h1>
 <div class="when">{e(when)} · {time_html(g)}</div>
-<div class="big-outlet"><span class="k">{answer_label}</span><span class="v">{e(o)}</span></div>
+<div class="big-outlet"><span class="k">{answer_label}</span><span class="v">{svc_dot(o)}{e(o)}</span></div>
 <div class="badges">{badge(g['outlet'])}</div>{result}
-<div class="actions">{watch}{cal}<button class="btn ghost share" type="button">Share</button></div>
+<div class="actions">{watch}{cal}<button class="btn ghost share" type="button" data-track="share" data-game="{e(g['id'])}">Share</button></div>
 </section>
 <section class="glass facts"><h2>The details</h2>
 <div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'])}
@@ -302,12 +315,27 @@ def build_report():
 <button class="btn" type="submit">Send</button></form></section>"""
     page("report/", f"Report a correction | {SITE}", "Tell us about a wrong channel or start time.", body)
 
+def build_me():
+    body = """<section class="glass prose me"><h1 class="h">Is this me?</h1>
+<p id="mep">Checking this device...</p><button class="btn" id="meb" type="button">...</button>
+<p class="dim">Turn this off on every phone and laptop you use, so your own visits stay out of the stats.</p>
+<p><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Visits on Cloudflare</a></p></section>
+<script>(()=>{const K="umami.disabled",p=document.getElementById("mep"),b=document.getElementById("meb");
+const get=()=>{try{return !!localStorage.getItem(K)}catch(e){return false}};
+const draw=()=>{const off=get();p.textContent=off?"Not counted. Visits from this device are left out of the stats.":"Counted. Visits from this device show up in the stats.";b.textContent=off?"Count this device again":"Don't count this device"};
+b.onclick=()=>{try{get()?localStorage.removeItem(K):localStorage.setItem(K,"1")}catch(e){p.textContent="This browser blocks storage (private mode?), so it can't be excluded."}draw()};draw()})();</script>"""
+    page("me/", f"Is this me? | {SITE}", "Analytics opt-out for this device.", body)
+    meta = DIST / "me" / "index.html"; meta.write_text(meta.read_text().replace("<meta charset", '<meta name="robots" content="noindex,nofollow"><meta charset', 1))
+
 def build_extras():
     urls = [""] + [s["slug"] + "/" for s in cfg["sports"]] + [game_path(g) for g in GAMES] + ["about/"]
     sm = "".join(f"<url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
-    for f in ("styles.css", "app.js"): shutil.copy(SRC / f, DIST / f)
+    for f in ("styles.css", "app.js", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"): shutil.copy(SRC / f, DIST / f)
+    (DIST / "site.webmanifest").write_text(json.dumps({"name": SITE, "short_name": SITE, "start_url": "/", "display": "standalone",
+        "background_color": "#070707", "theme_color": "#070707",
+        "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 
 # ---------- checks + run log ----------
 def checks():
@@ -354,7 +382,7 @@ checks()
 build_home()
 for sid in SPORTS: build_sport(sid)
 for g in GAMES: build_game(g)
-build_about(); build_report(); build_extras()
+build_about(); build_report(); build_me(); build_extras()
 pages = len(list(DIST.rglob("*.html")))
 entry = run_log(pages)
 print(json.dumps(entry, indent=2))

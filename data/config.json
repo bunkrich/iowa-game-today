@@ -8,12 +8,68 @@
   "default_viewer_tz_label": "ET",
   "team": "Iowa",
   "sports": [
-    {"id": "mbb", "slug": "mens-basketball", "name": "Men's basketball", "short": "Men's hoops", "season": "2026–27"},
-    {"id": "wbb", "slug": "womens-basketball", "name": "Women's basketball", "short": "Women's hoops", "season": "2026–27"},
-    {"id": "fb", "slug": "football", "name": "Football", "short": "Football", "season": "2026"}
+    {
+      "id": "mbb",
+      "slug": "mens-basketball",
+      "name": "Men's basketball",
+      "short": "Men's hoops",
+      "season": "2026–27"
+    },
+    {
+      "id": "wbb",
+      "slug": "womens-basketball",
+      "name": "Women's basketball",
+      "short": "Women's hoops",
+      "season": "2026–27"
+    },
+    {
+      "id": "fb",
+      "slug": "football",
+      "name": "Football",
+      "short": "Football",
+      "season": "2026"
+    }
   ],
-  "radio": {"name": "Hawkeye Radio Network", "url": ""},
-  "local_tv_outlets": ["FOX", "CBS", "NBC", "ABC"],
-  "analytics": {"umami_website_id": "", "cloudflare_token": ""},
-  "author": {"name": "Brent", "handle": "@bunkrich"}
+  "radio": {
+    "name": "Hawkeye Radio Network",
+    "url": ""
+  },
+  "local_tv_outlets": [
+    "FOX",
+    "CBS",
+    "NBC",
+    "ABC"
+  ],
+  "analytics": {
+    "cloudflare_token": "49f1c07e9c764d96932f00bf5ebfaffd",
+    "umami_website_id": "",
+    "hosts": [
+      "iowagametoday.com",
+      "www.iowagametoday.com"
+    ]
+  },
+  "author": {
+    "name": "Brent",
+    "handle": "@bunkrich"
+  },
+  "services": {
+    "ESPN+": "#e8253a",
+    "ESPN": "#e8253a",
+    "ESPN2": "#e8253a",
+    "ABC": "#c9c9c9",
+    "Peacock": "#7b61ff",
+    "Peacock/NBCSN": "#7b61ff",
+    "NBC": "#7b61ff",
+    "NBCSN": "#7b61ff",
+    "BTN": "#4d8dff",
+    "B1G+": "#4d8dff",
+    "FOX": "#38bdf8",
+    "FS1": "#38bdf8",
+    "FS2": "#38bdf8",
+    "CBS": "#9ca3af",
+    "CBS Sports Network": "#9ca3af",
+    "TNT": "#f59e0b",
+    "truTV": "#f59e0b",
+    "TBS": "#f59e0b"
+  }
 }
