@@ -42,11 +42,12 @@
   ],
   "analytics": {
     "cloudflare_token": "49f1c07e9c764d96932f00bf5ebfaffd",
-    "umami_website_id": "",
+    "umami_website_id": "cfb9dce1-a6ac-41b5-8f97-0c982d277fe9",
     "hosts": [
       "iowagametoday.com",
       "www.iowagametoday.com"
-    ]
+    ],
+    "_note": "Umami site is shared across BUNKRICH projects (Clubhouse Tonight, North Pole Picks, Iowa Game Today); filter by hostname in the dashboard."
   },
   "author": {
     "name": "Brent",
