@@ -53,6 +53,65 @@
     try { if (window.umami) umami.track(t.getAttribute('data-track'), { game: t.getAttribute('data-game') || '' }); } catch (e) {}
   });
 
+
+  // Game-state look: "Starts in 25 min" → "On now" → "Likely final".
+  // Based on the scheduled start + a typical game length (no live data),
+  // so the label says "On now", not a score. Re-checks every 30 seconds.
+  var subEl = document.querySelector('[data-hero-sub]');
+  var subOrig = subEl ? subEl.textContent : '';
+  function ago(ms) {
+    var m = Math.max(0, Math.round(ms / 60000));
+    return m < 60 ? m + ' min ago' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm ago';
+  }
+  function pillFor(el) {
+    var p = el.querySelector('.state');
+    if (!p) {
+      p = document.createElement('span'); p.className = 'state';
+      if (el.classList.contains('row')) {
+        var line = document.createElement('div'); line.className = 'state-line';
+        line.appendChild(p); el.insertBefore(line, el.firstChild);
+      } else el.insertBefore(p, el.firstChild);
+    }
+    return p;
+  }
+  function tick() {
+    var now = Date.now(), liveRows = [];
+    document.querySelectorAll('[data-live-start]').forEach(function (el) {
+      var st = new Date(el.getAttribute('data-live-start')).getTime();
+      var en = new Date(el.getAttribute('data-live-end')).getTime();
+      if (isNaN(st) || isNaN(en)) return;
+      var state = now >= en ? 'ended' : now >= st ? 'live' : (st - now) <= 3600000 ? 'soon' : '';
+      el.classList.toggle('is-live', state === 'live');
+      el.classList.toggle('is-soon', state === 'soon');
+      el.classList.toggle('is-ended', state === 'ended');
+      if (!state) { var old = el.querySelector('.state-line') || el.querySelector('.state'); if (old) old.remove(); return; }
+      var p = pillFor(el), verb = el.getAttribute('data-verb') || 'Started';
+      if (state === 'live') {
+        p.innerHTML = '<i class="dot" aria-hidden="true"></i>On now <span class="since">· ' + verb + ' ' + ago(now - st) + '</span>';
+        if (el.classList.contains('row') && el.classList.contains('big')) liveRows.push(el);
+      } else if (state === 'soon') {
+        var m = Math.max(1, Math.round((st - now) / 60000));
+        p.textContent = 'Starts in ' + m + ' min';
+      } else {
+        p.textContent = 'Likely final · score coming';
+      }
+      var k = el.querySelector('.big-outlet .k');
+      if (k) k.textContent = state === 'live' ? 'On now · watch on' : state === 'ended' ? 'Aired on' : 'Watch on';
+    });
+    // Live games float to the top of Today, and the subtitle says so
+    liveRows.slice().reverse().forEach(function (r) {
+      var first = r.parentNode.querySelector('.row.big');
+      if (first && first !== r) r.parentNode.insertBefore(r, first);
+    });
+    if (subEl) {
+      var n = liveRows.length;
+      subEl.textContent = n ? (n === 1 ? '1 Iowa game on now.' : n + ' Iowa games on now.') + ' Tap one for the watch link, radio and sources.' : subOrig;
+    }
+  }
+  tick();
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+
   // Prefill the correction form from ?game=
   var g = document.getElementById('game');
   if (g) { var q = new URLSearchParams(location.search).get('game'); if (q) g.value = q; }

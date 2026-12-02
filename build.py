@@ -99,6 +99,20 @@ def game_path(g):
 
 def is_final(g): return "result" in g
 
+# Rough game length, used only to flip the "On now" look in the browser.
+# We don't have live data, so this is a scheduled window, never a score.
+GAME_LEN = {"mbb": timedelta(hours=2, minutes=15), "wbb": timedelta(hours=2, minutes=15),
+            "fb": timedelta(hours=3, minutes=45)}
+
+def window_attrs(g):
+    """data-live-start / data-live-end so app.js can mark a game as on now."""
+    k = kickoff(g)
+    if not k or is_final(g): return ""
+    z = lambda dt: dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    verb = "Kicked off" if g["sport"] == "fb" else "Tipped off"
+    return (f' data-live-start="{z(k)}" data-live-end="{z(k + GAME_LEN.get(g["sport"], timedelta(hours=3)))}"'
+            f' data-verb="{verb}"')
+
 def link(root, path):
     if args.preview: return root + (path + "index.html" if path.endswith("/") or path == "" else path)
     return "/" + path
@@ -173,7 +187,7 @@ def row(g, root, big=False):
         meta = f'{"" if big else day_label(game_date(g)) + " · "}{time_html(g)}'
     tag = f' <span class="tag">{e(g["tag"])}</span>' if g.get("tag") else ""
     badges = "" if is_final(g) or g["outlet"].get("status") == "tba" else f'<div class="badges">{badge(g["outlet"], short=True)}</div>'
-    return f"""<a class="row{' big' if big else ''}" href="{link(root, game_path(g))}">
+    return f"""<a class="row{' big' if big else ''}"{window_attrs(g)} href="{link(root, game_path(g))}">
 <div class="l"><div class="sport">{e(s['name'])}{tag}</div><div class="opp">{e(matchup(g))}</div>
 <div class="meta">{meta}</div>{badges}</div><div class="r">{right}<span class="go" aria-hidden="true">›</span></div></a>"""
 
@@ -189,8 +203,8 @@ def build_home():
     later = [g for g in upcoming if game_date(g) > TODAY][:8]
     if today:
         n = len(today)
-        hero = (f'<h1 class="h">Today <span class="dim">· {TODAY.strftime("%a, %b %-d")}</span></h1>'
-                f'<p class="sub">{n} Iowa game{"s" if n > 1 else ""} today. Tap one for the watch link, radio and sources.</p>'
+        hero = (f'<h1 class="h" data-hero-h>Today <span class="dim">· {TODAY.strftime("%a, %b %-d")}</span></h1>'
+                f'<p class="sub" data-hero-sub>{n} Iowa game{"s" if n > 1 else ""} today. Tap one for the watch link, radio and sources.</p>'
                 + "".join(row(g, root, big=True) for g in today))
     else:
         nxt = upcoming[0] if upcoming else None
@@ -243,7 +257,7 @@ def build_game(g):
     when = f"{day_label(d, long=True)}" if d else "Date TBA"
     h1 = f"{title_matchup(g)}: where to watch"
     answer_label = "Scheduled on" if is_final(g) else "Watch on"
-    body = f"""<section class="glass answer">
+    body = f"""<section class="glass answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <h1 class="h">{e(h1)}</h1>
 <div class="when">{e(when)} · {time_html(g)}</div>

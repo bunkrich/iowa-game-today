@@ -98,6 +98,30 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim)
 
 footer{padding-top:10px;padding-bottom:40px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);margin-top:24px}
 
+/* game state: soon / on now / likely final (set by app.js) */
+:root{--live:#ff4d4f;--live-bg:rgba(255,77,79,.14)}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;padding:4px 9px;border-radius:99px;margin-bottom:8px;color:var(--gold);background:var(--gold-soft)}
+.state .since{font-weight:600;text-transform:none;letter-spacing:0;opacity:.85}
+.answer > .state{margin-bottom:10px}
+.row.is-live,.row.is-soon,.row.is-ended{flex-wrap:wrap;row-gap:0}
+.state-line{flex-basis:100%}
+.row.is-live > .l,.row.is-soon > .l,.row.is-ended > .l{flex:1 1 0}
+.state{white-space:nowrap}
+.state .dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,77,79,.7);animation:pulse 1.6s infinite}
+.is-live .state{color:#fff;background:var(--live-bg);border:1px solid rgba(255,77,79,.45)}
+.row.is-live{background:linear-gradient(180deg,rgba(255,77,79,.10),rgba(255,205,0,.05));border-color:rgba(255,77,79,.55);
+  box-shadow:0 0 0 1px rgba(255,77,79,.18),0 10px 30px rgba(255,77,79,.12)}
+.row.is-live .outlet{box-shadow:0 0 18px rgba(255,205,0,.45)}
+.answer.is-live{border-color:rgba(255,77,79,.5);box-shadow:0 0 0 1px rgba(255,77,79,.18),0 20px 40px rgba(0,0,0,.35)}
+.answer.is-live .big-outlet{border-color:rgba(255,77,79,.45)}
+.row.is-soon{border-color:rgba(255,205,0,.4)}
+.row.is-ended{opacity:.6}
+.row.is-ended .outlet,.is-ended .state{background:var(--glass-2);color:var(--dim)}
+.row.is-ended.big{background:var(--glass);border-color:var(--line)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,79,.7)}70%{box-shadow:0 0 0 7px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+@media (prefers-reduced-motion:reduce){.state .dot{animation:none}}
+
 @media (max-width:420px){
   h1.h{font-size:23px}
   .facts .fact{grid-template-columns:1fr;gap:2px}
