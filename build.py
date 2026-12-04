@@ -71,6 +71,10 @@ def matchup(g):
     if g["site"] == "tba": return g["opponent"]
     return f"vs. {g['opponent']}"
 
+def caps(t):
+    """Title-case each word without str.title()'s "Men'S" problem."""
+    return " ".join(w[:1].upper() + w[1:] for w in t.split())
+
 def title_matchup(g):
     if g["site"] == "away": return f"Iowa at {g['opponent']}"
     if g["site"] == "tba": return f"Iowa {g['opponent'].lower()}"
@@ -154,6 +158,7 @@ def page(path, title, desc, body, jsonld=None):
 <link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#0b0b0b">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
+<meta property="og:image" content="{BASE_URL}/icon-512.png"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary">
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body>
@@ -234,7 +239,8 @@ def build_sport(sid):
 {''.join(f'<section>{row(g, root, big=True)}<p class="note">{e(g.get("note",""))}</p></section>' for g in und)}
 <section><h2>Upcoming</h2>{''.join(row(g, root) for g in up) or '<p class="dim">No upcoming games listed yet.</p>'}</section>
 {f'<section><h2>Results</h2>{"".join(row(g, root) for g in fin)}</section>' if fin else ''}"""
-    page(path, f"Iowa {s['name'].lower()} TV schedule {s['season']}: channel and streaming for every game | {SITE}",
+    # short enough that Google shows the whole title (~60 characters)
+    page(path, f"Iowa {caps(s['name'])} TV Schedule {s['season']} | {SITE}",
          f"Where to watch Iowa Hawkeyes {s['name'].lower()}: the TV channel, stream and start time for every {s['season']} game, checked and sourced.", body)
 
 # ---------- game pages ----------
@@ -285,9 +291,13 @@ def build_game(g):
                   "name": f"{title_matchup(g)} ({s['name']})", "sport": s["name"],
                   "startDate": k.isoformat() if k else g["date"],
                   "location": {"@type": "Place", "name": g["venue"]},
+                  "competitor": [{"@type": "SportsTeam", "name": "Iowa Hawkeyes"},
+                                 {"@type": "SportsTeam", "name": g["opponent"]}],
+                  "description": desc,
                   "eventStatus": "https://schema.org/EventScheduled",
                   "url": f"{BASE_URL}/{path}"}
-    page(path, f"{title_matchup(g)} {s['name'].lower()}: TV channel and stream, {when} | {SITE}", desc, body, jsonld)
+    short_when = d.strftime("%a %b %-d") if d else "Date TBA"
+    page(path, f"{title_matchup(g)} ({caps(s['short'])}): TV Channel, {short_when} | {SITE}", desc, body, jsonld)
     if k and not is_final(g): write_ics(g, k, o)
 
 def write_ics(g, k, o):
