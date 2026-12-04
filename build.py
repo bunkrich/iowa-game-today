@@ -156,6 +156,7 @@ def page(path, title, desc, body, jsonld=None):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#0b0b0b">
+<meta name="google-site-verification" content="cJL3qqfIbMGr_6oLvdKYVmOojydIpRhFA3YKxfK2aZ4">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
 <meta property="og:image" content="{BASE_URL}/icon-512.png"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary">
