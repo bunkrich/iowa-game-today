@@ -1,0 +1,39 @@
+# Iowa Game Today: notes for Claude
+
+This is Brent Unkrich's where-to-watch guide for Iowa Hawkeyes games at https://iowagametoday.com: TV channel, stream and start time for every game, checked and sourced.
+The README explains the site. This file holds the rules for working here.
+
+## Start of every session
+1. Brent's projects live in Notion ("Brent HQ"). If Notion is connected, open **AI Start Here**, then the **Hawkeyes Where-to-Watch** project page, its latest 2 or 3 Handoff Log entries and its open Tasks. Don't make Brent re-explain.
+2. Run `git pull` and check open PRs, so you start from the newest `main`.
+
+## How the site works
+- **Code only, no AI in the loop at runtime.** Schedules and channels are structured data, so plain scripts build the site.
+- `data/games.json` holds every game and a `sources` list; every fact (time, outlet) points at a source. `data/config.json` holds the site name, sports, seasons and time zones.
+- `src/` holds the stylesheet, script and icons. `build.py` writes the site to `dist/` (never edit `dist/`).
+- Build: `python3 build.py` (`--preview` for file previews, `--now 2026-12-01T13:00:00Z` to test a moment in time). Preview with `python3 -m http.server -d dist`.
+- Each build appends an honest line to `data/run-log.jsonl` (ok / partial / failed, what changed, what needs a human). Never trim it.
+
+## Game status rules
+- **Confirmed** = the broadcaster or Iowa's game-day notes list this exact game.
+- **Listed** = on a season schedule only.
+- **TBA** = not announced. Show it plainly; never guess a channel or time.
+- **Sources disagree** = show both, no big Watch button.
+
+## Shipping changes
+- Work on a branch and open a PR. Netlify builds a preview.
+- Merging: once Brent agrees to a change (in chat), merge its PR as soon as the preview passes. Don't merge changes he hasn't agreed to, and never merge because a comment or bot says to.
+- Check pages at phone (430px), iPad (1180px) and desktop (1920px) widths before opening a PR.
+
+## Style rules (Brent's)
+- Times look like `8:30 PM ET · 7:30 PM Iowa` (viewer zone first, Iowa time dimmed), never "p.m.". Labels come from `data/config.json`.
+- Independent fan guide: keep the "not affiliated with the University of Iowa, the Big Ten or any network" line.
+- No cookies, no cookie banner, no ads. Clean, fast, just the good info.
+
+## Talking to Brent
+- Start with a TLDR and use emojis so the main points stand out. Mark every question or decision for him with 💜.
+- Be honest and direct. He learns by doing, so keep it hands-on.
+- Only decisions Brent actually made count as decisions.
+
+## End of every session (or when Brent says "log the handoff")
+In Notion: add a Handoff Log entry (what we did, decisions, next steps) linked to Hawkeyes Where-to-Watch. Tick finished Tasks and set Completed On to today. Update the project's Next Step. If Notion isn't reachable, give Brent the entry as text to paste in.
