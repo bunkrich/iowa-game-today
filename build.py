@@ -47,6 +47,64 @@ def kickoff(g):
 def game_date(g):
     return datetime.fromisoformat(g["date"]).date() if g.get("date") else None
 
+def game_end(g):
+    """Last day of the game or event (multi-day tournaments set end_date)."""
+    return datetime.fromisoformat(g["end_date"]).date() if g.get("end_date") else game_date(g)
+
+def on_day(g, d):
+    return bool(g.get("date")) and game_date(g) <= d <= game_end(g)
+
+# ---------- the rulebook: how sure are we? ----------
+# Code decides a fact's status from its sources and when it was checked, so a
+# hand edit can't call something Confirmed without the evidence behind it.
+#   confirmed = Iowa's game notes list it, OR the network that owns the outlet
+#               lists this exact game, OR two independent listings agree
+#               (aggregators don't count, and a copy of a release isn't independent),
+#               AND we checked it no more than CONFIRM_WINDOW days before the game.
+#   listed    = a value with a source that doesn't meet that bar yet
+#               ("FOX or FS1" style values are never confirmed: not decided yet).
+#   tba       = no value. conflict = two current, specific listings disagree
+#               (needs `alternatives` with their own sources).
+CONFIRM_WINDOW = 14     # days before the game a confirming check still counts
+STALE_DAYS = 2          # a game today/tomorrow whose last check is older than this is stale
+
+def d_(s): return datetime.fromisoformat(s).date() if s else None
+
+def owns(src, value):
+    o = src.get("owns")
+    return src["kind"] == "broadcaster" if o is None else (value in o)
+
+def evidence(g, fact):
+    """Why a fact can be Confirmed, or None. Pure function of sources + outlet."""
+    srcs = [dict(SOURCES[s], id=s) for s in fact.get("sources", []) if s in SOURCES]
+    ov = g["outlet"].get("value")
+    if any(s["kind"] == "official_notes" for s in srcs): return "Iowa's game notes list it"
+    if ov and any(s["kind"] == "broadcaster" and owns(s, ov) for s in srcs):
+        return f"{ov}'s own listing has this game"
+    indep = {s.get("origin", s["id"]) for s in srcs
+             if s["kind"] != "aggregator" and not (s["kind"] == "broadcaster" and not owns(s, ov))}
+    if len(indep) >= 2: return "two independent listings agree"
+    return None
+
+def derive(g, name):
+    f = g[name]; gid = g["id"]
+    if f.get("status") == "conflict":
+        alts = [a for a in f.get("alternatives", []) if a.get("value") and a.get("sources")]
+        if alts and f.get("value") and f.get("sources"): return "conflict", "two current listings disagree"
+        warnings.append(f"RULE {gid} {name}: marked conflict but has no sourced alternative, shown as listed")
+        return ("listed" if f.get("value") else "tba"), None
+    if f.get("value") is None: return "tba", None
+    if not f.get("sources"):
+        warnings.append(f"RULE {gid} {name}: '{f['value']}' has no source")
+        return "listed", None
+    if name == "outlet" and " or " in f["value"]: return "listed", "network not decided yet"
+    why = evidence(g, f); chk = d_(f.get("checked")); gd = game_date(g)
+    if why and chk and gd and chk <= gd and (gd - chk).days <= CONFIRM_WINDOW:
+        return "confirmed", why
+    return "listed", (f"{why}, but our last check was too early to count" if why and chk else None)
+
+def st(fact): return fact.get("_status", "tba")
+
 def clock(dt):
     """6 PM / 6:30 PM — never 'p.m.'"""
     h = dt.hour % 12 or 12
@@ -59,8 +117,18 @@ def day_label(d, long=False):
     if d == TODAY + timedelta(days=1): return "Tomorrow"
     return d.strftime("%a, %b %-d" + (", %Y" if long else ""))
 
+def day_range(g, long=False):
+    """'Sat, Mar 6' or 'Sat, Mar 6 – Sun, Mar 7' for multi-day events."""
+    a, b = game_date(g), game_end(g)
+    if a is None or a == b: return day_label(a, long)
+    if a <= TODAY <= b:
+        end = day_label(b, long)
+        return "Through " + (end.lower() if end == "Tomorrow" else end)
+    return f"{day_label(a)} – {day_label(b, long)}"
+
 def time_html(g):
     k = kickoff(g)
+    if not k and g["time"].get("display"): return f'<span class="time">{e(g["time"]["display"])}</span>'
     if not k: return '<span class="time tba">Time TBA</span>'
     v = k.astimezone(VIEW)
     iso = k.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -68,6 +136,7 @@ def time_html(g):
             f' <span class="dim">· {clock(k)} {cfg["home_tz_label"]}</span></span>')
 
 def matchup(g):
+    if g.get("event"): return g["opponent"]
     if g["site"] == "away": return f"at {g['opponent']}"
     if g["site"] == "tba": return g["opponent"]
     return f"vs. {g['opponent']}"
@@ -77,6 +146,7 @@ def caps(t):
     return " ".join(w[:1].upper() + w[1:] for w in t.split())
 
 def title_matchup(g):
+    if g.get("event"): return f"Iowa at the {g['opponent']}"
     if g["site"] == "away": return f"Iowa at {g['opponent']}"
     if g["site"] == "tba": return f"Iowa {g['opponent'].lower()}"
     return f"Iowa vs. {g['opponent']}"
@@ -85,11 +155,14 @@ BADGE = {"confirmed": ("Confirmed", "ok"), "listed": ("Listed · not yet confirm
          "tba": ("TBA", "tba"), "conflict": ("Sources disagree", "warn")}
 
 def badge(fact, short=False, past=False):
-    label, cls = BADGE.get(fact.get("status", "tba"), BADGE["tba"])
+    label, cls = BADGE.get(fact.get("_status", fact.get("status", "tba")), BADGE["tba"])
     if short and cls == "listed": label = "Listed"
     if past and cls == "listed": label = "As listed before the game"
+    if past and cls == "ok": label = "Confirmed before the game"
     out = f'<span class="badge {cls}">{e(label)}</span>'
-    if fact.get("changed_from"):
+    if fact.get("_stale"): out += ' <span class="badge warn">Needs a fresh check</span>'
+    chg_on = d_(fact.get("changed_on"))
+    if fact.get("changed_from") and (chg_on is None or (TODAY - chg_on).days <= 2):
         out += f' <span class="badge chg">Changed from {e(fact["changed_from"])}</span>'
     return out
 
@@ -106,29 +179,34 @@ def game_path(g):
 def is_final(g): return "result" in g
 
 def is_past(g):
-    """Dated before today and no score entered yet."""
-    return bool(g.get("date")) and not is_final(g) and game_date(g) < TODAY
+    """Ended before today and no score entered yet."""
+    return bool(g.get("date")) and not is_final(g) and game_end(g) < TODAY
 
 def score_text(g):
-    r = g["result"]; ot = f' ({r["ot"]})' if r.get("ot") else ""
+    r = g["result"]
+    if r.get("text"): return r["text"]
+    ot = f' ({r["ot"]})' if r.get("ot") else ""
     return f'{r["iowa"]}–{r["opp"]}{ot}'
 
+def scored(g): return is_final(g) and "iowa" in g["result"]
+
 def record(games):
-    w = sum(1 for g in games if is_final(g) and g["result"]["iowa"] > g["result"]["opp"])
-    l = sum(1 for g in games if is_final(g) and g["result"]["iowa"] < g["result"]["opp"])
+    w = sum(1 for g in games if scored(g) and g["result"]["iowa"] > g["result"]["opp"])
+    l = sum(1 for g in games if scored(g) and g["result"]["iowa"] < g["result"]["opp"])
     return w, l
 
 # Rough game length, used only to flip the "On now" look in the browser.
 # We don't have live data, so this is a scheduled window, never a score.
 GAME_LEN = {"mbb": timedelta(hours=2, minutes=15), "wbb": timedelta(hours=2, minutes=15),
-            "fb": timedelta(hours=3, minutes=45)}
+            "fb": timedelta(hours=3, minutes=45), "wr": timedelta(hours=2, minutes=30)}
+VERB = {"fb": "Kicked off", "mbb": "Tipped off", "wbb": "Tipped off"}
 
 def window_attrs(g):
     """data-live-start / data-live-end so app.js can mark a game as on now."""
     k = kickoff(g)
     if not k or is_final(g): return ""
     z = lambda dt: dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    verb = "Kicked off" if g["sport"] == "fb" else "Tipped off"
+    verb = VERB.get(g["sport"], "Started")
     return (f' data-live-start="{z(k)}" data-live-end="{z(k + GAME_LEN.get(g["sport"], timedelta(hours=3)))}"'
             f' data-verb="{verb}"')
 
@@ -204,25 +282,28 @@ def root_for(path): return "../" * path.count("/")
 def row(g, root, big=False):
     s = SPORTS[g["sport"]]
     if is_final(g):
-        r = g["result"]; wl = "W" if r["iowa"] > r["opp"] else "L"
-        right = f'<span class="score {wl.lower()}">{wl} {score_text(g)}</span>'
+        r = g["result"]
+        if scored(g):
+            wl = "W" if r["iowa"] > r["opp"] else "L"
+            right = f'<span class="score {wl.lower()}">{wl} {e(score_text(g))}</span>'
+        else: right = f'<span class="score">{e(score_text(g))}</span>'
         aired = f' · scheduled on {e(outlet(g))}' if g["outlet"].get("value") else ""
-        meta = f'{day_label(game_date(g))}{aired}'
+        meta = f'{day_range(g)}{aired}'
     elif is_past(g):
-        right = '<span class="score pending">Final · score coming</span>'
+        right = f'<span class="score pending">{"Done · results coming" if g.get("event") else "Final · score coming"}</span>'
         aired = f' · scheduled on {e(outlet(g))}' if g["outlet"].get("value") else ""
-        meta = f'{day_label(game_date(g))}{aired}'
+        meta = f'{day_range(g)}{aired}'
     else:
         tba_cls = " tba" if not g["outlet"].get("value") else ""
         right = f'<span class="outlet{tba_cls}">{svc_dot(outlet(g))}{e(outlet(g))}</span>'
-        meta = f'{"" if big else day_label(game_date(g)) + " · "}{time_html(g)}'
+        meta = f'{"" if big and not g.get("end_date") else day_range(g) + " · "}{time_html(g)}'
     tag = f' <span class="tag">{e(g["tag"])}</span>' if g.get("tag") else ""
-    badges = "" if is_final(g) or is_past(g) or g["outlet"].get("status") == "tba" else f'<div class="badges">{badge(g["outlet"], short=True)}</div>'
+    badges = "" if is_final(g) or is_past(g) or st(g["outlet"]) == "tba" else f'<div class="badges">{badge(g["outlet"], short=True)}</div>'
     return f"""<a class="row{' big' if big else ''}"{window_attrs(g)} href="{link(root, game_path(g))}">
 <div class="l"><div class="sport">{e(s['name'])}{tag}</div><div class="opp">{e(matchup(g))}</div>
 <div class="meta">{meta}</div>{badges}</div><div class="r">{right}<span class="go" aria-hidden="true">›</span></div></a>"""
 
-upcoming = sorted([g for g in GAMES if g.get("date") and not is_final(g) and game_date(g) >= TODAY],
+upcoming = sorted([g for g in GAMES if g.get("date") and not is_final(g) and game_end(g) >= TODAY],
                   key=lambda g: (g["date"], g["time"].get("value") or "99"))
 finals = sorted([g for g in GAMES if is_final(g) or is_past(g)], key=lambda g: (g["date"], g["time"].get("value") or ""), reverse=True)
 undated = [g for g in GAMES if not g.get("date")]
@@ -230,9 +311,9 @@ undated = [g for g in GAMES if not g.get("date")]
 # ---------- home ----------
 def build_home():
     root = ""
-    today = sorted([g for g in GAMES if g.get("date") and game_date(g) == TODAY],
+    today = sorted([g for g in GAMES if on_day(g, TODAY)],
                    key=lambda g: (is_final(g), g["time"].get("value") or "99"))
-    later = [g for g in upcoming if game_date(g) > TODAY][:8]
+    later = [g for g in upcoming if not on_day(g, TODAY)][:8]
     if today:
         n = len(today)
         left = [g for g in today if not is_final(g)]
@@ -242,22 +323,22 @@ def build_home():
                 f'<p class="sub" data-hero-sub>{sub}</p>'
                 + "".join(row(g, root, big=True) for g in today))
         if not left and upcoming:
-            nxt = next((g for g in upcoming if game_date(g) > TODAY), None)
+            nxt = next((g for g in upcoming if not on_day(g, TODAY)), None)
             if nxt:
-                hero += f'<p class="sub next">Next up: {day_label(game_date(nxt), long=True)}</p>' + row(nxt, root, big=True)
-                later = [g for g in upcoming if game_date(g) > TODAY][1:9]
+                hero += f'<p class="sub next">Next up: {day_range(nxt, long=True)}</p>' + row(nxt, root, big=True)
+                later = [g for g in upcoming if not on_day(g, TODAY)][1:9]
     else:
         nxt = upcoming[0] if upcoming else None
         hero = ('<h1 class="h">No Iowa games today</h1>' +
-                (f'<p class="sub">Next up: {day_label(game_date(nxt), long=True)}</p>' + row(nxt, root, big=True) if nxt else ""))
+                (f'<p class="sub">Next up: {day_range(nxt, long=True)}</p>' + row(nxt, root, big=True) if nxt else ""))
         later = upcoming[1:9]
     body = f"""<section class="glass hero">{hero}</section>
 <section><h2>Coming up</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing scheduled yet.</p>'}</section>
 {''.join(f'<section><h2>Postseason</h2>{row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
-<section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if game_date(f) != TODAY][:5])}</section>
+<section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:5])}</section>
 <section class="glass key"><h2>How sure are we?</h2><ul>
-<li>{badge({'status':'confirmed'})} The broadcaster, or Iowa's own game-day notes, list this exact game.</li>
-<li>{badge({'status':'listed'})} It's on a season schedule, but nobody has confirmed it closer to game time.</li>
+<li>{badge({'status':'confirmed'})} The network airing it, or Iowa's game-week notes, list this exact game, and we checked within two weeks of it.</li>
+<li>{badge({'status':'listed'})} It's on a season schedule or TV release. We confirm it closer to game time.</li>
 <li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
 <li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li></ul></section>"""
     page("", f"{SITE}: where to watch the Iowa game today",
@@ -289,7 +370,7 @@ def build_game(g):
     d = game_date(g); k = kickoff(g)
     o = outlet(g)
     watch = (f'<a class="btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g['id'])}">Watch on {e(o)}</a>'
-             if g.get("watch_url") and g["outlet"]["status"] == "confirmed" and not (is_final(g) or is_past(g)) else "")
+             if g.get("watch_url") and st(g["outlet"]) == "confirmed" and not (is_final(g) or is_past(g)) else "")
     cal = f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g['id']}">Add to calendar</a>' if k and not is_final(g) and not is_past(g) else ""
     local = ""
     if o in cfg["local_tv_outlets"] and not (is_final(g) or is_past(g)):
@@ -304,7 +385,7 @@ def build_game(g):
                   f'<div class="src">Score source: {source_links(r.get("sources", []))}</div>')
     elif is_past(g):
         result = '<div class="final pending">Final score coming. We add it after we check it.</div>'
-    when = f"{day_label(d, long=True)}" if d else "Date TBA"
+    when = day_range(g, long=True) if d else "Date TBA"
     done = is_final(g) or is_past(g)
     h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
     answer_label = "Scheduled on" if done else "Watch on"
@@ -318,9 +399,9 @@ def build_game(g):
 </section>
 <section class="glass facts"><h2>The details</h2>
 <div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'], past=done)}
-<div class="src">Source: {source_links(g['outlet'].get('sources', []))}</div>{f'<div class="note">{e(g["outlet"]["note"])}</div>' if g['outlet'].get('note') else ''}</div></div>
-<div class="fact"><div class="k">Start time</div><div class="v">{time_html(g)} {badge(g['time'], past=done)}
-<div class="src">Source: {source_links(g['time'].get('sources', []))}</div>{f'<div class="note">{e(g["time"]["note"])}</div>' if g['time'].get('note') else ''}</div></div>
+{fact_meta(g['outlet'])}</div></div>
+<div class="fact"><div class="k">Start time</div><div class="v">{time_html(g)} {'' if g['time'].get('display') else badge(g['time'], past=done)}
+{fact_meta(g['time'])}</div></div>
 <div class="fact"><div class="k">Where</div><div class="v">{e(g['venue'])}</div></div>
 <div class="fact"><div class="k">Radio</div><div class="v">{radio_v}</div></div>{local}
 {f'<p class="note">{e(g["note"])}</p>' if g.get('note') else ''}
@@ -335,6 +416,7 @@ def build_game(g):
         jsonld = {"@context": "https://schema.org", "@type": "SportsEvent",
                   "name": f"{title_matchup(g)} ({s['name']})", "sport": s["name"],
                   "startDate": k.isoformat() if k else g["date"],
+                  **({"endDate": g["end_date"]} if g.get("end_date") else {}),
                   "location": {"@type": "Place", "name": g["venue"]},
                   "competitor": [{"@type": "SportsTeam", "name": "Iowa Hawkeyes"},
                                  {"@type": "SportsTeam", "name": g["opponent"]}],
@@ -346,6 +428,18 @@ def build_game(g):
                   "url": f"{BASE_URL}/{path}"}
     page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b])
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
+
+def fact_meta(f):
+    """Source links, why it has its badge, when we last checked, any other listing."""
+    out = f'<div class="src">Source: {source_links(f.get("sources", []))}</div>'
+    bits = []
+    if f.get("_why"): bits.append(f["_why"][:1].upper() + f["_why"][1:])
+    if f.get("checked"): bits.append(f"last checked {d_(f['checked']).strftime('%b %-d')}")
+    if bits: out += f'<div class="src">{e(" · ".join(bits))}</div>'
+    for a in f.get("alternatives", []) if f.get("_status") == "conflict" else []:
+        out += f'<div class="note">Also listed: {e(a["value"])} ({source_links(a.get("sources", []))})</div>'
+    if f.get("note"): out += f'<div class="note">{e(f["note"])}</div>'
+    return out
 
 def game_title(g, s, d, done):
     """Under ~60 characters so Google shows all of it. Google adds the site name itself."""
@@ -362,7 +456,7 @@ def crumbs(path, s, name):
 
 def write_ics(g, k, o):
     s = SPORTS[g["sport"]]
-    start = k.astimezone(timezone.utc); end = start + timedelta(hours=3 if g["sport"] == "fb" else 2)
+    start = k.astimezone(timezone.utc); end = start + timedelta(hours={"fb": 3, "wr": 2.5}.get(g["sport"], 2))
     f = lambda dt: dt.strftime("%Y%m%dT%H%M%SZ")
     ics = "\r\n".join([
         "BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:-//{SITE}//EN", "METHOD:PUBLISH", "BEGIN:VEVENT",
@@ -380,7 +474,7 @@ def build_about():
 <p>Figuring out where the Iowa game is on shouldn't take five Google searches. BTN, FS1, FOX, Peacock, B1G+, ESPN+... it changes every game.</p>
 <p>This site answers one question fast: <b>where can I watch the Iowa game?</b> Every game shows the channel or stream, the start time in your time zone, and <b>how sure we are</b>, with a link to the source.</p>
 <h2>How it works</h2><ul>
-<li>Right now each game is entered by hand from Iowa's schedules and TV announcements, the broadcasters' own listings and news reports, with a link to every source. Automatic checks are on the way.</li>
+<li>Football, men's and women's basketball and wrestling: every Iowa game that's on TV or a main streaming service. Each one is entered by hand from Iowa's schedules and TV releases, the networks' own listings and news reports, with a link to every source. Automatic checks are on the way.</li>
 <li>The site rebuilds every night, so "Today" always means today.</li>
 <li>Season schedules are a starting point. Closer to game time we look for the broadcaster's listing or Iowa's game-day notes before we call it Confirmed.</li>
 <li>If two current listings disagree, we show both instead of guessing.</li></ul>
@@ -429,6 +523,27 @@ def build_extras():
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 
 # ---------- checks + run log ----------
+def apply_rules():
+    """Work out every fact's status from its evidence (see the rulebook above)."""
+    seen, keys = set(), set()
+    for g in GAMES:
+        if g["id"] in seen: errors.append(f"duplicate game id {g['id']}")
+        seen.add(g["id"])
+        key = (g["sport"], g.get("date"), g["opponent"])
+        if g.get("date") and key in keys: errors.append(f"duplicate game {key}")
+        keys.add(key)
+        for name in ("time", "outlet"):
+            f = g[name]
+            f["_status"], f["_why"] = derive(g, name)
+            if f.get("status") == "confirmed" and f["_status"] != "confirmed":
+                warnings.append(f"RULE {g['id']} {name}: data says confirmed, evidence doesn't back it, shown as {f['_status']}")
+            for sid in f.get("sources", []) + [s for a in f.get("alternatives", []) for s in a.get("sources", [])]:
+                if sid not in SOURCES: errors.append(f"unknown source id {sid}")
+        if g.get("end_date") and g.get("date") and g["end_date"] < g["date"]:
+            errors.append(f"{g['id']}: end_date before date")
+        if is_final(g) and g.get("date") and game_date(g) > TODAY and not args.now:  # --now replays use today's data
+            errors.append(f"{g['id']}: has a result but hasn't been played yet")
+
 def checks():
     for g in GAMES:
         if is_final(g):
@@ -439,20 +554,28 @@ def checks():
         k = kickoff(g)
         if is_final(g) or not g.get("date"): continue
         d = game_date(g); hrs = (k - NOW).total_seconds() / 3600 if k else None
-        if d == TODAY and g["outlet"]["status"] != "confirmed":
-            warnings.append(f"TODAY {g['id']}: outlet is '{g['outlet']['status']}' ({outlet(g)}), needs a broadcaster or game-notes check")
-        elif d and (d - TODAY).days <= 2 and g["outlet"]["status"] == "tba":
+        o = g["outlet"]; os_ = st(o)
+        if on_day(g, TODAY) and os_ != "confirmed":
+            warnings.append(f"TODAY {g['id']}: outlet is '{os_}' ({outlet(g)}), needs a broadcaster or game-notes check")
+        elif d and 0 <= (d - TODAY).days <= 2 and os_ == "tba":
             warnings.append(f"{g['id']}: outlet still TBA with under 48h to go")
-        if g["outlet"].get("status") == "conflict":
+        if d and 0 <= (d - TODAY).days <= 1 and os_ != "tba":
+            chk = d_(o.get("checked"))
+            if chk is None or (TODAY - chk).days > STALE_DAYS:
+                o["_stale"] = os_ == "confirmed"   # only flag on the page what we'd otherwise call Confirmed
+                warnings.append(f"STALE {g['id']}: outlet last checked {chk or 'never'}, recheck before the game")
+        if os_ == "conflict":
             warnings.append(f"CONFLICT {g['id']}: needs a human look")
-        if k and hrs is not None and hrs < -4 and not is_final(g):
+        end = (k + GAME_LEN.get(g["sport"], timedelta(hours=3))) if k else None
+        if g.get("end_date"): end = datetime.combine(game_end(g), datetime.max.time(), HOME)
+        if end and end < NOW - timedelta(hours=2) and not g.get("event"):
             warnings.append(f"{g['id']}: game should be over, no result entered")
 
 def run_log(pages):
     snap_path = DATA / "last_build.json"
     prev = json.loads(snap_path.read_text()) if snap_path.exists() else {}
     snap = {g["id"]: {"time": g["time"].get("value"), "outlet": g["outlet"].get("value"),
-                      "status": g["outlet"].get("status"),
+                      "status": st(g["outlet"]),
                       "result": score_text(g) if is_final(g) else None} for g in GAMES}
     changes = []
     for gid, v in snap.items():
@@ -461,13 +584,18 @@ def run_log(pages):
         for f_ in ("time", "outlet", "status", "result"):
             if p.get(f_) != v[f_]: changes.append(f"{gid} {f_}: {p[f_]} → {v[f_]}")
     snap_path.write_text(json.dumps(snap, indent=1))
-    st = [g["outlet"]["status"] for g in GAMES if not is_final(g)]
+    sts = [st(g["outlet"]) for g in GAMES if not is_final(g)]
+    soon = [g for g in upcoming if (game_date(g) - TODAY).days <= 14]
     entry = {"run_at": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
              "result": "failed" if errors else ("partial" if warnings else "ok"),
              "pages": pages, "games": len(GAMES),
              "by_sport": {sid: sum(1 for g in GAMES if g["sport"] == sid) for sid in SPORTS},
              "finals": sum(1 for g in GAMES if is_final(g)),
-             "outlets": {k: st.count(k) for k in ("confirmed", "listed", "tba", "conflict")},
+             "outlets": {k: sts.count(k) for k in ("confirmed", "listed", "tba", "conflict")},
+             "next_14_days": {"games": len(soon), "confirmed": sum(st(g["outlet"]) == "confirmed" for g in soon),
+                              "tba": sum(st(g["outlet"]) == "tba" for g in soon)},
+             "rule_flags": sum(w.startswith("RULE") for w in warnings),
+             "stale": sum(w.startswith("STALE") for w in warnings),
              "changes": changes, "warnings": warnings, "errors": errors,
              "needs_brent": [w for w in warnings if w.startswith(("CONFLICT", "TODAY"))]}
     with open(DATA / "run-log.jsonl", "a") as fh: fh.write(json.dumps(entry) + "\n")
@@ -476,6 +604,7 @@ def run_log(pages):
 # ---------- go ----------
 if DIST.exists(): shutil.rmtree(DIST)
 DIST.mkdir()
+apply_rules()
 checks()
 build_home()
 for sid in SPORTS: build_sport(sid)
