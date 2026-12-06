@@ -340,7 +340,8 @@ def build_home():
 <li>{badge({'status':'confirmed'})} The network airing it, or Iowa's game-week notes, list this exact game, and we checked within two weeks of it.</li>
 <li>{badge({'status':'listed'})} It's on a season schedule or TV release. We confirm it closer to game time.</li>
 <li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
-<li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li></ul></section>"""
+<li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li>
+<li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul></section>"""
     page("", f"{SITE}: where to watch the Iowa game today",
          "What channel is the Iowa game on today? Every Iowa Hawkeyes game with the TV channel, stream and start time, with a source for each.", body,
          {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": f"{BASE_URL}/",
