@@ -283,7 +283,7 @@ def build_game(g):
              if g.get("watch_url") and g["outlet"]["status"] == "confirmed" and not (is_final(g) or is_past(g)) else "")
     cal = f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g['id']}">Add to calendar</a>' if k and not is_final(g) and not is_past(g) else ""
     local = ""
-    if o in cfg["local_tv_outlets"]:
+    if o in cfg["local_tv_outlets"] and not (is_final(g) or is_past(g)):
         local = f'<div class="fact"><div class="k">Local TV</div><div class="v">{e(o)} is over the air. The local {e(o)} station carries it in your area. A city-by-city list is coming.</div></div>'
     radio = cfg["radio"]
     radio_v = (f'<a href="{e(radio["url"])}" target="_blank" rel="noopener">{e(radio["name"])}</a>' if radio.get("url") else e(radio["name"]))
@@ -296,8 +296,8 @@ def build_game(g):
     elif is_past(g):
         result = '<div class="final pending">Final score coming. We add it after we check it.</div>'
     when = f"{day_label(d, long=True)}" if d else "Date TBA"
-    h1 = f"{title_matchup(g)}: where to watch"
     done = is_final(g) or is_past(g)
+    h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
     answer_label = "Scheduled on" if done else "Watch on"
     body = f"""<section class="glass answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
