@@ -1,0 +1,53 @@
+# Nightly rebuild + honest run log.
+# The site works out "Today" when it builds, so it needs a fresh build each day.
+# This job runs build.py (checks + run-log line), commits the run log to main,
+# and that push makes Netlify rebuild and deploy the site with the new date.
+name: Nightly rebuild
+
+on:
+  schedule:
+    - cron: "10 6 * * *"   # 12:10 AM Iowa time in winter, 1:10 AM in summer (GitHub can run it a little late)
+  workflow_dispatch:        # "Run workflow" button for a rebuild on demand
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and write the run log
+        id: build
+        run: |
+          set +e
+          python3 build.py > build-output.json
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          e = json.load(open("build-output.json"))
+          print(f"### Run {e['run_at']}: {e['result']}")
+          print(f"- Pages: {e['pages']} · games: {e['games']} · finals: {e['finals']}")
+          print(f"- Channels: {e['outlets']}")
+          for k in ("changes", "warnings", "errors", "needs_brent"):
+              if e[k]:
+                  print(f"- **{k}**: " + "; ".join(e[k]))
+          PY
+      - name: Commit the run log (this push triggers the Netlify deploy)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/run-log.jsonl data/last_build.json
+          result=$(python3 -c "import json;print(json.load(open('build-output.json'))['result'])")
+          git commit -m "Nightly run log: ${result}" || exit 0
+          git pull --rebase --quiet && git push
+      - name: Fail the job if the build found errors
+        if: steps.build.outputs.status != '0'
+        run: exit 1

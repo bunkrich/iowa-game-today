@@ -9,6 +9,7 @@ and appends an honest run-log line to data/run-log.jsonl.
   python3 build.py --now 2026-12-01T13:00:00Z   # pretend it's this time (tests)
 """
 import argparse, json, shutil, sys, hashlib
+from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -146,9 +147,9 @@ def source_links(ids):
 # ---------- page shell ----------
 CSS_V = hashlib.md5((SRC / "styles.css").read_bytes()).hexdigest()[:8]
 
-def page(path, title, desc, body, jsonld=None):
+def page(path, title, desc, body, jsonld=None, noindex=False):
     depth = path.count("/")
-    root = "../" * depth
+    root = "/" if path == "404.html" else "../" * depth  # a 404 can be served at any depth
     canon = f"{BASE_URL}/{path}"
     an = cfg["analytics"]
     analytics = ""
@@ -163,26 +164,31 @@ def page(path, title, desc, body, jsonld=None):
             analytics += ('const s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";'
                           f's.dataset.websiteId="{an["umami_website_id"]}";s.dataset.domains="{",".join(an.get("hosts", []))}";document.head.appendChild(s);')
         analytics += '})();</script>'
-    ld = f'<script type="application/ld+json">{json.dumps(jsonld)}</script>' if jsonld else ""
-    nav = "".join(f'<a href="{link(root, s["slug"] + "/")}">{e(s["short"])}</a>' for s in cfg["sports"])
+    blocks = jsonld if isinstance(jsonld, list) else ([jsonld] if jsonld else [])
+    ld = "".join(f'<script type="application/ld+json">{json.dumps(b)}</script>' for b in blocks)
+    nav = "".join(f'<a href="{link(root, s["slug"] + "/")}"'
+                  f'{' aria-current="page"' if path.startswith(s["slug"] + "/") else ""}>{e(s["short"])}</a>' for s in cfg["sports"])
+    robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ""
     html = f"""<!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">{robots}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#0b0b0b">
 <meta name="google-site-verification" content="cJL3qqfIbMGr_6oLvdKYVmOojydIpRhFA3YKxfK2aZ4">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
-<meta property="og:image" content="{BASE_URL}/icon-512.png"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary">
+<meta property="og:image" content="{BASE_URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(SITE)}: where to watch every Iowa game"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body>
+<a class="skip" href="#main">Skip to the games</a>
 <header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true"></span>{e(SITE)}</a>
 <span class="indie">Independent fan guide</span></header>
 <nav class="sports" aria-label="Sports">{nav}</nav>
-<main>{body}</main>
-<footer><p>Checked <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
-Channels can change, and we show how sure we are on every game.</p>
+<main id="main">{body}</main>
+<footer><p>Page updated <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
+Channels can change, so every game shows how sure we are and where it came from.</p>
 <p><a href="{link(root, 'report/')}">Report a correction</a> · <a href="{link(root, 'about/')}">About</a></p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten or any network. We link to where to watch and never host streams.</p></footer>
 <script src="{root}app.js?v={CSS_V}" defer></script>
@@ -255,7 +261,9 @@ def build_home():
 <li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
 <li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li></ul></section>"""
     page("", f"{SITE}: where to watch the Iowa game today",
-         "What channel is the Iowa game on today? Every Iowa Hawkeyes game with the TV channel, stream and start time, checked and sourced.", body)
+         "What channel is the Iowa game on today? Every Iowa Hawkeyes game with the TV channel, stream and start time, with a source for each.", body,
+         {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": f"{BASE_URL}/",
+          "description": cfg["tagline"]})
 
 # ---------- sport pages ----------
 def build_sport(sid):
@@ -272,7 +280,8 @@ def build_sport(sid):
 {f'<section><h2>Results</h2>{"".join(row(g, root) for g in fin)}</section>' if fin else ''}"""
     # short enough that Google shows the whole title (~60 characters)
     page(path, f"Iowa {caps(s['name'])} TV Schedule {s['season']} | {SITE}",
-         f"Where to watch Iowa Hawkeyes {s['name'].lower()}: the TV channel, stream and start time for every {s['season']} game, checked and sourced.", body)
+         f"Where to watch Iowa Hawkeyes {s['name'].lower()}: the TV channel, stream and start time for every {s['season']} game, with sources.", body,
+         crumbs(path, s, ""))
 
 # ---------- game pages ----------
 def build_game(g):
@@ -315,7 +324,7 @@ def build_game(g):
 <div class="fact"><div class="k">Where</div><div class="v">{e(g['venue'])}</div></div>
 <div class="fact"><div class="k">Radio</div><div class="v">{radio_v}</div></div>{local}
 {f'<p class="note">{e(g["note"])}</p>' if g.get('note') else ''}
-<p class="dim">Something wrong? <a href="{link(root, 'report/')}?game={e(g['id'])}">Report a correction</a> and we'll check it.</p>
+<p class="dim">Something wrong? <a href="{link(root, 'report/')}?game={quote(s['name'] + ' ' + matchup(g) + ', ' + (d.strftime('%b %-d') if d else 'date TBA'))}">Report a correction</a> and we'll check it.</p>
 </section>
 <p class="back"><a href="{link(root, s['slug'] + '/')}">‹ Full {e(s['name'].lower())} schedule</a></p>"""
     desc = (f"What channel is {title_matchup(g)} on? {s['name']}, {when}: "
@@ -329,12 +338,27 @@ def build_game(g):
                   "location": {"@type": "Place", "name": g["venue"]},
                   "competitor": [{"@type": "SportsTeam", "name": "Iowa Hawkeyes"},
                                  {"@type": "SportsTeam", "name": g["opponent"]}],
+                  **({"homeTeam": {"@type": "SportsTeam", "name": "Iowa Hawkeyes"}, "awayTeam": {"@type": "SportsTeam", "name": g["opponent"]}} if g["site"] == "home"
+                     else {"homeTeam": {"@type": "SportsTeam", "name": g["opponent"]}, "awayTeam": {"@type": "SportsTeam", "name": "Iowa Hawkeyes"}} if g["site"] == "away" else {}),
+                  "image": f"{BASE_URL}/og.png",
                   "description": desc,
                   "eventStatus": "https://schema.org/EventScheduled",  # schema has no "completed" status
                   "url": f"{BASE_URL}/{path}"}
-    short_when = d.strftime("%a %b %-d") if d else "Date TBA"
-    page(path, f"{title_matchup(g)} ({caps(s['short'])}): TV Channel, {short_when} | {SITE}", desc, body, jsonld)
+    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b])
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
+
+def game_title(g, s, d, done):
+    """Under ~60 characters so Google shows all of it. Google adds the site name itself."""
+    if not d: return f"Iowa {s['name'].lower()} {g['opponent'].lower()}: TV Channel"
+    what = "Score & TV" if done else "TV Channel"
+    return f"{title_matchup(g)} {caps(s['name'])}: {what}, {d.strftime('%b %-d')}"
+
+def crumbs(path, s, name):
+    """BreadcrumbList: Home › sport schedule › this page."""
+    items = [("Iowa Game Today", f"{BASE_URL}/"), (f"Iowa {s['name'].lower()} TV schedule", f"{BASE_URL}/{s['slug']}/")]
+    if path != s["slug"] + "/": items.append((name, f"{BASE_URL}/{path}"))
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
 
 def write_ics(g, k, o):
     s = SPORTS[g["sport"]]
@@ -356,7 +380,8 @@ def build_about():
 <p>Figuring out where the Iowa game is on shouldn't take five Google searches. BTN, FS1, FOX, Peacock, B1G+, ESPN+... it changes every game.</p>
 <p>This site answers one question fast: <b>where can I watch the Iowa game?</b> Every game shows the channel or stream, the start time in your time zone, and <b>how sure we are</b>, with a link to the source.</p>
 <h2>How it works</h2><ul>
-<li>A script checks the schedules every morning, with extra checks on game days.</li>
+<li>Right now each game is entered by hand from Iowa's schedules and TV announcements, the broadcasters' own listings and news reports, with a link to every source. Automatic checks are on the way.</li>
+<li>The site rebuilds every night, so "Today" always means today.</li>
 <li>Season schedules are a starting point. Closer to game time we look for the broadcaster's listing or Iowa's game-day notes before we call it Confirmed.</li>
 <li>If two current listings disagree, we show both instead of guessing.</li></ul>
 <h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
@@ -367,13 +392,13 @@ def build_report():
     body = """<section class="glass prose"><h1 class="h">Report a correction</h1>
 <p>See a wrong channel or time? Tell us and we'll check it against the broadcaster.</p>
 <form name="correction" method="POST" data-netlify="true" netlify-honeypot="company" class="form">
-<input type="hidden" name="form-name" value="correction"><p class="hp"><label>Leave empty <input name="company"></label></p>
+<input type="hidden" name="form-name" value="correction"><p class="hp" aria-hidden="true"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
 <label>Which game?<input name="game" id="game" placeholder="e.g. Women's basketball at Drake, Dec 1" required></label>
 <label>What's wrong?<textarea name="issue" rows="3" placeholder="e.g. It's on BTN, not FS1" required></textarea></label>
 <label>Where did you see it? (optional)<input name="source" placeholder="Link or channel guide"></label>
-<label>Email (optional, only if you want a reply)<input type="email" name="email"></label>
+<label>Email (optional, only if you want a reply)<input type="email" name="email" autocomplete="email"></label>
 <button class="btn" type="submit">Send</button></form></section>"""
-    page("report/", f"Report a correction | {SITE}", "Tell us about a wrong channel or start time.", body)
+    page("report/", f"Report a correction | {SITE}", "See a wrong channel or start time for an Iowa game? Tell us and we'll check it against the broadcaster.", body)
 
 def build_me():
     body = """<section class="glass prose me"><h1 class="h">Is this me?</h1>
@@ -384,15 +409,21 @@ def build_me():
 const get=()=>{try{return !!localStorage.getItem(K)}catch(e){return false}};
 const draw=()=>{const off=get();p.textContent=off?"Not counted. Visits from this device are left out of the stats.":"Counted. Visits from this device show up in the stats.";b.textContent=off?"Count this device again":"Don't count this device"};
 b.onclick=()=>{try{get()?localStorage.removeItem(K):localStorage.setItem(K,"1")}catch(e){p.textContent="This browser blocks storage (private mode?), so it can't be excluded."}draw()};draw()})();</script>"""
-    page("me/", f"Is this me? | {SITE}", "Analytics opt-out for this device.", body)
-    meta = DIST / "me" / "index.html"; meta.write_text(meta.read_text().replace("<meta charset", '<meta name="robots" content="noindex,nofollow"><meta charset', 1))
+    page("me/", f"Is this me? | {SITE}", "Analytics opt-out for this device.", body, noindex=True)
+
+def build_404():
+    nxt = upcoming[0] if upcoming else None
+    body = f"""<section class="glass hero"><h1 class="h">That page isn't here</h1>
+<p class="sub">The link may be old, or the game moved. Here's what's next.</p>{row(nxt, "/") if nxt else ""}</section>
+<section><h2>Schedules</h2>{"".join(f'<a class="row" href="/{s["slug"]}/"><div class="l"><div class="opp">Iowa {e(s["name"].lower())}</div></div><div class="r"><span class="go" aria-hidden="true">›</span></div></a>' for s in cfg["sports"])}</section>"""
+    page("404.html", f"Page not found | {SITE}", "This page isn't here. Find the next Iowa game and every schedule.", body, noindex=True)
 
 def build_extras():
     urls = [""] + [s["slug"] + "/" for s in cfg["sports"]] + [game_path(g) for g in GAMES] + ["about/"]
     sm = "".join(f"<url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
-    for f in ("styles.css", "app.js", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"): shutil.copy(SRC / f, DIST / f)
+    for f in ("styles.css", "app.js", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png"): shutil.copy(SRC / f, DIST / f)
     (DIST / "site.webmanifest").write_text(json.dumps({"name": SITE, "short_name": SITE, "start_url": "/", "display": "standalone",
         "background_color": "#070707", "theme_color": "#070707",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
@@ -449,7 +480,7 @@ checks()
 build_home()
 for sid in SPORTS: build_sport(sid)
 for g in GAMES: build_game(g)
-build_about(); build_report(); build_me(); build_extras()
+build_about(); build_report(); build_me(); build_404(); build_extras()
 pages = len(list(DIST.rglob("*.html")))
 entry = run_log(pages)
 print(json.dumps(entry, indent=2))
