@@ -133,3 +133,10 @@ footer{padding-top:10px;padding-bottom:40px;font-size:13px;color:var(--dim);bord
 .sub.next{margin:16px 0 8px}
 .sub.rec{margin:-6px 0 0}
 .sub.rec b{color:var(--gold)}
+
+/* accessibility: skip link, visible keyboard focus, current page in the nav */
+.skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--gold);color:var(--bg);font-weight:800;padding:10px 14px;border-radius:10px}
+.skip:focus{top:12px;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row:focus-visible{outline-offset:0}
+nav.sports a[aria-current="page"]{background:var(--gold-soft);border-color:rgba(255,205,0,.45);color:var(--gold)}
