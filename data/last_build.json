@@ -1,0 +1,452 @@
+{
+ "fb-2026-09-05-northern-illinois": {
+  "time": "15:15",
+  "outlet": "BTN",
+  "status": "listed",
+  "result": "40\u20130"
+ },
+ "fb-2026-09-12-iowa-state": {
+  "time": "18:30",
+  "outlet": "NBC",
+  "status": "listed",
+  "result": "16\u201313"
+ },
+ "fb-2026-09-19-northern-iowa": {
+  "time": "15:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": "55\u20130"
+ },
+ "fb-2026-09-26-michigan": {
+  "time": "14:30",
+  "outlet": "CBS",
+  "status": "listed",
+  "result": "20\u201319"
+ },
+ "fb-2026-10-03-ohio-state": {
+  "time": "14:30",
+  "outlet": "CBS",
+  "status": "listed",
+  "result": "14\u201331"
+ },
+ "fb-2026-10-09-washington": {
+  "time": "20:00",
+  "outlet": "FOX",
+  "status": "listed",
+  "result": "41\u201324"
+ },
+ "fb-2026-10-24-minnesota": {
+  "time": "14:30",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": "10\u201313"
+ },
+ "fb-2026-10-31-wisconsin": {
+  "time": "11:00",
+  "outlet": "FOX",
+  "status": "listed",
+  "result": "30\u20130"
+ },
+ "fb-2026-11-07-northwestern": {
+  "time": "18:30",
+  "outlet": "FOX",
+  "status": "listed",
+  "result": "24\u201310"
+ },
+ "fb-2026-11-14-purdue": {
+  "time": "18:30",
+  "outlet": "NBC",
+  "status": "listed",
+  "result": "28\u20137"
+ },
+ "fb-2026-11-21-illinois": {
+  "time": "13:30",
+  "outlet": "BTN",
+  "status": "listed",
+  "result": "34\u201317"
+ },
+ "fb-2026-11-27-nebraska": {
+  "time": "11:00",
+  "outlet": "CBS",
+  "status": "listed",
+  "result": "31\u20137"
+ },
+ "fb-2026-postseason": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2026-11-03-lipscomb": {
+  "time": "19:00",
+  "outlet": "BTN",
+  "status": "listed",
+  "result": "76\u201354"
+ },
+ "mbb-2026-11-06-eastern-illinois": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "91\u201347"
+ },
+ "mbb-2026-11-10-virginia-tech": {
+  "time": "18:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": "88\u201393 (OT)"
+ },
+ "mbb-2026-11-15-creighton": {
+  "time": "14:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": "69\u201370"
+ },
+ "mbb-2026-11-20-xavier": {
+  "time": null,
+  "outlet": "TNT",
+  "status": "listed",
+  "result": "83\u201365"
+ },
+ "mbb-2026-11-24-umbc": {
+  "time": null,
+  "outlet": "B1G+",
+  "status": "listed",
+  "result": "87\u201348"
+ },
+ "mbb-2026-11-28-prairie-view-am": {
+  "time": "13:00",
+  "outlet": "B1G+",
+  "status": "listed",
+  "result": "88\u201347"
+ },
+ "mbb-2026-12-01-purdue": {
+  "time": "18:00",
+  "outlet": "Peacock/NBCSN",
+  "status": "listed",
+  "result": "67\u201366"
+ },
+ "mbb-2026-12-07-indiana": {
+  "time": "18:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2026-12-10-iowa-state": {
+  "time": "18:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2026-12-13-western-illinois": {
+  "time": "17:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2026-12-17-bethune-cookman": {
+  "time": "20:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2026-12-21-alabama": {
+  "time": "18:00",
+  "outlet": "Peacock/NBCSN",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2026-12-29-south-dakota": {
+  "time": "19:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-01-02-ohio-state": {
+  "time": "11:00",
+  "outlet": "Peacock/NBCSN",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-01-06-wisconsin": {
+  "time": "19:30",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-01-09-maryland": {
+  "time": "17:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-01-12-rutgers": {
+  "time": "19:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-01-16-nebraska": {
+  "time": "19:00",
+  "outlet": "FOX or FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-01-23-penn-state": {
+  "time": "15:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-01-26-ohio-state": {
+  "time": "17:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-01-30-nebraska": {
+  "time": "16:00",
+  "outlet": "Peacock/NBCSN",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-02-03-usc": {
+  "time": "21:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-02-06-ucla": {
+  "time": null,
+  "outlet": "FOX",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-02-10-oregon": {
+  "time": "19:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-02-13-northwestern": {
+  "time": "13:00",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-02-16-michigan-state": {
+  "time": "20:00",
+  "outlet": "Peacock/NBCSN",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-02-20-michigan": {
+  "time": "12:00",
+  "outlet": "CBS",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-02-24-wisconsin": {
+  "time": "19:30",
+  "outlet": "FS1",
+  "status": "listed",
+  "result": null
+ },
+ "mbb-2027-02-27-minnesota": {
+  "time": "13:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-03-02-washington": {
+  "time": "18:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "mbb-2027-03-06-illinois": {
+  "time": "19:00",
+  "outlet": "FOX",
+  "status": "listed",
+  "result": null
+ },
+ "wbb-2026-11-02-towson": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "73\u201345"
+ },
+ "wbb-2026-11-05-eastern-illinois": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "80\u201339"
+ },
+ "wbb-2026-11-08-uconn": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "79\u201391"
+ },
+ "wbb-2026-11-12-northern-iowa": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "78\u201340"
+ },
+ "wbb-2026-11-15-vanderbilt": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "75\u201365"
+ },
+ "wbb-2026-11-19-montana-state": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "76\u201360"
+ },
+ "wbb-2026-11-23-utah": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "75\u201366"
+ },
+ "wbb-2026-11-25-navy": {
+  "time": null,
+  "outlet": null,
+  "status": "tba",
+  "result": "104\u201348"
+ },
+ "wbb-2026-12-01-drake": {
+  "time": "18:00",
+  "outlet": "ESPN+",
+  "status": "confirmed",
+  "result": "94\u201359"
+ },
+ "wbb-2026-12-05-nebraska": {
+  "time": "17:00",
+  "outlet": "BTN",
+  "status": "listed",
+  "result": "77\u201351"
+ },
+ "wbb-2026-12-09-iowa-state": {
+  "time": "19:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2026-12-13-southern": {
+  "time": "12:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2026-12-20-northern-illinois": {
+  "time": "19:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2026-12-29-illinois": {
+  "time": "12:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-01-michigan-state": {
+  "time": "13:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-05-rutgers": {
+  "time": "19:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-09-minnesota": {
+  "time": "11:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-14-northwestern": {
+  "time": "19:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-17-indiana": {
+  "time": "17:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-24-oregon": {
+  "time": "17:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-27-washington": {
+  "time": "20:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-01-31-wisconsin": {
+  "time": "14:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-04-nebraska": {
+  "time": "19:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-07-michigan": {
+  "time": "11:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-11-usc": {
+  "time": "18:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-14-ucla": {
+  "time": "13:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-18-penn-state": {
+  "time": "17:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-21-purdue": {
+  "time": "13:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-25-maryland": {
+  "time": "18:30",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ },
+ "wbb-2027-02-28-ohio-state": {
+  "time": "11:00",
+  "outlet": null,
+  "status": "tba",
+  "result": null
+ }
+}
