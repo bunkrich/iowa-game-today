@@ -16,11 +16,17 @@
     return n ? n.value.replace(/^(E|C|M|P)[SD]T$/, '$1T') : '';
   }
 
-  // Start times in the viewer's own zone, with Iowa time beside it
+  function dayKey(d, tz) { return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d); }
+  function weekday(d, tz) { return new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: tz }).format(d); }
+
+  // Start times in the viewer's own zone, with Iowa time beside it.
+  // The date on the page is Iowa's, so when the viewer's clock is already on the
+  // next (or previous) day, say which day: "Tue 12 AM UTC · 6 PM Iowa".
   document.querySelectorAll('[data-start]').forEach(function (el) {
     var d = new Date(el.getAttribute('data-start'));
     if (isNaN(d)) return;
     var mine = clock(d, viewer), iowa = clock(d, IOWA);
+    if (dayKey(d, viewer) !== dayKey(d, IOWA)) mine = weekday(d, viewer) + ' ' + mine;
     if (mine === iowa && tzShort(d, viewer) === tzShort(d, IOWA)) {
       el.textContent = iowa + ' ' + tzShort(d, IOWA);
     } else {

@@ -414,7 +414,7 @@ b.onclick=()=>{try{get()?localStorage.removeItem(K):localStorage.setItem(K,"1")}
 def build_404():
     nxt = upcoming[0] if upcoming else None
     body = f"""<section class="glass hero"><h1 class="h">That page isn't here</h1>
-<p class="sub">The link may be old, or the game moved. Here's what's next.</p>{row(nxt, "/", big=True) if nxt else ""}</section>
+<p class="sub">The link may be old, or the game moved. Here's what's next.</p>{row(nxt, "/") if nxt else ""}</section>
 <section><h2>Schedules</h2>{"".join(f'<a class="row" href="/{s["slug"]}/"><div class="l"><div class="opp">Iowa {e(s["name"].lower())}</div></div><div class="r"><span class="go" aria-hidden="true">›</span></div></a>' for s in cfg["sports"])}</section>"""
     page("404.html", f"Page not found | {SITE}", "This page isn't here. Find the next Iowa game and every schedule.", body, noindex=True)
 
