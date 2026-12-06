@@ -128,3 +128,8 @@ footer{padding-top:10px;padding-bottom:40px;font-size:13px;color:var(--dim);bord
   .row .opp{font-size:17px}
 }
 @media (prefers-reduced-transparency:reduce){.glass,nav.sports a{backdrop-filter:none;-webkit-backdrop-filter:none;background:#141414}}
+.score.pending{color:var(--dim);font-weight:600;font-size:13px}
+.final.pending{color:var(--dim);font-weight:600}
+.sub.next{margin:16px 0 8px}
+.sub.rec{margin:-6px 0 0}
+.sub.rec b{color:var(--gold)}
