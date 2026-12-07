@@ -243,3 +243,37 @@ body.home main{padding-top:0}
   .hero-full.split .hc-sub{display:none}
 }
 body.home #more nav.sports{padding:0;max-width:none}
+
+/* ---------- whole site in the same look (Round 4) ---------- */
+h2{font-family:var(--big);font-weight:400;font-size:24px;letter-spacing:.01em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.glass h2{font-size:20px}
+.outlet{font-family:var(--big);font-weight:400;font-size:18px;letter-spacing:.02em;padding:6px 11px}
+.row.big .outlet{font-size:20px}
+.score{font-family:var(--big);font-weight:400;font-size:18px;letter-spacing:.02em}
+.score.w{color:var(--ok)}
+.score.pending{font-family:inherit}
+.btn{font-family:var(--big);font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;min-height:52px;border-radius:14px}
+.btn.ghost{font-family:inherit;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0}
+.row{border-radius:16px}
+.row .sport{font-size:11px;letter-spacing:.12em}
+
+/* game page: the same big answer as the home page */
+section.answer{position:relative;padding:8px 2px 4px;margin-top:10px}
+section.answer::before{content:"";position:absolute;z-index:-1;left:-40px;right:-40px;top:20%;height:60%;
+  background:radial-gradient(closest-side,rgba(255,205,0,.14),transparent);filter:blur(20px);pointer-events:none}
+.answer .sport{font-size:12px;letter-spacing:.16em;font-weight:800}
+.answer h1.h{font-size:24px}
+.answer .when{color:var(--dim);font-size:14px;margin-bottom:0}
+.answer .hc-label{margin-top:16px}
+.answer .hc-channel.past{color:#c9a400}
+.answer .badges{margin-top:12px}
+.answer .actions{margin-top:18px}
+.answer .actions .btn:not(.ghost){flex:1 1 100%}
+.answer.is-live-answer .hc-label{color:#ff6b5e}
+.answer.is-live-answer .hc-channel{animation:liveglow 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.answer.is-live-answer .hc-channel{animation:none}}
+.answer > .state{margin-bottom:8px}
+.final{font-family:var(--big);font-weight:400;font-size:28px;letter-spacing:.01em;margin-top:12px}
+.final.pending{font-family:inherit;font-size:15px}
+.prose h2{margin-top:22px}
+section.answer.is-live{border:0;box-shadow:none}

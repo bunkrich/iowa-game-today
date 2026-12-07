@@ -178,8 +178,9 @@
       } else {
         p.textContent = 'Likely final · score coming';
       }
-      var k = el.querySelector('.big-outlet .k');
-      if (k) k.textContent = state === 'live' ? 'On now · watch on' : state === 'ended' ? 'Aired on' : 'Watch on';
+      var k = el.querySelector('[data-label]');
+      if (k && !k.classList.contains('warn')) k.textContent = state === 'live' ? 'On now' : state === 'ended' ? 'Aired on' : 'Watch on';
+      el.classList.toggle('is-live-answer', state === 'live');
     });
     // Live games float to the top of Today, and the subtitle says so
     liveRows.slice().reverse().forEach(function (r) {

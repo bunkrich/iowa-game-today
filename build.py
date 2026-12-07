@@ -259,7 +259,7 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <meta property="og:image" content="{BASE_URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(SITE)}: where to watch every Iowa game"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
-{f'<link rel="preload" href="{root}anton.woff" as="font" type="font/woff" crossorigin>' if body_class == "home" else ""}
+<link rel="preload" href="{root}anton.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body{f' class="{body_class}"' if body_class else ''}>
 <a class="skip" href="#main">Skip to the games</a>
@@ -492,11 +492,25 @@ def build_game(g):
     done = is_final(g) or is_past(g)
     h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
     answer_label = "Scheduled on" if done else "Watch on"
-    body = f"""<section class="glass answer"{window_attrs(g)}>
+    os_ = st(g["outlet"])
+    if os_ == "conflict":
+        alts = [a["value"] for a in g["outlet"].get("alternatives", []) if a.get("value")]
+        answer_label, chan = "Not settled yet", (f'{o} or {alts[0]}?' if alts else o)
+    elif os_ == "tba": answer_label, chan = "Channel", "TBA"
+    else: chan = o
+    size = "m" if os_ == "conflict" else ch_size(chan)
+    if k and not done:
+        tline = (f'<p class="hc-time"><span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
+                 f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span></p>')
+    else: tline = ""
+    stream = stream_line(o) if not done and os_ in ("confirmed", "listed") and " or " not in o else ""
+    body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <h1 class="h">{e(h1)}</h1>
-<div class="when">{e(when)} · {time_html(g)}</div>
-<div class="big-outlet"><span class="k">{answer_label}</span><span class="v">{svc_dot(o)}{e(o)}</span></div>
+<div class="when">{e(when)}{'' if tline else ' · ' + time_html(g)}</div>
+<p class="hc-label{' warn' if os_ == 'conflict' else ''}" data-label>{answer_label}</p>
+<p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}{' past' if done else ''}">{e(chan)}</p>
+{tline}{stream}
 <div class="badges">{badge(g['outlet'], past=done)}</div>{result}
 <div class="actions">{watch}{cal}<button class="btn ghost share" type="button" data-track="share" data-game="{e(g['id'])}">Share</button></div>
 </section>
