@@ -295,3 +295,6 @@ section.answer.is-live{border:0;box-shadow:none}
 .app-only{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9cc8ff}
 .hero-full.split .ways ul{gap:2px}
 @media (max-height:720px){.hero-full.busy .ways ul{display:none}}
+/* Safety gap: iPhone Safari draws the page under its floating toolbar, so viewport units can come up short.
+   A margin (not padding) keeps "This week" well below the first screen, and the "This week" cue still lands on it. */
+body.home #more{margin-top:160px}
