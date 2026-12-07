@@ -43,10 +43,27 @@
       : el.textContent;
   });
 
+  // Home hero: big time in the viewer's zone, Iowa time small (hidden when they match)
+  var sameZone = function (d) { return tzShort(d, viewer) === tzShort(d, IOWA); };
+  document.querySelectorAll('[data-big-time]').forEach(function (el) {
+    var d = new Date(el.getAttribute('data-big-time')); if (isNaN(d)) return;
+    var t = clock(d, viewer);
+    if (dayKey(d, viewer) !== dayKey(d, IOWA)) t = weekday(d, viewer) + ' ' + t;
+    el.textContent = t + ' ' + tzShort(d, viewer);
+    el.setAttribute('data-orig', el.textContent);
+  });
+  document.querySelectorAll('[data-iowa-time]').forEach(function (el) {
+    var d = new Date(el.getAttribute('data-iowa-time')); if (isNaN(d)) return;
+    if (sameZone(d)) el.hidden = true; else el.textContent = clock(d, IOWA) + ' in Iowa';
+  });
+  document.querySelectorAll('[data-short-time]').forEach(function (el) {
+    var d = new Date(el.getAttribute('data-short-time')); if (!isNaN(d)) el.textContent = clock(d, viewer);
+  });
+
   // Share button
   document.querySelectorAll('.share').forEach(function (b) {
     b.addEventListener('click', function () {
-      var data = { title: document.title, url: location.href };
+      var data = { title: document.title, url: b.getAttribute('data-share-url') || location.href };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
       if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { b.textContent = 'Link copied'; });
     });
@@ -80,9 +97,69 @@
     }
     return p;
   }
+  // Which home card to show: a game on now, else the next one that hasn't ended,
+  // else the last card (tomorrow's game). Status line gets a countdown or "On now".
+  function span(ms) {
+    var m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60);
+    return h ? h + 'H ' + ('0' + (m % 60)).slice(-2) + 'M' : m + ' MIN';
+  }
+  function heroTick(now) {
+    var cards = [].slice.call(document.querySelectorAll('[data-hc]'));
+    if (!cards.length) return;
+    var info = cards.map(function (c) {
+      var st = new Date(c.getAttribute('data-live-start')).getTime();
+      var en = new Date(c.getAttribute('data-live-end')).getTime();
+      var s = isNaN(st) ? 'later' : now >= en ? 'ended' : now >= st ? 'live' : 'later';
+      return { el: c, st: st, s: s };
+    });
+    var pick = info.filter(function (x) { return x.s === 'live'; })[0] ||
+               info.filter(function (x) { return x.s === 'later'; })[0] || info[info.length - 1];
+    var anyEnded = info.some(function (x) { return x.s === 'ended'; });
+    var note = document.querySelector('[data-ended-note]');
+    if (note) note.hidden = !(anyEnded && pick.s !== 'live' && info.indexOf(pick) === info.length - 1 && cards.length > 1);
+    info.forEach(function (x) {
+      var c = x.el, show = x === pick;
+      if (cards.length > 1) c.hidden = !show;
+      c.classList.toggle('is-live', x.s === 'live');
+      var status = c.querySelector('[data-status]'), label = c.querySelector('[data-label]');
+      var big = c.querySelector('[data-big-time]');
+      if (!status.hasAttribute('data-orig')) status.setAttribute('data-orig', status.textContent);
+      if (label && !label.hasAttribute('data-orig')) label.setAttribute('data-orig', label.textContent);
+      if (x.s === 'live') {
+        status.innerHTML = '<i class="dot" aria-hidden="true"></i>On now · started ' + span(now - x.st).toLowerCase() + ' ago';
+        if (label && !label.classList.contains('warn')) label.textContent = 'On now';
+        if (big) big.textContent = 'Started ' + big.getAttribute('data-orig');
+      } else {
+        var left = x.st - now;
+        status.textContent = (!isNaN(left) && left > 0 && left <= 24 * 3600000)
+          ? (status.getAttribute('data-orig').split(' · ')[0] + ' · ' + (c.getAttribute('data-status-verb') || 'Starts') + ' in ' + span(left))
+          : status.getAttribute('data-orig');
+        if (label) label.textContent = label.getAttribute('data-orig');
+        if (big && big.getAttribute('data-orig')) big.textContent = big.getAttribute('data-orig');
+      }
+    });
+    // Only one visible h1 at a time: the card on screen holds it
+    cards.forEach(function (c) {
+      var h = c.querySelector('.hc-match');
+      if (h && h.tagName === 'H1' && c.hidden) {
+        var vis = cards.filter(function (k) { return !k.hidden; })[0], vh = vis && vis.querySelector('.hc-match');
+        if (vh && vh.tagName !== 'H1') {
+          var n1 = document.createElement('h1'); n1.className = vh.className; n1.textContent = vh.textContent; vh.replaceWith(n1);
+          var n2 = document.createElement('h2'); n2.className = h.className; n2.textContent = h.textContent; h.replaceWith(n2);
+        }
+      }
+    });
+    document.querySelectorAll('.strip-row[data-live-start]').forEach(function (r) {
+      var st = new Date(r.getAttribute('data-live-start')).getTime(), en = new Date(r.getAttribute('data-live-end')).getTime();
+      r.classList.toggle('is-live', now >= st && now < en);
+      r.classList.toggle('is-ended', now >= en);
+    });
+  }
+
   function tick() {
-    var now = Date.now(), liveRows = [];
-    document.querySelectorAll('[data-live-start]').forEach(function (el) {
+    var now = (window.__IGT_NOW ? new Date(window.__IGT_NOW).getTime() : Date.now()), liveRows = [];
+    heroTick(now);
+    document.querySelectorAll('.row[data-live-start], .answer[data-live-start]').forEach(function (el) {
       var st = new Date(el.getAttribute('data-live-start')).getTime();
       var en = new Date(el.getAttribute('data-live-end')).getTime();
       if (isNaN(st) || isNaN(en)) return;

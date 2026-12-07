@@ -140,3 +140,106 @@ footer{padding-top:10px;padding-bottom:40px;font-size:13px;color:var(--dim);bord
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .row:focus-visible{outline-offset:0}
 nav.sports a[aria-current="page"]{background:var(--gold-soft);border-color:rgba(255,205,0,.45);color:var(--gold)}
+
+/* ---------- home: one full-screen answer, then scroll (Round 4 design) ---------- */
+@font-face{font-family:"Anton";src:url("anton.woff") format("woff");font-display:swap;font-weight:400}
+:root{--big:"Anton",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif}
+body.home main{padding-top:0}
+.hero-full{position:relative;min-height:calc(100svh - 64px);margin:0 0 8px;padding:6px 2px 4px;
+  display:flex;flex-direction:column;justify-content:center;gap:0}
+.hero-full::before{content:"";position:absolute;z-index:-1;left:-40px;right:-40px;top:16%;height:46%;
+  background:radial-gradient(closest-side,rgba(255,205,0,.16),transparent);filter:blur(20px);pointer-events:none}
+.hc{display:flex;flex-direction:column}
+.hc[hidden],.lead-note[hidden]{display:none}
+.hc-status{margin:0;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:8px}
+.hc-match{margin:4px 0 0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+.hc-sub{margin:0;font-size:13px;color:var(--dim)}
+.hc-label{margin:18px 0 0;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.hc-label.warn{color:var(--warn)}
+.hc-channel{margin:0;font-family:var(--big);font-weight:400;color:var(--gold);line-height:.92;letter-spacing:.005em;
+  white-space:nowrap;padding-right:12px}
+.hc-channel.xl{font-size:clamp(120px,42vw,200px)}
+.hc-channel.l{font-size:clamp(100px,34vw,170px)}
+.hc-channel.m{font-size:clamp(56px,17vw,96px);line-height:1.02}
+.hc-channel.s{font-size:clamp(44px,13vw,72px);line-height:1.05}
+.hc-channel.tba{color:#8e8e99}
+.hc-channel.warn{color:var(--warn);white-space:normal}
+.hc-time{margin:4px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hc-time .big{font-family:var(--big);font-size:clamp(40px,13vw,56px);line-height:1}
+.hc-time .iowa{font-size:14px;color:var(--dim)}
+.hc-stream{margin:12px 0 0;font-size:13px;line-height:1.45;color:#e4e4ea}
+.hc-badge{margin:10px 0 0;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hc-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.hc-btn{display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:0 20px;border-radius:16px;
+  background:var(--gold);color:var(--bg);font-family:var(--big);font-size:24px;letter-spacing:.01em;text-transform:uppercase}
+.hc-btn:hover{text-decoration:none;filter:brightness(1.05)}
+.hc-btn.ghost{background:transparent;color:var(--warn);border:2px solid var(--warn)}
+.hc-minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.hc-mini{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:12px;background:var(--glass-2);
+  border:1px solid rgba(255,255,255,.14);color:var(--ink);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.hc-mini:hover{text-decoration:none;border-color:var(--gold-soft)}
+.scroll-cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;padding:6px 0;font-size:12px;font-weight:600;color:var(--dim)}
+.scroll-cue:hover{text-decoration:none;color:var(--ink)}
+
+/* states set by app.js */
+.hc.is-live .hc-status,.hc.is-live .hc-label{color:#ff6b5e}
+.hc-status .dot{width:9px;height:9px;border-radius:50%;background:var(--live);animation:pulse 1.6s ease-out infinite}
+.hc.is-live .hc-channel{animation:liveglow 2.4s ease-in-out infinite;will-change:auto}
+.hc.is-live .hc-time .big{font-size:clamp(28px,9vw,34px);color:#c9c9d2}
+@keyframes liveglow{0%,100%{text-shadow:0 0 18px rgba(255,205,0,.35)}50%{text-shadow:0 0 34px rgba(255,205,0,.8),0 0 60px rgba(255,120,80,.3)}}
+@media (prefers-reduced-motion:reduce){.hc-status .dot,.hc.is-live .hc-channel{animation:none}.hc.is-live .hc-channel{text-shadow:0 0 30px rgba(255,205,0,.6)}}
+
+/* busy day: more than one game left today */
+.hero-full.busy .hc-channel.xl{font-size:clamp(96px,32vw,170px)}
+.hero-full.busy .hc-channel.l{font-size:clamp(84px,27vw,150px)}
+.hero-full.busy .hc-label{margin-top:12px}
+.hero-full.busy .hc-actions{margin-top:16px}
+.strip{margin-top:12px;border-radius:16px;background:var(--glass-2);border:1px solid rgba(255,255,255,.12);padding:6px 0}
+.strip-h{margin:2px 14px 2px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.strip-row{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:6px 14px;color:var(--ink)}
+.strip-row:hover{text-decoration:none;background:var(--glass)}
+.strip-row .t{font-family:var(--big);font-size:18px}
+.strip-row .m{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip-row .o{font-family:var(--big);font-size:18px;color:var(--gold)}
+.strip-row .o.warn{font-family:inherit;font-size:10px;font-weight:800;color:var(--bg);background:var(--warn);padding:3px 8px;border-radius:99px}
+.strip-row.is-live .t{color:#ff6b5e}
+.strip-row.is-ended{opacity:.5}
+
+/* no game today / final today: a lead line, then next up */
+.lead{margin-bottom:6px}
+.lead-big{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.lead-note{margin:0 0 14px;font-size:13px;color:var(--dim)}
+.hc-score{margin:10px 0 0;font-family:var(--big);font-size:clamp(64px,23vw,96px);line-height:.95;white-space:nowrap}
+.hc-score.w{color:var(--ok)}
+.next-h{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.next-h + .hc .hc-status{color:var(--dim);font-size:11px}
+.hc.compact .hc-match{font-size:21px}
+.hc.compact .hc-label{margin-top:10px}
+.hc.compact .hc-channel.xl{font-size:clamp(96px,32vw,160px)}
+.hc.compact .hc-channel.l{font-size:clamp(84px,27vw,140px)}
+.hc.compact .hc-time .big{font-size:clamp(34px,11vw,46px)}
+
+/* short phones (or Safari with its bars open): tighten so the first screen still fits */
+@media (max-height:720px){
+  .hc-label{margin-top:12px}
+  .hc-channel.xl{font-size:clamp(100px,34vw,150px)}
+  .hc-channel.l{font-size:clamp(84px,27vw,130px)}
+  .hc-actions{margin-top:14px}
+  .hero-full.busy .hc-minis,.hero-full.split .hc-minis{display:none}
+}
+/* split screen (no game / final today): lead + next game must share one screen */
+.hero-full.split .lead-big{font-size:26px}
+.hero-full.split .hc-minis{display:none}
+.hero-full.split .next-h{margin-top:16px;padding-top:14px}
+.hero-full.split .hc-score{font-size:clamp(56px,18vw,84px)}
+.hero-full.split .hc.compact .hc-channel.xl{font-size:clamp(80px,26vw,130px)}
+.hero-full.split .hc.compact .hc-channel.l{font-size:clamp(72px,22vw,120px)}
+.hero-full.split .hc.compact .hc-time .big{font-size:clamp(32px,10vw,44px)}
+.hero-full.split .hc-actions{margin-top:14px}
+.hero-full.split .hc-stream{margin-top:8px}
+@media (max-height:720px){
+  .hero-full.split .hc.compact .hc-channel.xl{font-size:clamp(72px,22vw,110px)}
+  .hero-full.split .hc-sub{display:none}
+}
+body.home #more nav.sports{padding:0;max-width:none}

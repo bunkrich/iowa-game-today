@@ -26,6 +26,7 @@ args = ap.parse_args()
 cfg = json.loads((DATA / "config.json").read_text())
 db = json.loads((DATA / "games.json").read_text())
 SOURCES, GAMES = db["sources"], db["games"]
+SERVICES = json.loads((DATA / "services.json").read_text()) if (DATA / "services.json").exists() else {"outlets": {}}
 HOME = ZoneInfo(cfg["home_tz"])
 VIEW = ZoneInfo(cfg["default_viewer_tz"])
 NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
@@ -225,7 +226,7 @@ def source_links(ids):
 # ---------- page shell ----------
 CSS_V = hashlib.md5((SRC / "styles.css").read_bytes()).hexdigest()[:8]
 
-def page(path, title, desc, body, jsonld=None, noindex=False):
+def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True):
     depth = path.count("/")
     root = "/" if path == "404.html" else "../" * depth  # a 404 can be served at any depth
     canon = f"{BASE_URL}/{path}"
@@ -258,16 +259,17 @@ def page(path, title, desc, body, jsonld=None, noindex=False):
 <meta property="og:image" content="{BASE_URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(SITE)}: where to watch every Iowa game"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
+{f'<link rel="preload" href="{root}anton.woff" as="font" type="font/woff" crossorigin>' if body_class == "home" else ""}
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
-</head><body>
+</head><body{f' class="{body_class}"' if body_class else ''}>
 <a class="skip" href="#main">Skip to the games</a>
 <header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true"></span>{e(SITE)}</a>
 <span class="indie">Independent fan guide</span></header>
-<nav class="sports" aria-label="Sports">{nav}</nav>
-<main id="main">{body}</main>
+{f'<nav class="sports" aria-label="Sports">{nav}</nav>' if top_nav else ''}
+<main id="main">{body.replace("<!--NAV-->", f'<nav class="sports" aria-label="Sports">{nav}</nav>')}</main>
 <footer><p>Page updated <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
 Channels can change, so every game shows how sure we are and where it came from.</p>
-<p><a href="{link(root, 'report/')}">Report a correction</a> · <a href="{link(root, 'about/')}">About</a></p>
+<p><a href="{link(root, 'report/')}">Report a correction</a> · <a href="{link(root, 'about/')}#badges">What the badges mean</a> · <a href="{link(root, 'about/')}">About</a></p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten or any network. We link to where to watch and never host streams.</p></footer>
 <script src="{root}app.js?v={CSS_V}" defer></script>
 </body></html>"""
@@ -309,43 +311,143 @@ finals = sorted([g for g in GAMES if is_final(g) or is_past(g)], key=lambda g: (
 undated = [g for g in GAMES if not g.get("date")]
 
 # ---------- home ----------
+# The first screen answers one question for one game, full height (100svh):
+# status → matchup → WATCH ON → the channel, huge → your time (Iowa time small)
+# → "Stream it on…" (only when checked) → badge → one button → scroll cue.
+# app.js picks which game card to show (on now > next up) and fills in the
+# countdown and the viewer's own time, so a nightly build stays right all day.
+STATUS_VERB = {"fb": "Kicks off", "mbb": "Tips off", "wbb": "Tips off", "wr": "Starts"}
+
+def iso(dt): return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+def stream_line(o):
+    """'Stream it on …' from data/services.json, only while its check is fresh."""
+    s = SERVICES.get("outlets", {}).get(o)
+    if not s: return ""
+    chk = d_(s.get("checked"))
+    if not chk or (TODAY - chk).days > SERVICES.get("max_age_days", 45):
+        if chk: warnings.append(f"SERVICES {o}: streaming list last checked {chk}, hidden until rechecked")
+        return ""
+    if s.get("text"): return f'<p class="hc-stream">{e(s["text"])}</p>'
+    return (f'<p class="hc-stream"><span class="dim">Stream it on</span> {e(" · ".join(s["services"]))}</p>')
+
+def ch_size(text):
+    n = len(text)
+    return "xl" if n <= 3 else "l" if n <= 5 else "m" if n <= 9 else "s"
+
+def when_word(g):
+    d = game_date(g); k = kickoff(g)
+    if d == TODAY: return "tonight" if k and k.hour >= 17 else "today"
+    if d == TODAY + timedelta(days=1): return "tomorrow"
+    return d.strftime("%a, %b %-d") if d else "soon"
+
+def status_text(g):
+    d = game_date(g); k = kickoff(g)
+    if d == TODAY: return "Tonight" if k and k.hour >= 17 else "Today"
+    if d == TODAY + timedelta(days=1): return f"Tomorrow · {d.strftime('%a, %b %-d')}"
+    return d.strftime("%a, %b %-d") if d else "Date TBA"
+
+def hero_card(g, root, first=False, compact=False, hidden=False):
+    s = SPORTS[g["sport"]]; k = kickoff(g); o = g["outlet"]; os_ = st(o)
+    tag = "h1" if first else "h2"
+    if os_ == "conflict":
+        alts = [a["value"] for a in o.get("alternatives", []) if a.get("value")]
+        label, channel = "Not settled yet", f'{o["value"]} or {alts[0]}?' if alts else o["value"]
+    elif os_ == "tba": label, channel = "Channel", "TBA"
+    else: label, channel = "Watch on", o["value"]
+    size = "m" if os_ == "conflict" else ch_size(channel)
+    if k:
+        time_html_ = (f'<span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
+                      f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span>')
+    else:
+        time_html_ = f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>'
+    why = o.get("_why") or ""
+    chk = d_(o.get("checked"))
+    meta = " · ".join(x for x in [why[:1].upper() + why[1:] if why else "", f"checked {chk.strftime('%b %-d')}" if chk else ""] if x)
+    badge_row = "" if os_ == "tba" else f'<p class="hc-badge">{badge(o, short=True)} <span class="dim">{e(meta)}</span></p>'
+    gp = link(root, game_path(g))
+    if os_ == "conflict":
+        primary = f'<a class="hc-btn ghost" href="{gp}">See both listings <span aria-hidden="true">→</span></a>'
+    elif g.get("watch_url") and os_ == "confirmed":
+        primary = (f'<a class="hc-btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g["id"])}">'
+                   f'Watch on {e(o["value"])} <span aria-hidden="true">→</span></a>')
+    elif k and os_ == "tba":
+        primary = f'<a class="hc-btn" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g["id"]}">Add to calendar <span aria-hidden="true">+</span></a>'
+    else:
+        primary = f'<a class="hc-btn" href="{gp}">How to watch <span aria-hidden="true">→</span></a>'
+    extras = []
+    if k and os_ != "tba": extras.append(f'<a class="hc-mini" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g["id"]}">Calendar</a>')
+    if cfg["radio"].get("url"): extras.append(f'<a class="hc-mini" href="{e(cfg["radio"]["url"])}" target="_blank" rel="noopener">Radio</a>')
+    extras.append(f'<button class="hc-mini share" type="button" data-share-url="{BASE_URL}/{game_path(g)}" data-track="share" data-game="{e(g["id"])}">Share</button>')
+    extras.append(f'<a class="hc-mini" href="{gp}">Details</a>')
+    verb = STATUS_VERB.get(g["sport"], "Starts")
+    return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
+<p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
+<{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
+<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''} · where to watch {e(when_word(g))}</p>
+<p class="hc-label{' warn' if os_ == 'conflict' else ''}" data-label>{e(label)}</p>
+<p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}">{e(channel)}</p>
+<p class="hc-time">{time_html_}</p>
+{stream_line(o["value"]) if os_ in ("confirmed", "listed") and o.get("value") and " or " not in o["value"] else ""}
+{badge_row}
+<div class="hc-actions">{primary}<div class="hc-minis">{''.join(extras)}</div></div>
+</article>"""
+
+def today_strip(games, root):
+    rows = "".join(
+        f'<a class="strip-row" href="{link(root, game_path(g))}"{window_attrs(g)}>'
+        f'<span class="t"{f" data-short-time=\"{iso(kickoff(g))}\"" if kickoff(g) else ""}>{clock(kickoff(g).astimezone(VIEW)) if kickoff(g) else "TBA"}</span>'
+        f'<span class="m">{e(SPORTS[g["sport"]]["short"])} {e(matchup(g))}</span>'
+        f'<span class="o{" warn" if st(g["outlet"]) == "conflict" else ""}">{"Not settled" if st(g["outlet"]) == "conflict" else e(outlet(g))}</span></a>'
+        for g in games)
+    return f'<div class="strip"><p class="strip-h">Today · {len(games)} games</p>{rows}</div>'
+
+def result_lead(g):
+    r = g["result"]; s = SPORTS[g["sport"]]
+    if scored(g):
+        wl = "W" if r["iowa"] > r["opp"] else "L"
+        big = f'<p class="hc-score {wl.lower()}">{wl} {e(score_text(g))}</p>'
+    else: big = f'<p class="hc-score">{e(score_text(g))}</p>'
+    aired = f' · aired on {e(outlet(g))}' if g["outlet"].get("value") else ""
+    return (f'<div class="lead"><p class="hc-status">Final · today</p><h1 class="hc-match">{e(title_matchup(g))}</h1>'
+            f'<p class="hc-sub">{e(s["name"])}{aired}</p>{big}</div>')
+
 def build_home():
     root = ""
-    today = sorted([g for g in GAMES if on_day(g, TODAY)],
-                   key=lambda g: (is_final(g), g["time"].get("value") or "99"))
-    later = [g for g in upcoming if not on_day(g, TODAY)][:8]
-    if today:
-        n = len(today)
-        left = [g for g in today if not is_final(g)]
-        sub = (f'{n} Iowa game{"s" if n > 1 else ""} today. Tap one for the watch link, radio and sources.' if left
-               else f'Today\'s Iowa game{"s are" if n > 1 else " is"} final.')
-        hero = (f'<h1 class="h" data-hero-h>Today <span class="dim">· {TODAY.strftime("%a, %b %-d")}</span></h1>'
-                f'<p class="sub" data-hero-sub>{sub}</p>'
-                + "".join(row(g, root, big=True) for g in today))
-        if not left and upcoming:
-            nxt = next((g for g in upcoming if not on_day(g, TODAY)), None)
-            if nxt:
-                hero += f'<p class="sub next">Next up: {day_range(nxt, long=True)}</p>' + row(nxt, root, big=True)
-                later = [g for g in upcoming if not on_day(g, TODAY)][1:9]
+    today = sorted([g for g in GAMES if on_day(g, TODAY)], key=lambda g: (g["time"].get("value") or "99"))
+    left = [g for g in today if not is_final(g) and not g.get("event")] or [g for g in today if not is_final(g)]
+    after = [g for g in upcoming if not on_day(g, TODAY)]
+    nxt = after[0] if after else None
+    if left:
+        # Busy day: a card per game still to come today (app.js shows on-now first, then next up),
+        # plus tomorrow's card for after the last one ends.
+        cards = "".join(hero_card(g, root, first=(i == 0), hidden=(i > 0)) for i, g in enumerate(left))
+        if nxt: cards += hero_card(nxt, root, hidden=True)
+        strip = today_strip(left, root) if len(left) > 1 else ""
+        hero = (f'<p class="lead-note" data-ended-note hidden>Today\'s game is over. Score coming soon.</p>'
+                f'{cards}{strip}')
+        cls = " busy" if strip else ""
+        later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
     else:
-        nxt = upcoming[0] if upcoming else None
-        hero = ('<h1 class="h">No Iowa games today</h1>' +
-                (f'<p class="sub">Next up: {day_range(nxt, long=True)}</p>' + row(nxt, root, big=True) if nxt else ""))
-        later = upcoming[1:9]
-    body = f"""<section class="glass hero">{hero}</section>
-<section><h2>Coming up</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing scheduled yet.</p>'}</section>
+        done_today = [g for g in today if is_final(g)]
+        lead = (result_lead(done_today[-1]) if done_today
+                else f'<div class="lead"><p class="hc-status dim">Today · {TODAY.strftime("%a, %b %-d")}</p>'
+                     f'<p class="lead-big">No Iowa game on TV today.</p></div>')
+        hero = lead + (f'<p class="next-h">Next up</p>' + hero_card(nxt, root, first=not done_today, compact=True) if nxt else "")
+        cls = " split"
+        later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
+    body = f"""<section class="hero-full{cls}" aria-label="Where to watch">{hero}
+<a class="scroll-cue" href="#more">{'Coming up' if not left else 'This week'}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></a></section>
+<div id="more">
+<section><h2>{'Coming up' if not left else 'This week'}</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing else scheduled this week.</p>'}</section>
 {''.join(f'<section><h2>Postseason</h2>{row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
-<section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:5])}</section>
-<section class="glass key"><h2>How sure are we?</h2><ul>
-<li>{badge({'status':'confirmed'})} The network airing it, or Iowa's game-week notes, list this exact game, and we checked within two weeks of it.</li>
-<li>{badge({'status':'listed'})} It's on a season schedule or TV release. We confirm it closer to game time.</li>
-<li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
-<li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li>
-<li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul></section>"""
+<section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:3])}</section>
+<section><h2>Every sport</h2><!--NAV--></section>
+</div>"""
     page("", f"{SITE}: where to watch the Iowa game today",
          "What channel is the Iowa game on today? Every Iowa Hawkeyes game with the TV channel, stream and start time, with a source for each.", body,
          {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": f"{BASE_URL}/",
-          "description": cfg["tagline"]})
+          "description": cfg["tagline"]}, body_class="home", top_nav=False)
 
 # ---------- sport pages ----------
 def build_sport(sid):
@@ -479,6 +581,13 @@ def build_about():
 <li>The site rebuilds every night, so "Today" always means today.</li>
 <li>Season schedules are a starting point. Closer to game time we look for the broadcaster's listing or Iowa's game-day notes before we call it Confirmed.</li>
 <li>If two current listings disagree, we show both instead of guessing.</li></ul>
+<h2 id="badges">What the badges mean</h2><ul class="key">
+<li>{badge({'status':'confirmed'})} The network airing it, or Iowa's game-week notes, list this exact game, and we checked within two weeks of it.</li>
+<li>{badge({'status':'listed'})} It's on a season schedule or TV release. We confirm it closer to game time.</li>
+<li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
+<li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li>
+<li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul>
+<p class="dim">"Stream it on" lists come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
 <h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten Conference or any network. Team names are used only to identify games.</p></section>"""
     page("about/", f"About | {SITE}", f"How {SITE} checks where every Iowa game is on.", body)
@@ -518,7 +627,7 @@ def build_extras():
     sm = "".join(f"<url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
-    for f in ("styles.css", "app.js", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png"): shutil.copy(SRC / f, DIST / f)
+    for f in ("styles.css", "app.js", "anton.woff", "anton-OFL.txt", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png"): shutil.copy(SRC / f, DIST / f)
     (DIST / "site.webmanifest").write_text(json.dumps({"name": SITE, "short_name": SITE, "start_url": "/", "display": "standalone",
         "background_color": "#070707", "theme_color": "#070707",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
