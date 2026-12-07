@@ -199,4 +199,34 @@
   // Prefill the correction form from ?game=
   var g = document.getElementById('game');
   if (g) { var q = new URLSearchParams(location.search).get('game'); if (q) g.value = q; }
+  // Scroll reveal: the info below the big answer glides up into place as you scroll to it.
+  // Only runs with JS and when the viewer hasn't asked for less motion; anything already on screen just shows.
+  (function () {
+    var more = document.getElementById('more');
+    if (!more || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var items = more.querySelectorAll('section > h2, .row, nav.sports');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+      // a fast flick can skip past an item: show anything that's already above the screen
+      more.querySelectorAll('.reveal:not(.in)').forEach(function (el) {
+        if (el.getBoundingClientRect().bottom < 0) { el.classList.add('in'); io.unobserve(el); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    items.forEach(function (el) {
+      if (el.getBoundingClientRect().top < innerHeight) return; // already visible: no animation
+      var sec = el.closest('section');
+      var i = sec ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .row, nav.sports'), el) : 0;
+      el.style.setProperty('--d', Math.min(i, 6) * 70 + 'ms'); // small stagger within each section
+      el.classList.add('reveal');
+      io.observe(el);
+    });
+    // Tapping "This week" glides down instead of jumping.
+    var cue = document.querySelector('.scroll-cue');
+    if (cue) cue.addEventListener('click', function (ev) { ev.preventDefault(); more.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  })();
 })();
