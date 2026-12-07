@@ -1,109 +1,2608 @@
 {
-  "_readme": "Hand-entered from public listings (facts and links, no copied content). First pilot Dec 1 2026; football season, past hoops results and the rest of both hoops schedules added Dec 5 2026. Each fact (time, outlet, result) has its own status + sources. status: confirmed | listed | tba | conflict. 'changed_from' marks a change. Times are Iowa time (America/Chicago). Source kinds: broadcaster, official_notes, official_release, official_schedule, news, aggregator. Past games say 'scheduled on' unless checked afterward.",
-  "sources": {
-    "iowa_mbb_tv_release": {"label": "Iowa MBB start times/TV release (Oct 6)", "url": "https://hawkeyesports.com/news/2026/10/06/start-timestv-schedule-announced-for-iowa-mbb", "kind": "official_release"},
-    "iowa_wbb_notes_drake": {"label": "Iowa WBB game notes (Nov 30)", "url": "https://hawkeyesports.com/news/2026/11/30/wbb-notes-no-8-iowa-travels-to-des-moines-to-face-in-state-rival-drake-tuesday", "kind": "official_notes"},
-    "espn_watch_drake": {"label": "ESPN watch page", "url": "https://www.espn.com/watch/player/_/id/0b02c719-35d3-4650-aa88-d8207b4d630d", "kind": "broadcaster"},
-    "iowa_wbb_nonconf_release": {"label": "Iowa WBB nonconference schedule release", "url": "https://westerniowatoday.com/?p=420762", "kind": "official_release"},
-    "fantasydata_mbb": {"label": "FantasyData schedule", "url": "https://fantasydata.com/ncaa-basketball/iowa-hawkeyes-schedule", "kind": "aggregator"},
-    "sportbusy_wbb_isu": {"label": "SportBusy listing", "url": "https://www.sportbusy.com/games/ncaaw/14491552-iowa-state-cyclones-women-at-iowa-hawkeyes-women-2026-12-09/", "kind": "aggregator"},
-    "sportsbrackets_mbb": {"label": "SportsBrackets schedule PDF", "url": "https://sportsbrackets.net/wp-content/uploads/2026/10/2026-27-iowa-basketball-schedule.pdf", "kind": "aggregator"},
-    "iowa_fb_schedule": {"label": "Iowa football schedule & results (hawkeyesports.com)", "url": "https://hawkeyesports.com/sports/football/schedule", "kind": "official_schedule"},
-    "warrennolan_fb": {"label": "WarrenNolan 2026 Iowa results", "url": "https://www.warrennolan.com/fbs/2026/schedule/Iowa", "kind": "aggregator"},
-    "iowa_fb_tv_may27": {"label": "Iowa football start times/TV release (May 27)", "url": "https://hawkeyesports.com/news/2026/05/27/start-times-tv-announced-for-select-football-games-26", "kind": "official_release"},
-    "si_fb_michigan": {"label": "Sports Illustrated: how to watch Iowa at Michigan (Sep 26)", "url": "https://www.si.com/college/iowa/how-to-watch-iowa-football-vs-michigan-tv-channel-streaming-time", "kind": "news"},
-    "wsyx_fb_osu": {"label": "ABC 6 Columbus: OSU-Iowa kick time (Sep 21)", "url": "https://abc6onyourside.com/sports/kick-time-kickoff-how-to-watch-ohio-state-osu-iowa-cbs-tv-television-city-buckeyes-hawkeyes-college-football-big-ten-b1g-kinnick-stadium-saturday-oct-october-3-2026", "kind": "news"},
-    "fox13_fb_uw": {"label": "FOX 13 Seattle: how to watch Iowa at UW (Oct 7)", "url": "https://www.fox13seattle.com/sports/iowa-hawkeyes-uw-huskies", "kind": "broadcaster"},
-    "roundtable_fb_wk8": {"label": "Roundtable: Iowa fan's viewing guide, Week 8 (Oct 22)", "url": "https://roundtable.io/sports/ncaa/iowa/football/an-iowa-football-fans-viewing-guide-to-week-8", "kind": "news"},
-    "bleacher_fb_min": {"label": "Bleacher Nation: how to watch Iowa vs. Minnesota (Oct 23)", "url": "https://www.bleachernation.com/how-to-watch/2026/10/23/iowa-vs-minnesota-free-live-stream-tv-channel-how-to-watch/", "kind": "news"},
-    "fox11_fb_wis": {"label": "FOX 11: Badgers at Iowa set for 11 a.m. on FOX (Oct 19)", "url": "https://fox11online.com/sports/college/wisconsin-badgers-iowa-hawkeyes-big-ten-football-game-october-31-2026-kickoff-time-tv-listing-schedule-fox-college-football-big-noon-kickoff", "kind": "broadcaster"},
-    "abc7_fb_nw": {"label": "ABC 7 Chicago (AP preview): Iowa at Northwestern (Nov 1)", "url": "https://abc7chicago.com/post/no-21-iowa-visits-northwestern-big-ten-matchup/20006380/", "kind": "news"},
-    "yardbarker_fb_pur": {"label": "Yardbarker: Iowa vs. Purdue preview (Nov 14)", "url": "https://www.yardbarker.com/college_football/articles/iowa_football_vs_purdue_preview_storylines/s1_16868_44559655", "kind": "news"},
-    "thescore_fb_pur": {"label": "theScore game page", "url": "https://www.thescore.com/ncaaf/event/139946", "kind": "aggregator"},
-    "abc7_fb_ill": {"label": "ABC 7 Chicago (AP preview): Iowa at Illinois (Nov 16)", "url": "https://abc7chicago.com/post/no-13-iowa-illinois-meet-big-ten-action/20045558/", "kind": "news"},
-    "cfp_broadcast": {"label": "College Football Playoff 2026-27 broadcast schedule", "url": "https://collegefootballplayoff.com/news/2026/6/1/26-27-broadcast-sked", "kind": "official_release"},
-    "espn_mbb_sched": {"label": "ESPN Iowa men's basketball schedule", "url": "https://www.espn.com/mens-college-basketball/team/schedule/_/id/2294", "kind": "aggregator"},
-    "espn_wbb_sched": {"label": "ESPN Iowa women's basketball schedule", "url": "https://www.espn.com/womens-college-basketball/team/schedule/_/id/2294", "kind": "aggregator"},
-    "flm_mbb_purdue": {"label": "Field Level Media recap: Iowa 67, Purdue 66 (Dec 1)", "url": "https://fieldlevelmedia.com/ncaab/tyreek-colemans-jumper-lifts-iowa-over-purdue/", "kind": "news"},
-    "flm_mbb_eiu": {"label": "Field Level Media recap: Iowa 91, Eastern Illinois 47 (Nov 6)", "url": "https://fieldlevelmedia.com/ncaab/balanced-effort-helps-iowa-dominate-eastern-illinois/", "kind": "news"},
-    "espn_wbb_neb": {"label": "ESPN game page: Iowa 77, Nebraska 51", "url": "https://www.espn.com/womens-college-basketball/game?gameId=401921848", "kind": "aggregator"},
-    "ap_wbb_neb": {"label": "AP recap via ABC News (Dec 5)", "url": "https://abcnews.com/Sports/wireStory/8-iowa-opens-big-ten-play-77-51-138697654", "kind": "news"}
+ "_readme": "Hand-entered from public listings (facts and links, no copied content). Each fact (time, outlet, result) has its own value, sources and, when we checked it, a 'checked' date (YYYY-MM-DD). build.py works out the status from the evidence (see the rulebook in build.py): confirmed needs Iowa's game notes, the owning network's listing, or two independent non-aggregator listings, checked within 14 days of the game. 'status' here may only force 'conflict' (with sourced 'alternatives'); 'changed_from' + 'changed_on' mark a change. Times are Iowa time (America/Chicago). Source kinds: broadcaster (with 'owns': the networks it speaks for), official_notes, official_release, official_schedule, news, aggregator; 'origin' marks a copy of another source (not independent). Multi-day events set 'end_date' and 'event': true. Past games say 'scheduled on' unless checked afterward.",
+ "sources": {
+  "iowa_mbb_tv_release": {
+   "label": "Iowa MBB start times/TV release (Oct 6)",
+   "url": "https://hawkeyesports.com/news/2026/10/06/start-timestv-schedule-announced-for-iowa-mbb",
+   "kind": "official_release"
   },
-  "games": [
-    {"id": "fb-2026-09-05-northern-illinois", "sport": "fb", "date": "2026-09-05", "opponent": "Northern Illinois", "site": "home", "venue": "Kinnick Stadium, Iowa City", "time": {"value": "15:15", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "outlet": {"value": "BTN", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "result": {"iowa": 40, "opp": 0, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-09-12-iowa-state", "sport": "fb", "date": "2026-09-12", "opponent": "Iowa State", "site": "home", "venue": "Kinnick Stadium, Iowa City", "tag": "Cy-Hawk", "time": {"value": "18:30", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "outlet": {"value": "NBC", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "result": {"iowa": 16, "opp": 13, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-09-19-northern-iowa", "sport": "fb", "date": "2026-09-19", "opponent": "Northern Iowa", "site": "home", "venue": "Kinnick Stadium, Iowa City", "time": {"value": "15:00", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "result": {"iowa": 55, "opp": 0, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-09-26-michigan", "sport": "fb", "date": "2026-09-26", "opponent": "Michigan", "site": "away", "venue": "Michigan Stadium, Ann Arbor, Mich.", "time": {"value": "14:30", "status": "listed", "sources": ["si_fb_michigan"]}, "outlet": {"value": "CBS", "status": "listed", "sources": ["si_fb_michigan"]}, "result": {"iowa": 20, "opp": 19, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-10-03-ohio-state", "sport": "fb", "date": "2026-10-03", "opponent": "Ohio State", "site": "home", "venue": "Kinnick Stadium, Iowa City", "time": {"value": "14:30", "status": "listed", "sources": ["wsyx_fb_osu"], "note": "Listed as 3:30 p.m. by a Columbus station, read as Eastern time (2:30 PM Iowa)."}, "outlet": {"value": "CBS", "status": "listed", "sources": ["wsyx_fb_osu"]}, "result": {"iowa": 14, "opp": 31, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-10-09-washington", "sport": "fb", "date": "2026-10-09", "opponent": "Washington", "site": "away", "venue": "Husky Stadium, Seattle", "time": {"value": "20:00", "status": "listed", "sources": ["iowa_fb_tv_may27", "fox13_fb_uw"]}, "outlet": {"value": "FOX", "status": "listed", "sources": ["fox13_fb_uw"], "note": "Iowa's May release said \"FOX or FS1\". Seattle's FOX station said it aired on FOX."}, "result": {"iowa": 41, "opp": 24, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-10-24-minnesota", "sport": "fb", "date": "2026-10-24", "opponent": "Minnesota", "site": "away", "venue": "Huntington Bank Stadium, Minneapolis", "tag": "Floyd of Rosedale", "time": {"value": "14:30", "status": "listed", "sources": ["roundtable_fb_wk8", "bleacher_fb_min"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["roundtable_fb_wk8", "bleacher_fb_min"]}, "result": {"iowa": 10, "opp": 13, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-10-31-wisconsin", "sport": "fb", "date": "2026-10-31", "opponent": "Wisconsin", "site": "home", "venue": "Kinnick Stadium, Iowa City", "tag": "Heartland Trophy", "time": {"value": "11:00", "status": "listed", "sources": ["fox11_fb_wis"]}, "outlet": {"value": "FOX", "status": "listed", "sources": ["fox11_fb_wis"]}, "result": {"iowa": 30, "opp": 0, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-11-07-northwestern", "sport": "fb", "date": "2026-11-07", "opponent": "Northwestern", "site": "away", "venue": "Ryan Field, Evanston, Ill.", "time": {"value": "18:30", "status": "listed", "sources": ["abc7_fb_nw"]}, "outlet": {"value": "FOX", "status": "listed", "sources": ["abc7_fb_nw"]}, "result": {"iowa": 24, "opp": 10, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-11-14-purdue", "sport": "fb", "date": "2026-11-14", "opponent": "Purdue", "site": "home", "venue": "Kinnick Stadium, Iowa City", "time": {"value": "18:30", "status": "listed", "sources": ["yardbarker_fb_pur"]}, "outlet": {"value": "NBC", "status": "listed", "sources": ["yardbarker_fb_pur", "thescore_fb_pur"]}, "result": {"iowa": 28, "opp": 7, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-11-21-illinois", "sport": "fb", "date": "2026-11-21", "opponent": "Illinois", "site": "away", "venue": "Gies Memorial Stadium, Champaign, Ill.", "time": {"value": "13:30", "status": "listed", "sources": ["abc7_fb_ill"]}, "outlet": {"value": "BTN", "status": "listed", "sources": ["abc7_fb_ill"]}, "result": {"iowa": 34, "opp": 17, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-11-27-nebraska", "sport": "fb", "date": "2026-11-27", "opponent": "Nebraska", "site": "home", "venue": "Kinnick Stadium, Iowa City", "tag": "Heroes Game", "time": {"value": "11:00", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "outlet": {"value": "CBS", "status": "listed", "sources": ["iowa_fb_tv_may27"]}, "result": {"iowa": 31, "opp": 7, "sources": ["iowa_fb_schedule", "warrennolan_fb"]}},
-    {"id": "fb-2026-postseason", "sport": "fb", "date": null, "opponent": "Bowl or College Football Playoff game", "site": "tba", "venue": "Picked on Selection Day, Sunday, Dec. 6", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": ["cfp_broadcast"]}, "note": "Iowa finished the regular season 10–2. The playoff field and bowl matchups are announced Sunday, Dec. 6. CFP first-round games are Dec. 18–19 on ESPN, ABC or TNT/truTV/HBO Max. We add the game, time and channel by hand as soon as it's official."},
-    {"id": "mbb-2026-11-03-lipscomb", "sport": "mbb", "date": "2026-11-03", "opponent": "Lipscomb", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:00", "status": "listed", "sources": ["sportsbrackets_mbb"]}, "outlet": {"value": "BTN", "status": "listed", "sources": ["sportsbrackets_mbb"]}, "result": {"iowa": 76, "opp": 54, "sources": ["espn_mbb_sched"]}},
-    {"id": "mbb-2026-11-06-eastern-illinois", "sport": "mbb", "date": "2026-11-06", "opponent": "Eastern Illinois", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 91, "opp": 47, "sources": ["flm_mbb_eiu", "espn_mbb_sched"]}},
-    {"id": "mbb-2026-11-10-virginia-tech", "sport": "mbb", "date": "2026-11-10", "opponent": "Virginia Tech", "site": "neutral", "venue": "Sioux City, Iowa (neutral site)", "time": {"value": "18:00", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "result": {"iowa": 88, "opp": 93, "ot": "OT", "sources": ["espn_mbb_sched"]}},
-    {"id": "mbb-2026-11-15-creighton", "sport": "mbb", "date": "2026-11-15", "opponent": "Creighton", "site": "neutral", "venue": "Des Moines (neutral site)", "time": {"value": "14:00", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "result": {"iowa": 69, "opp": 70, "sources": ["espn_mbb_sched"]}},
-    {"id": "mbb-2026-11-20-xavier", "sport": "mbb", "date": "2026-11-20", "opponent": "Xavier", "site": "away", "venue": "Cintas Center, Cincinnati", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": "TNT", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "result": {"iowa": 83, "opp": 65, "sources": ["espn_mbb_sched"]}},
-    {"id": "mbb-2026-11-24-umbc", "sport": "mbb", "date": "2026-11-24", "opponent": "UMBC", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": "B1G+", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "result": {"iowa": 87, "opp": 48, "sources": ["espn_mbb_sched"]}},
-    {"id": "mbb-2026-11-28-prairie-view-am", "sport": "mbb", "date": "2026-11-28", "opponent": "Prairie View A&M", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "13:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "B1G+", "status": "listed", "sources": ["iowa_mbb_tv_release"]}, "result": {"iowa": 88, "opp": 47, "sources": ["espn_mbb_sched"]}},
-    {"id": "mbb-2026-12-01-purdue", "sport": "mbb", "date": "2026-12-01", "opponent": "Purdue", "site": "away", "venue": "Mackey Arena, West Lafayette, Ind.", "time": {"value": "18:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": "Peacock/NBCSN", "status": "listed", "sources": ["iowa_mbb_tv_release"], "note": "Listed as \"Peacock/NBCSN\" on Iowa's season release. Not yet confirmed by the broadcaster."}, "result": {"iowa": 67, "opp": 66, "sources": ["flm_mbb_purdue"]}},
-    {"id": "mbb-2026-12-07-indiana", "sport": "mbb", "date": "2026-12-07", "opponent": "Indiana", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "18:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2026-12-10-iowa-state", "sport": "mbb", "date": "2026-12-10", "opponent": "Iowa State", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "tag": "Cy-Hawk", "time": {"value": "18:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2026-12-13-western-illinois", "sport": "mbb", "date": "2026-12-13", "opponent": "Western Illinois", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "17:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2026-12-17-bethune-cookman", "sport": "mbb", "date": "2026-12-17", "opponent": "Bethune-Cookman", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "20:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2026-12-21-alabama", "sport": "mbb", "date": "2026-12-21", "opponent": "Alabama", "site": "neutral", "venue": "Casey's Center, Des Moines", "time": {"value": "18:00", "status": "listed", "sources": ["iowa_mbb_tv_release", "fantasydata_mbb"], "note": "Iowa's release says 6 p.m. without a time zone; FantasyData shows 7 PM (ET). They agree, but neither is the broadcaster."}, "outlet": {"value": "Peacock/NBCSN", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2026-12-29-south-dakota", "sport": "mbb", "date": "2026-12-29", "opponent": "South Dakota", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:30", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-01-02-ohio-state", "sport": "mbb", "date": "2027-01-02", "opponent": "Ohio State", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "11:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": "Peacock/NBCSN", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-01-06-wisconsin", "sport": "mbb", "date": "2027-01-06", "opponent": "Wisconsin", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:30", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-01-09-maryland", "sport": "mbb", "date": "2027-01-09", "opponent": "Maryland", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "17:00", "status": "listed", "sources": ["fantasydata_mbb"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-01-12-rutgers", "sport": "mbb", "date": "2027-01-12", "opponent": "Rutgers", "site": "away", "venue": "Jersey Mike's Arena, Piscataway, N.J.", "time": {"value": "19:30", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-01-16-nebraska", "sport": "mbb", "date": "2027-01-16", "opponent": "Nebraska", "site": "away", "venue": "Pinnacle Bank Arena, Lincoln, Neb.", "time": {"value": "19:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "FOX or FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"], "note": "Iowa's release says \"FOX or FS1\": the network isn't picked yet."}},
-    {"id": "mbb-2027-01-23-penn-state", "sport": "mbb", "date": "2027-01-23", "opponent": "Penn State", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "15:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-01-26-ohio-state", "sport": "mbb", "date": "2027-01-26", "opponent": "Ohio State", "site": "away", "venue": "Value City Arena, Columbus, Ohio", "time": {"value": "17:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-01-30-nebraska", "sport": "mbb", "date": "2027-01-30", "opponent": "Nebraska", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "16:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "Peacock/NBCSN", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-02-03-usc", "sport": "mbb", "date": "2027-02-03", "opponent": "USC", "site": "away", "venue": "Galen Center, Los Angeles", "time": {"value": "21:30", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-02-06-ucla", "sport": "mbb", "date": "2027-02-06", "opponent": "UCLA", "site": "away", "venue": "Pauley Pavilion, Los Angeles", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": "FOX", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-02-10-oregon", "sport": "mbb", "date": "2027-02-10", "opponent": "Oregon", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:30", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-02-13-northwestern", "sport": "mbb", "date": "2027-02-13", "opponent": "Northwestern", "site": "away", "venue": "Welsh-Ryan Arena, Evanston, Ill.", "time": {"value": "13:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-02-16-michigan-state", "sport": "mbb", "date": "2027-02-16", "opponent": "Michigan State", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "20:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "Peacock/NBCSN", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-02-20-michigan", "sport": "mbb", "date": "2027-02-20", "opponent": "Michigan", "site": "away", "venue": "Crisler Center, Ann Arbor, Mich.", "time": {"value": "12:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "CBS", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-02-24-wisconsin", "sport": "mbb", "date": "2027-02-24", "opponent": "Wisconsin", "site": "away", "venue": "Kohl Center, Madison, Wis.", "time": {"value": "19:30", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "FS1", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "mbb-2027-02-27-minnesota", "sport": "mbb", "date": "2027-02-27", "opponent": "Minnesota", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "13:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-03-02-washington", "sport": "mbb", "date": "2027-03-02", "opponent": "Washington", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "18:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "mbb-2027-03-06-illinois", "sport": "mbb", "date": "2027-03-06", "opponent": "Illinois", "site": "away", "venue": "State Farm Center, Champaign, Ill.", "time": {"value": "19:00", "status": "listed", "sources": ["espn_mbb_sched"]}, "outlet": {"value": "FOX", "status": "listed", "sources": ["iowa_mbb_tv_release"]}},
-    {"id": "wbb-2026-11-02-towson", "sport": "wbb", "date": "2026-11-02", "opponent": "Towson", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 73, "opp": 45, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-05-eastern-illinois", "sport": "wbb", "date": "2026-11-05", "opponent": "Eastern Illinois", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 80, "opp": 39, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-08-uconn", "sport": "wbb", "date": "2026-11-08", "opponent": "UConn", "site": "away", "venue": "Connecticut (Storrs or Hartford)", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 79, "opp": 91, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-12-northern-iowa", "sport": "wbb", "date": "2026-11-12", "opponent": "Northern Iowa", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 78, "opp": 40, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-15-vanderbilt", "sport": "wbb", "date": "2026-11-15", "opponent": "Vanderbilt", "site": "neutral", "venue": "Tyson Events Center, Sioux City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 75, "opp": 65, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-19-montana-state", "sport": "wbb", "date": "2026-11-19", "opponent": "Montana State", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 76, "opp": 60, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-23-utah", "sport": "wbb", "date": "2026-11-23", "opponent": "Utah", "site": "neutral", "venue": "Baha Mar Classic, Nassau, Bahamas", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 75, "opp": 66, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-11-25-navy", "sport": "wbb", "date": "2026-11-25", "opponent": "Navy", "site": "neutral", "venue": "Baha Mar Classic, Nassau, Bahamas", "time": {"value": null, "status": "tba", "sources": []}, "outlet": {"value": null, "status": "tba", "sources": []}, "result": {"iowa": 104, "opp": 48, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-12-01-drake", "sport": "wbb", "date": "2026-12-01", "opponent": "Drake", "site": "away", "venue": "Knapp Center, Des Moines", "time": {"value": "18:00", "status": "confirmed", "sources": ["iowa_wbb_notes_drake"]}, "outlet": {"value": "ESPN+", "status": "confirmed", "sources": ["iowa_wbb_notes_drake", "espn_watch_drake"], "note": "Season schedule said TV TBA. Iowa's game notes name ESPN+ and link the ESPN watch page."}, "watch_url": "https://www.espn.com/watch/player/_/id/0b02c719-35d3-4650-aa88-d8207b4d630d", "radio": true, "result": {"iowa": 94, "opp": 59, "sources": ["espn_wbb_sched"]}},
-    {"id": "wbb-2026-12-05-nebraska", "sport": "wbb", "date": "2026-12-05", "opponent": "Nebraska", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "17:00", "status": "listed", "sources": ["espn_wbb_neb"]}, "outlet": {"value": "BTN", "status": "listed", "sources": ["espn_wbb_neb"]}, "result": {"iowa": 77, "opp": 51, "sources": ["espn_wbb_neb", "ap_wbb_neb"]}},
-    {"id": "wbb-2026-12-09-iowa-state", "sport": "wbb", "date": "2026-12-09", "opponent": "Iowa State", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "tag": "Cy-Hawk", "time": {"value": "19:00", "status": "listed", "sources": ["sportbusy_wbb_isu"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2026-12-13-southern", "sport": "wbb", "date": "2026-12-13", "opponent": "Southern", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "12:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2026-12-20-northern-illinois", "sport": "wbb", "date": "2026-12-20", "opponent": "Northern Illinois", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:30", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2026-12-29-illinois", "sport": "wbb", "date": "2026-12-29", "opponent": "Illinois", "site": "away", "venue": "State Farm Center, Champaign, Ill.", "time": {"value": "12:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-01-michigan-state", "sport": "wbb", "date": "2027-01-01", "opponent": "Michigan State", "site": "away", "venue": "Breslin Center, East Lansing, Mich.", "time": {"value": "13:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-05-rutgers", "sport": "wbb", "date": "2027-01-05", "opponent": "Rutgers", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-09-minnesota", "sport": "wbb", "date": "2027-01-09", "opponent": "Minnesota", "site": "away", "venue": "Williams Arena, Minneapolis", "time": {"value": "11:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-14-northwestern", "sport": "wbb", "date": "2027-01-14", "opponent": "Northwestern", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "19:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-17-indiana", "sport": "wbb", "date": "2027-01-17", "opponent": "Indiana", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "17:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-24-oregon", "sport": "wbb", "date": "2027-01-24", "opponent": "Oregon", "site": "away", "venue": "Matthew Knight Arena, Eugene, Ore.", "time": {"value": "17:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-27-washington", "sport": "wbb", "date": "2027-01-27", "opponent": "Washington", "site": "away", "venue": "Alaska Airlines Arena, Seattle", "time": {"value": "20:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-01-31-wisconsin", "sport": "wbb", "date": "2027-01-31", "opponent": "Wisconsin", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "14:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-04-nebraska", "sport": "wbb", "date": "2027-02-04", "opponent": "Nebraska", "site": "away", "venue": "Pinnacle Bank Arena, Lincoln, Neb.", "time": {"value": "19:30", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-07-michigan", "sport": "wbb", "date": "2027-02-07", "opponent": "Michigan", "site": "away", "venue": "Crisler Center, Ann Arbor, Mich.", "time": {"value": "11:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-11-usc", "sport": "wbb", "date": "2027-02-11", "opponent": "USC", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "18:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-14-ucla", "sport": "wbb", "date": "2027-02-14", "opponent": "UCLA", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "13:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-18-penn-state", "sport": "wbb", "date": "2027-02-18", "opponent": "Penn State", "site": "away", "venue": "Bryce Jordan Center, University Park, Pa.", "time": {"value": "17:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-21-purdue", "sport": "wbb", "date": "2027-02-21", "opponent": "Purdue", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "13:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-25-maryland", "sport": "wbb", "date": "2027-02-25", "opponent": "Maryland", "site": "home", "venue": "Carver-Hawkeye Arena, Iowa City", "time": {"value": "18:30", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}},
-    {"id": "wbb-2027-02-28-ohio-state", "sport": "wbb", "date": "2027-02-28", "opponent": "Ohio State", "site": "away", "venue": "Value City Arena, Columbus, Ohio", "time": {"value": "11:00", "status": "listed", "sources": ["espn_wbb_sched"]}, "outlet": {"value": null, "status": "tba", "sources": []}}
-  ]
+  "iowa_wbb_notes_drake": {
+   "label": "Iowa WBB game notes (Nov 30)",
+   "url": "https://hawkeyesports.com/news/2026/11/30/wbb-notes-no-8-iowa-travels-to-des-moines-to-face-in-state-rival-drake-tuesday",
+   "kind": "official_notes"
+  },
+  "espn_watch_drake": {
+   "label": "ESPN watch page",
+   "url": "https://www.espn.com/watch/player/_/id/0b02c719-35d3-4650-aa88-d8207b4d630d",
+   "kind": "broadcaster",
+   "owns": [
+    "ESPN+",
+    "ESPN",
+    "ESPN2",
+    "ABC"
+   ]
+  },
+  "iowa_wbb_nonconf_release": {
+   "label": "Iowa WBB nonconference schedule release",
+   "url": "https://westerniowatoday.com/?p=420762",
+   "kind": "official_release"
+  },
+  "fantasydata_mbb": {
+   "label": "FantasyData schedule",
+   "url": "https://fantasydata.com/ncaa-basketball/iowa-hawkeyes-schedule",
+   "kind": "aggregator"
+  },
+  "sportbusy_wbb_isu": {
+   "label": "SportBusy listing",
+   "url": "https://www.sportbusy.com/games/ncaaw/14491552-iowa-state-cyclones-women-at-iowa-hawkeyes-women-2026-12-09/",
+   "kind": "aggregator"
+  },
+  "sportsbrackets_mbb": {
+   "label": "SportsBrackets schedule PDF",
+   "url": "https://sportsbrackets.net/wp-content/uploads/2026/10/2026-27-iowa-basketball-schedule.pdf",
+   "kind": "aggregator"
+  },
+  "iowa_fb_schedule": {
+   "label": "Iowa football schedule & results (hawkeyesports.com)",
+   "url": "https://hawkeyesports.com/sports/football/schedule",
+   "kind": "official_schedule"
+  },
+  "warrennolan_fb": {
+   "label": "WarrenNolan 2026 Iowa results",
+   "url": "https://www.warrennolan.com/fbs/2026/schedule/Iowa",
+   "kind": "aggregator"
+  },
+  "iowa_fb_tv_may27": {
+   "label": "Iowa football start times/TV release (May 27)",
+   "url": "https://hawkeyesports.com/news/2026/05/27/start-times-tv-announced-for-select-football-games-26",
+   "kind": "official_release"
+  },
+  "si_fb_michigan": {
+   "label": "Sports Illustrated: how to watch Iowa at Michigan (Sep 26)",
+   "url": "https://www.si.com/college/iowa/how-to-watch-iowa-football-vs-michigan-tv-channel-streaming-time",
+   "kind": "news"
+  },
+  "wsyx_fb_osu": {
+   "label": "ABC 6 Columbus: OSU-Iowa kick time (Sep 21)",
+   "url": "https://abc6onyourside.com/sports/kick-time-kickoff-how-to-watch-ohio-state-osu-iowa-cbs-tv-television-city-buckeyes-hawkeyes-college-football-big-ten-b1g-kinnick-stadium-saturday-oct-october-3-2026",
+   "kind": "news"
+  },
+  "fox13_fb_uw": {
+   "label": "FOX 13 Seattle: how to watch Iowa at UW (Oct 7)",
+   "url": "https://www.fox13seattle.com/sports/iowa-hawkeyes-uw-huskies",
+   "kind": "broadcaster",
+   "owns": [
+    "FOX"
+   ]
+  },
+  "roundtable_fb_wk8": {
+   "label": "Roundtable: Iowa fan's viewing guide, Week 8 (Oct 22)",
+   "url": "https://roundtable.io/sports/ncaa/iowa/football/an-iowa-football-fans-viewing-guide-to-week-8",
+   "kind": "news"
+  },
+  "bleacher_fb_min": {
+   "label": "Bleacher Nation: how to watch Iowa vs. Minnesota (Oct 23)",
+   "url": "https://www.bleachernation.com/how-to-watch/2026/10/23/iowa-vs-minnesota-free-live-stream-tv-channel-how-to-watch/",
+   "kind": "news"
+  },
+  "fox11_fb_wis": {
+   "label": "FOX 11: Badgers at Iowa set for 11 a.m. on FOX (Oct 19)",
+   "url": "https://fox11online.com/sports/college/wisconsin-badgers-iowa-hawkeyes-big-ten-football-game-october-31-2026-kickoff-time-tv-listing-schedule-fox-college-football-big-noon-kickoff",
+   "kind": "broadcaster",
+   "owns": [
+    "FOX"
+   ]
+  },
+  "abc7_fb_nw": {
+   "label": "ABC 7 Chicago (AP preview): Iowa at Northwestern (Nov 1)",
+   "url": "https://abc7chicago.com/post/no-21-iowa-visits-northwestern-big-ten-matchup/20006380/",
+   "kind": "news"
+  },
+  "yardbarker_fb_pur": {
+   "label": "Yardbarker: Iowa vs. Purdue preview (Nov 14)",
+   "url": "https://www.yardbarker.com/college_football/articles/iowa_football_vs_purdue_preview_storylines/s1_16868_44559655",
+   "kind": "news"
+  },
+  "thescore_fb_pur": {
+   "label": "theScore game page",
+   "url": "https://www.thescore.com/ncaaf/event/139946",
+   "kind": "aggregator"
+  },
+  "abc7_fb_ill": {
+   "label": "ABC 7 Chicago (AP preview): Iowa at Illinois (Nov 16)",
+   "url": "https://abc7chicago.com/post/no-13-iowa-illinois-meet-big-ten-action/20045558/",
+   "kind": "news"
+  },
+  "cfp_broadcast": {
+   "label": "College Football Playoff 2026-27 broadcast schedule",
+   "url": "https://collegefootballplayoff.com/news/2026/6/1/26-27-broadcast-sked",
+   "kind": "official_release"
+  },
+  "espn_mbb_sched": {
+   "label": "ESPN Iowa men's basketball schedule",
+   "url": "https://www.espn.com/mens-college-basketball/team/schedule/_/id/2294",
+   "kind": "aggregator"
+  },
+  "espn_wbb_sched": {
+   "label": "ESPN Iowa women's basketball schedule",
+   "url": "https://www.espn.com/womens-college-basketball/team/schedule/_/id/2294",
+   "kind": "aggregator"
+  },
+  "flm_mbb_purdue": {
+   "label": "Field Level Media recap: Iowa 67, Purdue 66 (Dec 1)",
+   "url": "https://fieldlevelmedia.com/ncaab/tyreek-colemans-jumper-lifts-iowa-over-purdue/",
+   "kind": "news"
+  },
+  "flm_mbb_eiu": {
+   "label": "Field Level Media recap: Iowa 91, Eastern Illinois 47 (Nov 6)",
+   "url": "https://fieldlevelmedia.com/ncaab/balanced-effort-helps-iowa-dominate-eastern-illinois/",
+   "kind": "news"
+  },
+  "espn_wbb_neb": {
+   "label": "ESPN game page: Iowa 77, Nebraska 51",
+   "url": "https://www.espn.com/womens-college-basketball/game?gameId=401921848",
+   "kind": "aggregator"
+  },
+  "ap_wbb_neb": {
+   "label": "AP recap via ABC News (Dec 5)",
+   "url": "https://abcnews.com/Sports/wireStory/8-iowa-opens-big-ten-play-77-51-138697654",
+   "kind": "news"
+  },
+  "iowa_wbb_tv_release": {
+   "label": "Iowa WBB TV designations and tip times (Oct 6)",
+   "url": "https://hawkeyesports.com/news/2026/10/06/iowa-wbb-announces-2026-27-tv-designations-tip-times",
+   "kind": "official_release"
+  },
+  "foxsports_mbb": {
+   "label": "FOX Sports Iowa schedule (copy checked Nov 27)",
+   "url": "https://www.foxsports.com/college-basketball/iowa-hawkeyes-team-schedule",
+   "kind": "broadcaster",
+   "owns": [
+    "FOX",
+    "FS1",
+    "FS2",
+    "BTN"
+   ],
+   "_note": "FOX Sports is the broadcaster only for FOX-family networks; for Peacock/CBS games it counts like an aggregator."
+  },
+  "iowa_wr_schedule": {
+   "label": "Iowa wrestling schedule (hawkeyesports.com)",
+   "url": "https://hawkeyesports.com/sports/wrestling/schedule",
+   "kind": "official_schedule"
+  },
+  "b1g_wr_tv": {
+   "label": "Big Ten 2026-27 wrestling TV schedule (Oct 21)",
+   "url": "https://bigten.org/news/2026/10/21/general-big-ten-conference-announces-2026-27-big-ten-wrestling-broadcast-schedule.aspx",
+   "kind": "official_release"
+  },
+  "iowa_wr_page": {
+   "label": "Iowa wrestling page (Dec 5)",
+   "url": "https://www.hawkeyesports.com/sports/wrestling",
+   "kind": "official_schedule",
+   "origin": "iowa_wr_schedule"
+  },
+  "ncaa_wr_isu": {
+   "label": "NCAA.com: Iowa tops Iowa State 21-12",
+   "url": "https://www.ncaa.com/live-updates/wrestling-men/d1/no-4-iowa-wrestling-tops-no-10-iowa-state-rivalry-dual-21-12",
+   "kind": "news"
+  }
+ },
+ "games": [
+  {
+   "id": "fb-2026-09-05-northern-illinois",
+   "sport": "fb",
+   "date": "2026-09-05",
+   "opponent": "Northern Illinois",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "time": {
+    "value": "15:15",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "result": {
+    "iowa": 40,
+    "opp": 0,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-09-12-iowa-state",
+   "sport": "fb",
+   "date": "2026-09-12",
+   "opponent": "Iowa State",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "tag": "Cy-Hawk",
+   "time": {
+    "value": "18:30",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "outlet": {
+    "value": "NBC",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "result": {
+    "iowa": 16,
+    "opp": 13,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-09-19-northern-iowa",
+   "sport": "fb",
+   "date": "2026-09-19",
+   "opponent": "Northern Iowa",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "time": {
+    "value": "15:00",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "result": {
+    "iowa": 55,
+    "opp": 0,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-09-26-michigan",
+   "sport": "fb",
+   "date": "2026-09-26",
+   "opponent": "Michigan",
+   "site": "away",
+   "venue": "Michigan Stadium, Ann Arbor, Mich.",
+   "time": {
+    "value": "14:30",
+    "status": "listed",
+    "sources": [
+     "si_fb_michigan"
+    ]
+   },
+   "outlet": {
+    "value": "CBS",
+    "status": "listed",
+    "sources": [
+     "si_fb_michigan"
+    ]
+   },
+   "result": {
+    "iowa": 20,
+    "opp": 19,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-10-03-ohio-state",
+   "sport": "fb",
+   "date": "2026-10-03",
+   "opponent": "Ohio State",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "time": {
+    "value": "14:30",
+    "status": "listed",
+    "sources": [
+     "wsyx_fb_osu"
+    ],
+    "note": "Listed as 3:30 p.m. by a Columbus station, read as Eastern time (2:30 PM Iowa)."
+   },
+   "outlet": {
+    "value": "CBS",
+    "status": "listed",
+    "sources": [
+     "wsyx_fb_osu"
+    ]
+   },
+   "result": {
+    "iowa": 14,
+    "opp": 31,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-10-09-washington",
+   "sport": "fb",
+   "date": "2026-10-09",
+   "opponent": "Washington",
+   "site": "away",
+   "venue": "Husky Stadium, Seattle",
+   "time": {
+    "value": "20:00",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27",
+     "fox13_fb_uw"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "fox13_fb_uw"
+    ],
+    "note": "Iowa's May release said \"FOX or FS1\". Seattle's FOX station said it aired on FOX."
+   },
+   "result": {
+    "iowa": 41,
+    "opp": 24,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-10-24-minnesota",
+   "sport": "fb",
+   "date": "2026-10-24",
+   "opponent": "Minnesota",
+   "site": "away",
+   "venue": "Huntington Bank Stadium, Minneapolis",
+   "tag": "Floyd of Rosedale",
+   "time": {
+    "value": "14:30",
+    "status": "listed",
+    "sources": [
+     "roundtable_fb_wk8",
+     "bleacher_fb_min"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "roundtable_fb_wk8",
+     "bleacher_fb_min"
+    ]
+   },
+   "result": {
+    "iowa": 10,
+    "opp": 13,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-10-31-wisconsin",
+   "sport": "fb",
+   "date": "2026-10-31",
+   "opponent": "Wisconsin",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "tag": "Heartland Trophy",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "fox11_fb_wis"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "fox11_fb_wis"
+    ]
+   },
+   "result": {
+    "iowa": 30,
+    "opp": 0,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-11-07-northwestern",
+   "sport": "fb",
+   "date": "2026-11-07",
+   "opponent": "Northwestern",
+   "site": "away",
+   "venue": "Ryan Field, Evanston, Ill.",
+   "time": {
+    "value": "18:30",
+    "status": "listed",
+    "sources": [
+     "abc7_fb_nw"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "abc7_fb_nw"
+    ]
+   },
+   "result": {
+    "iowa": 24,
+    "opp": 10,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-11-14-purdue",
+   "sport": "fb",
+   "date": "2026-11-14",
+   "opponent": "Purdue",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "time": {
+    "value": "18:30",
+    "status": "listed",
+    "sources": [
+     "yardbarker_fb_pur"
+    ]
+   },
+   "outlet": {
+    "value": "NBC",
+    "status": "listed",
+    "sources": [
+     "yardbarker_fb_pur",
+     "thescore_fb_pur"
+    ]
+   },
+   "result": {
+    "iowa": 28,
+    "opp": 7,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-11-21-illinois",
+   "sport": "fb",
+   "date": "2026-11-21",
+   "opponent": "Illinois",
+   "site": "away",
+   "venue": "Gies Memorial Stadium, Champaign, Ill.",
+   "time": {
+    "value": "13:30",
+    "status": "listed",
+    "sources": [
+     "abc7_fb_ill"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "abc7_fb_ill"
+    ]
+   },
+   "result": {
+    "iowa": 34,
+    "opp": 17,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-11-27-nebraska",
+   "sport": "fb",
+   "date": "2026-11-27",
+   "opponent": "Nebraska",
+   "site": "home",
+   "venue": "Kinnick Stadium, Iowa City",
+   "tag": "Heroes Game",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "outlet": {
+    "value": "CBS",
+    "status": "listed",
+    "sources": [
+     "iowa_fb_tv_may27"
+    ]
+   },
+   "result": {
+    "iowa": 31,
+    "opp": 7,
+    "sources": [
+     "iowa_fb_schedule",
+     "warrennolan_fb"
+    ]
+   }
+  },
+  {
+   "id": "fb-2026-postseason",
+   "sport": "fb",
+   "date": null,
+   "opponent": "Bowl or College Football Playoff game",
+   "site": "tba",
+   "venue": "Picked on Selection Day, Sunday, Dec. 6",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": null,
+    "status": "tba",
+    "sources": [
+     "cfp_broadcast"
+    ]
+   },
+   "note": "Iowa finished the regular season 10–2. The playoff field and bowl matchups are announced Sunday, Dec. 6. CFP first-round games are Dec. 18–19 on ESPN, ABC or TNT/truTV/HBO Max. We add the game, time and channel by hand as soon as it's official."
+  },
+  {
+   "id": "mbb-2026-11-03-lipscomb",
+   "sport": "mbb",
+   "date": "2026-11-03",
+   "opponent": "Lipscomb",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "sportsbrackets_mbb"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "sportsbrackets_mbb"
+    ]
+   },
+   "result": {
+    "iowa": 76,
+    "opp": 54,
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-11-06-eastern-illinois",
+   "sport": "mbb",
+   "date": "2026-11-06",
+   "opponent": "Eastern Illinois",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "result": {
+    "iowa": 91,
+    "opp": 47,
+    "sources": [
+     "flm_mbb_eiu",
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-11-10-virginia-tech",
+   "sport": "mbb",
+   "date": "2026-11-10",
+   "opponent": "Virginia Tech",
+   "site": "neutral",
+   "venue": "Sioux City, Iowa (neutral site)",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 88,
+    "opp": 93,
+    "ot": "OT",
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-11-15-creighton",
+   "sport": "mbb",
+   "date": "2026-11-15",
+   "opponent": "Creighton",
+   "site": "neutral",
+   "venue": "Des Moines (neutral site)",
+   "time": {
+    "value": "14:00",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 69,
+    "opp": 70,
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-11-20-xavier",
+   "sport": "mbb",
+   "date": "2026-11-20",
+   "opponent": "Xavier",
+   "site": "away",
+   "venue": "Cintas Center, Cincinnati",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": "TNT",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 83,
+    "opp": 65,
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-11-24-umbc",
+   "sport": "mbb",
+   "date": "2026-11-24",
+   "opponent": "UMBC",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 87,
+    "opp": 48,
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-11-28-prairie-view-am",
+   "sport": "mbb",
+   "date": "2026-11-28",
+   "opponent": "Prairie View A&M",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 88,
+    "opp": 47,
+    "sources": [
+     "espn_mbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-12-01-purdue",
+   "sport": "mbb",
+   "date": "2026-12-01",
+   "opponent": "Purdue",
+   "site": "away",
+   "venue": "Mackey Arena, West Lafayette, Ind.",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "fantasydata_mbb"
+    ]
+   },
+   "outlet": {
+    "value": "Peacock/NBCSN",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release"
+    ],
+    "note": "Listed as \"Peacock/NBCSN\" on Iowa's season release. Not yet confirmed by the broadcaster."
+   },
+   "result": {
+    "iowa": 67,
+    "opp": 66,
+    "sources": [
+     "flm_mbb_purdue"
+    ]
+   }
+  },
+  {
+   "id": "mbb-2026-12-07-indiana",
+   "sport": "mbb",
+   "date": "2026-12-07",
+   "opponent": "Indiana",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2026-12-10-iowa-state",
+   "sport": "mbb",
+   "date": "2026-12-10",
+   "opponent": "Iowa State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "tag": "Cy-Hawk",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2026-12-13-western-illinois",
+   "sport": "mbb",
+   "date": "2026-12-13",
+   "opponent": "Western Illinois",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2026-12-17-bethune-cookman",
+   "sport": "mbb",
+   "date": "2026-12-17",
+   "opponent": "Bethune-Cookman",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "20:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2026-12-21-alabama",
+   "sport": "mbb",
+   "date": "2026-12-21",
+   "opponent": "Alabama",
+   "site": "neutral",
+   "venue": "Casey's Center, Des Moines",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "iowa_mbb_tv_release",
+     "fantasydata_mbb"
+    ],
+    "note": "Iowa's release says 6 p.m. without a time zone; FantasyData shows 7 PM (ET). They agree, but neither is the broadcaster.",
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "Peacock/NBCSN",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2026-12-29-south-dakota",
+   "sport": "mbb",
+   "date": "2026-12-29",
+   "opponent": "South Dakota",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-02-ohio-state",
+   "sport": "mbb",
+   "date": "2027-01-02",
+   "opponent": "Ohio State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "Peacock/NBCSN",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-06-wisconsin",
+   "sport": "mbb",
+   "date": "2027-01-06",
+   "opponent": "Wisconsin",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-09-maryland",
+   "sport": "mbb",
+   "date": "2027-01-09",
+   "opponent": "Maryland",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "fantasydata_mbb"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-12-rutgers",
+   "sport": "mbb",
+   "date": "2027-01-12",
+   "opponent": "Rutgers",
+   "site": "away",
+   "venue": "Jersey Mike's Arena, Piscataway, N.J.",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-16-nebraska",
+   "sport": "mbb",
+   "date": "2027-01-16",
+   "opponent": "Nebraska",
+   "site": "away",
+   "venue": "Pinnacle Bank Arena, Lincoln, Neb.",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FOX or FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "note": "Iowa's release says \"FOX or FS1\" and FOX's own schedule still shows \"FOX Networks\": the network isn't decided yet.",
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-23-penn-state",
+   "sport": "mbb",
+   "date": "2027-01-23",
+   "opponent": "Penn State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "15:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-26-ohio-state",
+   "sport": "mbb",
+   "date": "2027-01-26",
+   "opponent": "Ohio State",
+   "site": "away",
+   "venue": "Value City Arena, Columbus, Ohio",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-01-30-nebraska",
+   "sport": "mbb",
+   "date": "2027-01-30",
+   "opponent": "Nebraska",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "16:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "Peacock/NBCSN",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-03-usc",
+   "sport": "mbb",
+   "date": "2027-02-03",
+   "opponent": "USC",
+   "site": "away",
+   "venue": "Galen Center, Los Angeles",
+   "time": {
+    "value": "21:30",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-06-ucla",
+   "sport": "mbb",
+   "date": "2027-02-06",
+   "opponent": "UCLA",
+   "site": "away",
+   "venue": "Pauley Pavilion, Los Angeles",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-10-oregon",
+   "sport": "mbb",
+   "date": "2027-02-10",
+   "opponent": "Oregon",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-13-northwestern",
+   "sport": "mbb",
+   "date": "2027-02-13",
+   "opponent": "Northwestern",
+   "site": "away",
+   "venue": "Welsh-Ryan Arena, Evanston, Ill.",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-16-michigan-state",
+   "sport": "mbb",
+   "date": "2027-02-16",
+   "opponent": "Michigan State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "20:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "Peacock/NBCSN",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-20-michigan",
+   "sport": "mbb",
+   "date": "2027-02-20",
+   "opponent": "Michigan",
+   "site": "away",
+   "venue": "Crisler Center, Ann Arbor, Mich.",
+   "time": {
+    "value": "12:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "CBS",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-24-wisconsin",
+   "sport": "mbb",
+   "date": "2027-02-24",
+   "opponent": "Wisconsin",
+   "site": "away",
+   "venue": "Kohl Center, Madison, Wis.",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-02-27-minnesota",
+   "sport": "mbb",
+   "date": "2027-02-27",
+   "opponent": "Minnesota",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-03-02-washington",
+   "sport": "mbb",
+   "date": "2027-03-02",
+   "opponent": "Washington",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "mbb-2027-03-06-illinois",
+   "sport": "mbb",
+   "date": "2027-03-06",
+   "opponent": "Illinois",
+   "site": "away",
+   "venue": "State Farm Center, Champaign, Ill.",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "foxsports_mbb",
+     "espn_mbb_sched"
+    ],
+    "checked": "2026-11-27"
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "iowa_mbb_tv_release",
+     "foxsports_mbb"
+    ],
+    "checked": "2026-11-27"
+   }
+  },
+  {
+   "id": "wbb-2026-11-02-towson",
+   "sport": "wbb",
+   "date": "2026-11-02",
+   "opponent": "Towson",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 73,
+    "opp": 45,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-05-eastern-illinois",
+   "sport": "wbb",
+   "date": "2026-11-05",
+   "opponent": "Eastern Illinois",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 80,
+    "opp": 39,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-08-uconn",
+   "sport": "wbb",
+   "date": "2026-11-08",
+   "opponent": "UConn",
+   "site": "away",
+   "venue": "Connecticut (Storrs or Hartford)",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 79,
+    "opp": 91,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-12-northern-iowa",
+   "sport": "wbb",
+   "date": "2026-11-12",
+   "opponent": "Northern Iowa",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 78,
+    "opp": 40,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-15-vanderbilt",
+   "sport": "wbb",
+   "date": "2026-11-15",
+   "opponent": "Vanderbilt",
+   "site": "neutral",
+   "venue": "Tyson Events Center, Sioux City",
+   "time": {
+    "value": "12:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 75,
+    "opp": 65,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-19-montana-state",
+   "sport": "wbb",
+   "date": "2026-11-19",
+   "opponent": "Montana State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "result": {
+    "iowa": 76,
+    "opp": 60,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-23-utah",
+   "sport": "wbb",
+   "date": "2026-11-23",
+   "opponent": "Utah",
+   "site": "neutral",
+   "venue": "Baha Mar Classic, Nassau, Bahamas",
+   "time": {
+    "value": "12:30",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": null,
+    "status": "tba",
+    "sources": [],
+    "note": "Iowa's October release listed TV as TBA for the Bahamas games."
+   },
+   "result": {
+    "iowa": 75,
+    "opp": 66,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-11-25-navy",
+   "sport": "wbb",
+   "date": "2026-11-25",
+   "opponent": "Navy",
+   "site": "neutral",
+   "venue": "Baha Mar Classic, Nassau, Bahamas",
+   "time": {
+    "value": "10:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   },
+   "outlet": {
+    "value": null,
+    "status": "tba",
+    "sources": [],
+    "note": "Iowa's October release listed TV as TBA for the Bahamas games."
+   },
+   "result": {
+    "iowa": 104,
+    "opp": 48,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-12-01-drake",
+   "sport": "wbb",
+   "date": "2026-12-01",
+   "opponent": "Drake",
+   "site": "away",
+   "venue": "Knapp Center, Des Moines",
+   "time": {
+    "value": "18:00",
+    "status": "confirmed",
+    "sources": [
+     "iowa_wbb_notes_drake"
+    ],
+    "checked": "2026-11-30"
+   },
+   "outlet": {
+    "value": "ESPN+",
+    "status": "confirmed",
+    "sources": [
+     "iowa_wbb_notes_drake",
+     "espn_watch_drake"
+    ],
+    "note": "Season schedule said TV TBA. Iowa's game notes name ESPN+ and link the ESPN watch page.",
+    "checked": "2026-11-30"
+   },
+   "watch_url": "https://www.espn.com/watch/player/_/id/0b02c719-35d3-4650-aa88-d8207b4d630d",
+   "radio": true,
+   "result": {
+    "iowa": 94,
+    "opp": 59,
+    "sources": [
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-12-05-nebraska",
+   "sport": "wbb",
+   "date": "2026-12-05",
+   "opponent": "Nebraska",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_neb"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_neb"
+    ]
+   },
+   "result": {
+    "iowa": 77,
+    "opp": 51,
+    "sources": [
+     "espn_wbb_neb",
+     "ap_wbb_neb"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-12-09-iowa-state",
+   "sport": "wbb",
+   "date": "2026-12-09",
+   "opponent": "Iowa State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "tag": "Cy-Hawk",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "sportbusy_wbb_isu"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-12-13-southern",
+   "sport": "wbb",
+   "date": "2026-12-13",
+   "opponent": "Southern",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "12:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-12-20-northern-illinois",
+   "sport": "wbb",
+   "date": "2026-12-20",
+   "opponent": "Northern Illinois",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2026-12-29-illinois",
+   "sport": "wbb",
+   "date": "2026-12-29",
+   "opponent": "Illinois",
+   "site": "away",
+   "venue": "State Farm Center, Champaign, Ill.",
+   "time": {
+    "value": "12:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "Peacock",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ],
+    "note": "Iowa's release says Peacock. ESPN's schedule lists it as \"Peacock / NBCSN\"."
+   }
+  },
+  {
+   "id": "wbb-2027-01-01-michigan-state",
+   "sport": "wbb",
+   "date": "2027-01-01",
+   "opponent": "Michigan State",
+   "site": "away",
+   "venue": "Breslin Center, East Lansing, Mich.",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-01-05-rutgers",
+   "sport": "wbb",
+   "date": "2027-01-05",
+   "opponent": "Rutgers",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-01-09-minnesota",
+   "sport": "wbb",
+   "date": "2027-01-09",
+   "opponent": "Minnesota",
+   "site": "away",
+   "venue": "Williams Arena, Minneapolis",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-01-14-northwestern",
+   "sport": "wbb",
+   "date": "2027-01-14",
+   "opponent": "Northwestern",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-01-17-indiana",
+   "sport": "wbb",
+   "date": "2027-01-17",
+   "opponent": "Indiana",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-01-24-oregon",
+   "sport": "wbb",
+   "date": "2027-01-24",
+   "opponent": "Oregon",
+   "site": "away",
+   "venue": "Matthew Knight Arena, Eugene, Ore.",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-01-27-washington",
+   "sport": "wbb",
+   "date": "2027-01-27",
+   "opponent": "Washington",
+   "site": "away",
+   "venue": "Alaska Airlines Arena, Seattle",
+   "time": {
+    "value": "20:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "Peacock",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ],
+    "note": "Iowa's release says Peacock. ESPN's schedule lists it as \"Peacock / NBCSN\"."
+   }
+  },
+  {
+   "id": "wbb-2027-01-31-wisconsin",
+   "sport": "wbb",
+   "date": "2027-01-31",
+   "opponent": "Wisconsin",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "14:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-02-04-nebraska",
+   "sport": "wbb",
+   "date": "2027-02-04",
+   "opponent": "Nebraska",
+   "site": "away",
+   "venue": "Pinnacle Bank Arena, Lincoln, Neb.",
+   "time": {
+    "value": "19:30",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "Peacock",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ],
+    "note": "Iowa's release says Peacock. ESPN's schedule lists it as \"Peacock / NBCSN\"."
+   }
+  },
+  {
+   "id": "wbb-2027-02-07-michigan",
+   "sport": "wbb",
+   "date": "2027-02-07",
+   "opponent": "Michigan",
+   "site": "away",
+   "venue": "Crisler Center, Ann Arbor, Mich.",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-02-11-usc",
+   "sport": "wbb",
+   "date": "2027-02-11",
+   "opponent": "USC",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "18:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-02-14-ucla",
+   "sport": "wbb",
+   "date": "2027-02-14",
+   "opponent": "UCLA",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-02-18-penn-state",
+   "sport": "wbb",
+   "date": "2027-02-18",
+   "opponent": "Penn State",
+   "site": "away",
+   "venue": "Bryce Jordan Center, University Park, Pa.",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-02-21-purdue",
+   "sport": "wbb",
+   "date": "2027-02-21",
+   "opponent": "Purdue",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "13:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ],
+    "note": "Iowa's release says 1 PM Iowa time. One fan site's copy of the release said 2 PM; we go with Iowa's own."
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release"
+    ]
+   }
+  },
+  {
+   "id": "wbb-2027-02-25-maryland",
+   "sport": "wbb",
+   "date": "2027-02-25",
+   "opponent": "Maryland",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "18:30",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "Peacock",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ],
+    "note": "Iowa's release says Peacock. ESPN's schedule lists it as \"Peacock / NBCSN\"."
+   }
+  },
+  {
+   "id": "wbb-2027-02-28-ohio-state",
+   "sport": "wbb",
+   "date": "2027-02-28",
+   "opponent": "Ohio State",
+   "site": "away",
+   "venue": "Value City Arena, Columbus, Ohio",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   },
+   "outlet": {
+    "value": "FOX",
+    "status": "listed",
+    "sources": [
+     "iowa_wbb_tv_release",
+     "espn_wbb_sched"
+    ]
+   }
+  },
+  {
+   "id": "wr-2026-11-13-bellarmine",
+   "sport": "wr",
+   "date": "2026-11-13",
+   "opponent": "Bellarmine",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "note": "Iowa won all 10 bouts. Iowa lists the final as 44 to minus 1 (a team-point deduction).",
+   "result": {
+    "iowa": 44,
+    "opp": -1,
+    "sources": [
+     "iowa_wr_schedule",
+     "iowa_wr_page"
+    ]
+   }
+  },
+  {
+   "id": "wr-2026-11-22-iowa-state",
+   "sport": "wr",
+   "date": "2026-11-22",
+   "opponent": "Iowa State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "outlet": {
+    "value": null,
+    "status": "tba",
+    "sources": []
+   },
+   "note": "Iowa Corn Cy-Hawk Dual.",
+   "result": {
+    "iowa": 21,
+    "opp": 12,
+    "sources": [
+     "iowa_wr_schedule",
+     "ncaa_wr_isu"
+    ]
+   }
+  },
+  {
+   "id": "wr-2026-12-04-pittsburgh",
+   "sport": "wr",
+   "date": "2026-12-04",
+   "opponent": "Pittsburgh",
+   "site": "away",
+   "venue": "Petersen Events Center, Pittsburgh",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_page"
+    ]
+   },
+   "outlet": {
+    "value": "ACCNX",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_page"
+    ],
+    "note": "ACC Network Extra streams on ESPN's app (ESPN+ or a TV login)."
+   },
+   "result": {
+    "iowa": 28,
+    "opp": 6,
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   }
+  },
+  {
+   "id": "wr-2026-12-11-northern-iowa",
+   "sport": "wr",
+   "date": "2026-12-11",
+   "opponent": "Northern Iowa",
+   "site": "away",
+   "venue": "UNI-Dome, Cedar Falls",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   },
+   "outlet": {
+    "value": "FloWrestling",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ],
+    "note": "FloWrestling is a paid streaming service."
+   },
+   "note": "Dual in the Dome."
+  },
+  {
+   "id": "wr-2027-01-02-soldier-salute",
+   "sport": "wr",
+   "date": "2027-01-02",
+   "opponent": "Soldier Salute",
+   "site": "neutral",
+   "venue": "Xtream Arena, Coralville",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": [
+     "iowa_wr_schedule"
+    ],
+    "display": "All day"
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   },
+   "end_date": "2027-01-03",
+   "event": true
+  },
+  {
+   "id": "wr-2027-01-10-michigan-state",
+   "sport": "wr",
+   "date": "2027-01-10",
+   "opponent": "Michigan State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "14:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-01-15-illinois",
+   "sport": "wr",
+   "date": "2027-01-15",
+   "opponent": "Illinois",
+   "site": "away",
+   "venue": "Huff Hall, Champaign, Ill.",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-01-22-northwestern",
+   "sport": "wr",
+   "date": "2027-01-22",
+   "opponent": "Northwestern",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   },
+   "outlet": {
+    "value": "B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-01-24-ohio-state",
+   "sport": "wr",
+   "date": "2027-01-24",
+   "opponent": "Ohio State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "12:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   },
+   "outlet": {
+    "value": "FOX or FS1",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ],
+    "note": "Iowa and the Big Ten both list \"FOX or FS1\": the network isn't decided yet."
+   }
+  },
+  {
+   "id": "wr-2027-01-30-wisconsin",
+   "sport": "wr",
+   "date": "2027-01-30",
+   "opponent": "Wisconsin",
+   "site": "away",
+   "venue": "UW Field House, Madison, Wis.",
+   "time": {
+    "value": "17:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-02-05-penn-state",
+   "sport": "wr",
+   "date": "2027-02-05",
+   "opponent": "Penn State",
+   "site": "away",
+   "venue": "Bryce Jordan Center, University Park, Pa.",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-02-07-rutgers",
+   "sport": "wr",
+   "date": "2027-02-07",
+   "opponent": "Rutgers",
+   "site": "away",
+   "venue": "Jersey Mike's Arena, Piscataway, N.J.",
+   "time": {
+    "value": "11:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-02-12-nebraska",
+   "sport": "wr",
+   "date": "2027-02-12",
+   "opponent": "Nebraska",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-02-21-oklahoma-state",
+   "sport": "wr",
+   "date": "2027-02-21",
+   "opponent": "Oklahoma State",
+   "site": "home",
+   "venue": "Carver-Hawkeye Arena, Iowa City",
+   "time": {
+    "value": "19:00",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   },
+   "outlet": {
+    "value": "BTN",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule",
+     "b1g_wr_tv"
+    ]
+   }
+  },
+  {
+   "id": "wr-2027-03-06-big-ten-championships",
+   "sport": "wr",
+   "date": "2027-03-06",
+   "opponent": "Big Ten Championships",
+   "site": "neutral",
+   "venue": "Nationwide Arena, Columbus, Ohio",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": [
+     "iowa_wr_schedule"
+    ],
+    "display": "Sessions all day"
+   },
+   "outlet": {
+    "value": "BTN and B1G+",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ],
+    "note": "Iowa lists BTN and B1G+. Usually early sessions stream on B1G+ and the later rounds air on BTN; session times come closer to the event."
+   },
+   "end_date": "2027-03-07",
+   "event": true
+  },
+  {
+   "id": "wr-2027-03-18-ncaa-championships",
+   "sport": "wr",
+   "date": "2027-03-18",
+   "opponent": "NCAA Championships",
+   "site": "neutral",
+   "venue": "Enterprise Center, St. Louis",
+   "time": {
+    "value": null,
+    "status": "tba",
+    "sources": [
+     "iowa_wr_schedule"
+    ],
+    "display": "Sessions all day"
+   },
+   "outlet": {
+    "value": "ESPN and ESPN+",
+    "status": "listed",
+    "sources": [
+     "iowa_wr_schedule"
+    ],
+    "note": "Iowa lists ESPN and ESPN+. Session-by-session channels come closer to the event."
+   },
+   "end_date": "2027-03-20",
+   "event": true
+  }
+ ]
 }

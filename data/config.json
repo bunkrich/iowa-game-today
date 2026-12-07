@@ -28,6 +28,13 @@
       "name": "Football",
       "short": "Football",
       "season": "2026"
+    },
+    {
+      "id": "wr",
+      "slug": "wrestling",
+      "name": "Wrestling",
+      "short": "Wrestling",
+      "season": "2026–27"
     }
   ],
   "radio": {
@@ -71,6 +78,11 @@
     "CBS Sports Network": "#9ca3af",
     "TNT": "#f59e0b",
     "truTV": "#f59e0b",
-    "TBS": "#f59e0b"
+    "TBS": "#f59e0b",
+    "BTN and B1G+": "#4d8dff",
+    "ESPN and ESPN+": "#e8253a",
+    "ACCNX": "#e8253a",
+    "FloWrestling": "#a3a3a3",
+    "FOX or FS1": "#38bdf8"
   }
 }

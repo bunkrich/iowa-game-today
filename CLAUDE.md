@@ -14,11 +14,15 @@ The README explains the site. This file holds the rules for working here.
 - Build: `python3 build.py` (`--preview` for file previews, `--now 2026-12-01T13:00:00Z` to test a moment in time). Preview with `python3 -m http.server -d dist`.
 - Each build appends an honest line to `data/run-log.jsonl` (ok / partial / failed, what changed, what needs a human). Never trim it.
 
-## Game status rules
-- **Confirmed** = the broadcaster or Iowa's game-day notes list this exact game.
-- **Listed** = on a season schedule only.
+## Game status rules (build.py works these out; see "the rulebook" near the top)
+- Don't type a status by hand. Add the value, its `sources` and a `checked` date (YYYY-MM-DD, when you last looked); the build decides.
+- **Confirmed** = Iowa's game notes list it, or the network that airs it lists this exact game (a source's `owns` says which networks it speaks for), or two independent non-aggregator listings agree; and the check was within 14 days of the game.
+- **Listed** = a sourced value that doesn't meet that bar yet. "FOX or FS1" style values are never Confirmed.
 - **TBA** = not announced. Show it plainly; never guess a channel or time.
-- **Sources disagree** = show both, no big Watch button.
+- **Sources disagree** = set `status: "conflict"` and add `alternatives` with their own sources. Both are shown, no big Watch button.
+- A copy of a release (fan site, wire rewrite) is not independent: give it `origin` = the original source id.
+- A game today or tomorrow whose last check is over 2 days old is flagged STALE in the run log and on the page.
+- Sports on the site: football, men's and women's basketball, wrestling. Add a sport when its games are on TV or a main stream (BTN, FOX/FS1, Peacock, ESPN/ESPN+, B1G+, Flo).
 
 ## Shipping changes
 - Work on a branch and open a PR. Netlify builds a preview.
