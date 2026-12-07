@@ -7,6 +7,8 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+/* nothing may push the page sideways (iPhone side-to-side wobble) */
+html,body{overflow-x:clip;max-width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,205,0,.13),transparent 60%),
@@ -145,9 +147,13 @@ nav.sports a[aria-current="page"]{background:var(--gold-soft);border-color:rgba(
 @font-face{font-family:"Anton";src:url("anton.woff") format("woff");font-display:swap;font-weight:400}
 :root{--big:"Anton",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif}
 body.home main{padding-top:0}
-.hero-full{position:relative;min-height:calc(100svh - 64px);margin:0 0 8px;padding:6px 2px 4px;
+/* Fill the whole first screen so nothing below peeks in, even when Safari's toolbar shrinks or floats.
+   Height = the largest viewport minus the header (52px) and the notch; the extra over the smallest viewport
+   goes to bottom padding, so the answer stays centered in the area that's always visible. */
+.hero-full{position:relative;min-height:calc(100lvh - 52px - env(safe-area-inset-top));margin:0 0 8px;
+  padding:6px 2px calc(100lvh - 100svh + 4px);
   display:flex;flex-direction:column;justify-content:center;gap:0}
-.hero-full::before{content:"";position:absolute;z-index:-1;left:-40px;right:-40px;top:16%;height:46%;
+.hero-full::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:16%;height:46%;
   background:radial-gradient(closest-side,rgba(255,205,0,.16),transparent);filter:blur(20px);pointer-events:none}
 .hc{display:flex;flex-direction:column}
 .hc[hidden],.lead-note[hidden]{display:none}
@@ -289,3 +295,21 @@ section.answer.is-live{border:0;box-shadow:none}
 .app-only{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9cc8ff}
 .hero-full.split .ways ul{gap:2px}
 @media (max-height:720px){.hero-full.busy .ways ul{display:none}}
+/* Scroll: the big answer stays put and fades back while the rest slides up over it as a glass sheet,
+   so there's never an empty dark band between them. app.js sets --p (0 at top, 1 when covered). */
+body.home .hero-full{position:sticky;top:0;z-index:0;will-change:transform,opacity;
+  opacity:calc(1 - var(--p,0) * .75);transform:scale(calc(1 - var(--p,0) * .06));transform-origin:50% 30%}
+body.home #more{position:relative;z-index:1;margin:0 calc(50% - 50vw);padding:6px calc(50vw - 50%) 1px;
+  background:linear-gradient(rgba(18,17,12,.97),rgba(10,10,10,.98) 240px);
+  border-radius:28px 28px 0 0;border-top:1px solid rgba(255,205,0,.18);box-shadow:0 -24px 48px rgba(0,0,0,.55)}
+body.home #more::before{content:"";display:block;width:40px;height:5px;margin:4px auto 0;border-radius:99px;background:rgba(255,255,255,.18)}
+body.home #more > section{max-width:648px;margin-left:auto;margin-right:auto}
+body.home footer{position:relative;z-index:1;background:rgba(10,10,10,.98);margin-top:0;max-width:none;
+  padding-left:calc(50vw - 324px);padding-right:calc(50vw - 324px)}
+@media (max-width:680px){body.home footer{padding-left:16px;padding-right:16px}}
+@media (prefers-reduced-motion:reduce){body.home .hero-full{transform:none}}
+/* scroll reveal (app.js adds .reveal, then .in when it scrolls into view) */
+.reveal{opacity:0;transform:translate3d(0,26px,0) scale(.985);
+  transition:opacity .55s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+#more{scroll-margin-top:12px}
