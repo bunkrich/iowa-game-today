@@ -15,6 +15,9 @@ from html import escape
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+# iOS-style share glyph for the icon-only Share buttons
+SHARE_ICON = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/></svg>'
+
 ROOT = Path(__file__).parent
 DATA, SRC, DIST = ROOT / "data", ROOT / "src", ROOT / "dist"
 
@@ -252,7 +255,7 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <html lang="en"><head>
 <meta charset="utf-8">{robots}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#0b0b0b">
+<link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#070707">
 <meta name="google-site-verification" content="cJL3qqfIbMGr_6oLvdKYVmOojydIpRhFA3YKxfK2aZ4">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
@@ -413,8 +416,8 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
     extras = []
     if k and os_ != "tba": extras.append(f'<a class="hc-mini" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g["id"]}">Calendar</a>')
     if cfg["radio"].get("url"): extras.append(f'<a class="hc-mini" href="{e(cfg["radio"]["url"])}" target="_blank" rel="noopener">Radio</a>')
-    extras.append(f'<button class="hc-mini share" type="button" data-share-url="{BASE_URL}/{game_path(g)}" data-track="share" data-game="{e(g["id"])}">Share</button>')
     extras.append(f'<a class="hc-mini" href="{gp}">Details</a>')
+    extras.append(f'<button class="hc-mini share" type="button" data-share-url="{BASE_URL}/{game_path(g)}" data-track="share" data-game="{e(g["id"])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button>')
     verb = STATUS_VERB.get(g["sport"], "Starts")
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
 <p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
@@ -473,7 +476,7 @@ def build_home():
         later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
     body = f"""<section class="hero-full{cls}" aria-label="Where to watch">{hero}
 <a class="scroll-cue" href="#more">{'Coming up' if not left else 'This week'}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></a></section>
-<div id="more">
+<div id="more" class="sheet">
 <section><h2>{'Coming up' if not left else 'This week'}</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing else scheduled this week.</p>'}</section>
 {''.join(f'<section><h2>Postseason</h2>{row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
 <section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:3])}</section>
@@ -547,8 +550,9 @@ def build_game(g):
 <p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}{' past' if done else ''}">{e(chan)}</p>
 {tline}{stream}
 <div class="badges">{badge(g['outlet'], past=done)}</div>{result}
-<div class="actions">{watch}{cal}<button class="btn ghost share" type="button" data-track="share" data-game="{e(g['id'])}">Share</button></div>
+<div class="actions">{watch}{cal}<button class="btn ghost share icon" type="button" data-track="share" data-game="{e(g['id'])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button></div>
 </section>
+<div class="sheet">
 <section class="glass facts"><h2>The details</h2>
 <div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'], past=done)}
 {fact_meta(g['outlet'])}</div></div>
@@ -559,7 +563,8 @@ def build_game(g):
 {f'<p class="note">{e(g["note"])}</p>' if g.get('note') else ''}
 <p class="dim">Something wrong? <a href="{link(root, 'report/')}?game={quote(s['name'] + ' ' + matchup(g) + ', ' + (d.strftime('%b %-d') if d else 'date TBA'))}">Report a correction</a> and we'll check it.</p>
 </section>
-<p class="back"><a href="{link(root, s['slug'] + '/')}">‹ Full {e(s['name'].lower())} schedule</a></p>"""
+<p class="back"><a href="{link(root, s['slug'] + '/')}">‹ Full {e(s['name'].lower())} schedule</a></p>
+</div>"""
     desc = (f"What channel is {title_matchup(g)} on? {s['name']}, {when}: "
             f"{'TV/stream ' + o if o != 'TBA' else 'channel TBA'}"
             f"{', ' + clock(k) + ' Iowa time' if k else ''}. Checked and sourced.")
@@ -578,7 +583,7 @@ def build_game(g):
                   "description": desc,
                   "eventStatus": "https://schema.org/EventScheduled",  # schema has no "completed" status
                   "url": f"{BASE_URL}/{path}"}
-    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b])
+    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b], body_class="game")
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
 
 def fact_meta(f):

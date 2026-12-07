@@ -65,7 +65,10 @@
     b.addEventListener('click', function () {
       var data = { title: document.title, url: b.getAttribute('data-share-url') || location.href };
       if (navigator.share) { navigator.share(data).catch(function () {}); return; }
-      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { b.textContent = 'Link copied'; });
+      if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(function () {
+        if (b.querySelector('svg')) { b.classList.add('copied'); b.setAttribute('aria-label', 'Link copied'); b.title = 'Link copied'; }
+        else b.textContent = 'Link copied';
+      });
     });
   });
 
@@ -199,13 +202,36 @@
   // Prefill the correction form from ?game=
   var g = document.getElementById('game');
   if (g) { var q = new URLSearchParams(location.search).get('game'); if (q) g.value = q; }
-  // Scroll reveal: the info below the big answer glides up into place as you scroll to it.
-  // Only runs with JS and when the viewer hasn't asked for less motion; anything already on screen just shows.
+  // The big answer + glass sheet (home and game pages).
+  // --above: how far down the answer starts, so it fills exactly the rest of the first screen.
+  // --p: 0 at the top, 1 once the sheet covers the answer; the answer fades back as it rises.
+  // Rows in the sheet glide up into place as they scroll in (skipped for reduced motion).
   (function () {
-    var more = document.getElementById('more');
-    if (!more || !('IntersectionObserver' in window)) return;
+    var sheet = document.querySelector('.sheet');
+    var hero = document.querySelector('.hero-full') || document.querySelector('body.game section.answer');
+    if (!sheet || !hero) return;
+    var root = document.documentElement, ticking = false;
+    // The answer is the first thing in <main>, and <main> never moves, so its top is where the answer starts.
+    function measure() {
+      var m = hero.parentNode, pad = parseFloat(getComputedStyle(m).paddingTop) || 0;
+      root.style.setProperty('--above', Math.round(m.getBoundingClientRect().top + scrollY + pad) + 'px');
+    }
+    function fade() {
+      ticking = false;
+      var p = Math.max(0, Math.min(1, 1 - sheet.getBoundingClientRect().top / innerHeight));
+      p = p * p * (3 - 2 * p); // ease in and out so the fade starts and settles gently
+      hero.style.setProperty('--p', p.toFixed(3));
+    }
+    measure(); fade();
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(fade); } }, { passive: true });
+    addEventListener('resize', function () { measure(); fade(); });
+
+    var cue = document.querySelector('.scroll-cue');
+    if (cue) cue.addEventListener('click', function (ev) { ev.preventDefault(); sheet.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+    if (!('IntersectionObserver' in window)) return;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var items = more.querySelectorAll('section > h2, .row, nav.sports');
+    var items = sheet.querySelectorAll('section > h2, .row, nav.sports, section.facts, .back');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
@@ -213,33 +239,17 @@
         io.unobserve(e.target);
       });
       // a fast flick can skip past an item: show anything that's already above the screen
-      more.querySelectorAll('.reveal:not(.in)').forEach(function (el) {
+      sheet.querySelectorAll('.reveal:not(.in)').forEach(function (el) {
         if (el.getBoundingClientRect().bottom < 0) { el.classList.add('in'); io.unobserve(el); }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
     items.forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return; // already visible: no animation
       var sec = el.closest('section');
-      var i = sec ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .row, nav.sports'), el) : 0;
-      el.style.setProperty('--d', Math.min(i, 5) * 60 + 'ms'); // small stagger within each section
+      var i = sec && sec !== el ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .row, nav.sports'), el) : 0;
+      el.style.setProperty('--d', Math.max(0, Math.min(i, 5)) * 60 + 'ms'); // small stagger within each section
       el.classList.add('reveal');
       io.observe(el);
     });
-    // The big answer fades back as the sheet slides over it.
-    var hero = document.querySelector('.hero-full'), ticking = false;
-    function fade() {
-      ticking = false;
-      var top = more.getBoundingClientRect().top, h = innerHeight;
-      var p = Math.max(0, Math.min(1, 1 - top / h));
-      p = p * p * (3 - 2 * p); // ease in and out so the fade starts and settles gently
-      hero.style.setProperty('--p', p.toFixed(3));
-    }
-    if (hero) {
-      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(fade); } }, { passive: true });
-      addEventListener('resize', fade); fade();
-    }
-    // Tapping "This week" glides down instead of jumping.
-    var cue = document.querySelector('.scroll-cue');
-    if (cue) cue.addEventListener('click', function (ev) { ev.preventDefault(); more.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   })();
 })();
