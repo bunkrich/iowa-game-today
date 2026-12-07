@@ -221,7 +221,7 @@
       if (el.getBoundingClientRect().top < innerHeight) return; // already visible: no animation
       var sec = el.closest('section');
       var i = sec ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .row, nav.sports'), el) : 0;
-      el.style.setProperty('--d', Math.min(i, 6) * 70 + 'ms'); // small stagger within each section
+      el.style.setProperty('--d', Math.min(i, 5) * 60 + 'ms'); // small stagger within each section
       el.classList.add('reveal');
       io.observe(el);
     });
@@ -231,6 +231,7 @@
       ticking = false;
       var top = more.getBoundingClientRect().top, h = innerHeight;
       var p = Math.max(0, Math.min(1, 1 - top / h));
+      p = p * p * (3 - 2 * p); // ease in and out so the fade starts and settles gently
       hero.style.setProperty('--p', p.toFixed(3));
     }
     if (hero) {
