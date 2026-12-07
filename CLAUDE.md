@@ -10,7 +10,7 @@ The README explains the site. This file holds the rules for working here.
 ## How the site works
 - **Code only, no AI in the loop at runtime.** Schedules and channels are structured data, so plain scripts build the site.
 - `data/games.json` holds every game and a `sources` list; every fact (time, outlet) points at a source. `data/config.json` holds the site name, sports, seasons and time zones.
-- `data/services.json` lists which streaming services carry each channel. The home page shows "Stream it on …" only while that channel's `checked` date is within `max_age_days`; recheck monthly.
+- `data/services.json` says how to watch each channel: `kind` = `tv` (TV channel) or `streaming` (app only, no TV channel), plus `live_tv` services, the network's `apps` and `antenna`. The TV channel / Streaming only tag always shows; the lists show only while `checked` is within `max_age_days`. Recheck monthly against the services' own lineups. Schedule rows mark app-only games.
 - Home page = one full-screen answer (status, matchup, WATCH ON, channel, viewer time + Iowa time, stream line, badge, button), then scroll. `app.js` picks the card (on now > next up) and fills in the countdown.
 - `src/` holds the stylesheet, script, icons and a self-hosted Anton subset (`anton.woff`, OFL license in `anton-OFL.txt`). `build.py` writes the site to `dist/` (never edit `dist/`).
 - Build: `python3 build.py` (`--preview` for file previews, `--now 2026-12-01T13:00:00Z` to test a moment in time). Preview with `python3 -m http.server -d dist`.
