@@ -56,3 +56,18 @@ jobs:
       - name: Fail the job if the build found errors
         if: steps.build.outputs.status != '0'
         run: exit 1
+      # Failure alarm (added Dec 7, 2026; Brent approved): ping Healthchecks.io after every run. /fail if the job
+      # failed or the build's result is "failed"; ok/partial = success. The run-log line rides along as the message.
+      # Secret HC_IGT_URL; unset = skipped. Never fails the workflow.
+      - name: Ping Healthchecks
+        if: always()
+        env:
+          HC_IGT_URL: ${{ secrets.HC_IGT_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -z "$HC_IGT_URL" ]; then echo "no HC_IGT_URL secret set, skipping"; exit 0; fi
+          result=$(python3 -c "import json;print(json.load(open('build-output.json'))['result'])" 2>/dev/null || echo failed)
+          suffix=""
+          if [ "$JOB_STATUS" != "success" ] || [ "$result" = "failed" ]; then suffix="/fail"; fi
+          echo "job=$JOB_STATUS result=$result -> ping${suffix:- success}"
+          curl -fsS -m 10 --retry 3 --data-raw "$(tail -n 1 data/run-log.jsonl 2>/dev/null | cut -c1-9000)" "$HC_IGT_URL$suffix" > /dev/null || echo "::warning::Healthchecks ping failed"
