@@ -6,7 +6,12 @@ name: Nightly rebuild
 
 on:
   schedule:
-    - cron: "10 6 * * *"   # 12:10 AM Iowa time in winter, 1:10 AM in summer (GitHub can run it a little late)
+    # GitHub sometimes skips or delays scheduled runs (it skipped Dec 7, 2026), and a
+    # missed run leaves "Today" a day behind. So it runs three times; each run is a
+    # full, safe rebuild. Times are UTC: about 12:10 AM, 3:40 AM and 6:40 AM Iowa time.
+    - cron: "10 6 * * *"
+    - cron: "40 9 * * *"
+    - cron: "40 12 * * *"
   workflow_dispatch:        # "Run workflow" button for a rebuild on demand
 
 permissions:
