@@ -1,0 +1,30 @@
+{
+  "_note": "Which streaming services carry each channel. Shown on the home page as 'Stream it on ...' only while 'checked' is within max_age_days. Re-check monthly against the services' own channel lists; carriage can change in a dispute. Use plain names, no logos.",
+  "max_age_days": 45,
+  "outlets": {
+    "FS1": {
+      "services": ["YouTube TV", "Hulu + Live TV", "Fubo", "Sling Blue", "DirecTV", "Fox One"],
+      "sources": [
+        "https://www.yardbarker.com/entertainment/streaming/articles/how_to_watch_fs1_and_fs2/s1_17261_39051600"
+      ],
+      "checked": "2026-12-07",
+      "note_for_us": "Yardbarker (updated Jun 24, 2026) lists all six. TV Guide's Sep 2025 list leaves out YouTube TV; confirm on tv.youtube.com before the public push."
+    },
+    "BTN": {
+      "services": ["YouTube TV", "Fubo", "DirecTV", "Sling (Sports Extra)", "Fox One (add-on)"],
+      "sources": [
+        "https://www.goal.com/en-us/news/live-stream-watch-big-ten-network-channel/blt49bd690e04599b4e",
+        "https://www.yardbarker.com/entertainment/streaming/articles/how_to_watch_fs1_and_fs2/s1_17261_39051600"
+      ],
+      "checked": "2026-12-07",
+      "note_for_us": "Goal lists YouTube TV, Fubo, DirecTV, Sling Blue + Sports Extra. Yardbarker lists BTN as a Fox One add-on. Hulu + Live TV left off until we see it on Hulu's own list."
+    },
+    "B1G+": {
+      "text": "B1G+ is the Big Ten's own streaming service, a separate subscription.",
+      "sources": [
+        "https://www.goal.com/en-us/news/live-stream-watch-big-ten-network-channel/blt49bd690e04599b4e"
+      ],
+      "checked": "2026-12-07"
+    }
+  }
+}
