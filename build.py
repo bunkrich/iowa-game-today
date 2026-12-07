@@ -8,7 +8,7 @@ and appends an honest run-log line to data/run-log.jsonl.
   python3 build.py --preview    # links end in index.html, for file previews
   python3 build.py --now 2026-12-01T13:00:00Z   # pretend it's this time (tests)
 """
-import argparse, json, shutil, sys, hashlib
+import argparse, json, re, shutil, sys, hashlib
 from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -297,7 +297,9 @@ def row(g, root, big=False):
         meta = f'{day_range(g)}{aired}'
     else:
         tba_cls = " tba" if not g["outlet"].get("value") else ""
-        right = f'<span class="outlet{tba_cls}">{svc_dot(outlet(g))}{e(outlet(g))}</span>'
+        k_ = outlet_kind(g["outlet"].get("value"))
+        app_tag = '<span class="app-only">App only</span>' if k_ == "streaming" else ""
+        right = f'<span class="outlet-wrap"><span class="outlet{tba_cls}">{svc_dot(outlet(g))}{e(outlet(g))}</span>{app_tag}</span>'
         meta = f'{"" if big and not g.get("end_date") else day_range(g) + " · "}{time_html(g)}'
     tag = f' <span class="tag">{e(g["tag"])}</span>' if g.get("tag") else ""
     badges = "" if is_final(g) or is_past(g) or st(g["outlet"]) == "tba" else f'<div class="badges">{badge(g["outlet"], short=True)}</div>'
@@ -320,16 +322,49 @@ STATUS_VERB = {"fb": "Kicks off", "mbb": "Tips off", "wbb": "Tips off", "wr": "S
 
 def iso(dt): return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-def stream_line(o):
-    """'Stream it on …' from data/services.json, only while its check is fresh."""
-    s = SERVICES.get("outlets", {}).get(o)
-    if not s: return ""
-    chk = d_(s.get("checked"))
-    if not chk or (TODAY - chk).days > SERVICES.get("max_age_days", 45):
-        if chk: warnings.append(f"SERVICES {o}: streaming list last checked {chk}, hidden until rechecked")
-        return ""
-    if s.get("text"): return f'<p class="hc-stream">{e(s["text"])}</p>'
-    return (f'<p class="hc-stream"><span class="dim">Stream it on</span> {e(" · ".join(s["services"]))}</p>')
+def outlet_parts(o):
+    """'Peacock/NBCSN' and 'BTN and B1G+' mean both ways work; 'FOX or FS1' means not decided."""
+    if not o or " or " in o: return []
+    return [x.strip() for x in re.split(r"/| and ", o) if x.strip()]
+
+def outlet_kind(o):
+    """'tv', 'streaming', 'both' (a TV channel plus an app-only stream) or '' if unknown."""
+    kinds = {SERVICES.get("outlets", {}).get(p, {}).get("kind") for p in outlet_parts(o)}
+    kinds.discard(None)
+    if not kinds: return ""
+    return kinds.pop() if len(kinds) == 1 else "both"
+
+def _fresh(sv, name):
+    chk = d_(sv.get("checked"))
+    if not chk: return False
+    if (TODAY - chk).days > SERVICES.get("max_age_days", 45):
+        warnings.append(f"SERVICES {name}: watch options last checked {chk}, hidden until rechecked")
+        return False
+    return True
+
+KIND_TAG = {"tv": "TV channel", "streaming": "Streaming only", "both": "TV + streaming"}
+
+def watch_ways(o):
+    """Under the big channel: 'TV channel' or 'Streaming only', then where to get it
+    (live-TV services, the network's app, an antenna). Lists show only while freshly checked."""
+    parts = outlet_parts(o)
+    if not parts: return ""
+    kind = outlet_kind(o)
+    lines = []
+    for p in parts:
+        sv = SERVICES.get("outlets", {}).get(p)
+        if not sv: continue
+        bits = []
+        if sv.get("antenna"): bits.append("Free with an antenna")
+        if _fresh(sv, p):
+            if sv.get("live_tv"): bits.append(f'<span class="dim">Live TV:</span> {e(" · ".join(sv["live_tv"]))}')
+            if sv.get("apps"): bits.append(f'<span class="dim">{"App" if len(sv["apps"]) == 1 else "Apps"}:</span> {e(" · ".join(sv["apps"]))}')
+        if not bits: continue
+        label = f'<b>{e(p)}</b> <span class="dim">({"app only" if sv.get("kind") == "streaming" else "TV"})</span> ' if len(parts) > 1 else ""
+        lines.append(f'<li>{label}{"<br>".join(bits) if len(parts) == 1 else " · ".join(bits)}</li>')
+    tag = f'<span class="kind {kind}">{KIND_TAG[kind]}</span>' if kind else ""
+    if not tag and not lines: return ""
+    return f'<div class="ways">{tag}{f"<ul>{chr(10).join(lines)}</ul>" if lines else ""}</div>'
 
 def ch_size(text):
     n = len(text)
@@ -388,7 +423,7 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
 <p class="hc-label{' warn' if os_ == 'conflict' else ''}" data-label>{e(label)}</p>
 <p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}">{e(channel)}</p>
 <p class="hc-time">{time_html_}</p>
-{stream_line(o["value"]) if os_ in ("confirmed", "listed") and o.get("value") and " or " not in o["value"] else ""}
+{watch_ways(o["value"]) if os_ in ("confirmed", "listed") and o.get("value") else ""}
 {badge_row}
 <div class="hc-actions">{primary}<div class="hc-minis">{''.join(extras)}</div></div>
 </article>"""
@@ -503,7 +538,7 @@ def build_game(g):
         tline = (f'<p class="hc-time"><span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
                  f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span></p>')
     else: tline = ""
-    stream = stream_line(o) if not done and os_ in ("confirmed", "listed") and " or " not in o else ""
+    stream = watch_ways(o) if not done and os_ in ("confirmed", "listed") else ""
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <h1 class="h">{e(h1)}</h1>
@@ -601,7 +636,8 @@ def build_about():
 <li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
 <li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li>
 <li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul>
-<p class="dim">"Stream it on" lists come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
+<h2 id="tv-or-app">TV channel or streaming only?</h2>
+<p><b>TV channel</b> (FS1, BTN, FOX, ESPN…) means it's on cable and satellite, on live-TV services like YouTube TV, and usually in the network's own app. <b>Streaming only</b> (Peacock, B1G+, ESPN+, FloWrestling) means there is no TV channel: you need that app. The lists of services come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
 <h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten Conference or any network. Team names are used only to identify games.</p></section>"""
     page("about/", f"About | {SITE}", f"How {SITE} checks where every Iowa game is on.", body)

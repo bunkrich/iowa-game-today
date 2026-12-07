@@ -277,3 +277,15 @@ section.answer::before{content:"";position:absolute;z-index:-1;left:-40px;right:
 .final.pending{font-family:inherit;font-size:15px}
 .prose h2{margin-top:22px}
 section.answer.is-live{border:0;box-shadow:none}
+
+/* TV channel vs streaming only */
+.ways{margin-top:12px;font-size:13px;line-height:1.5;color:#e4e4ea}
+.ways ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.kind{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.kind.tv{color:var(--ink);background:var(--glass-2);border:1px solid rgba(255,255,255,.18)}
+.kind.streaming{color:#0a0a0c;background:#9cc8ff}
+.kind.both{color:#0a0a0c;background:#c9dcff}
+.outlet-wrap{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px}
+.app-only{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9cc8ff}
+.hero-full.split .ways ul{gap:2px}
+@media (max-height:720px){.hero-full.busy .ways ul{display:none}}
