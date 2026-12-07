@@ -185,6 +185,16 @@
    "label": "NCAA.com: Iowa tops Iowa State 21-12",
    "url": "https://www.ncaa.com/live-updates/wrestling-men/d1/no-4-iowa-wrestling-tops-no-10-iowa-state-rivalry-dual-21-12",
    "kind": "news"
+  },
+  "kcci_fb_cfp": {
+   "label": "KCCI: Iowa at Tennessee, what to know (Dec 6)",
+   "url": "https://www.kcci.com/article/iowa-tennessee-college-football-playoff-tv-channel-time-tickets/74624347",
+   "kind": "news"
+  },
+  "on3_cfp_sched": {
+   "label": "On3: CFP first-round dates, times and TV (Dec 6)",
+   "url": "https://www.on3.com/teams/tennessee-volunteers/news/tennessee-football-iowa-cfp-kickoff-time-neyland-stadium/",
+   "kind": "news"
   }
  },
  "games": [
@@ -561,23 +571,32 @@
   {
    "id": "fb-2026-postseason",
    "sport": "fb",
-   "date": null,
-   "opponent": "Bowl or College Football Playoff game",
-   "site": "tba",
-   "venue": "Picked on Selection Day, Sunday, Dec. 6",
+   "date": "2026-12-19",
+   "opponent": "Tennessee",
+   "site": "away",
+   "venue": "Neyland Stadium, Knoxville, Tenn.",
    "time": {
-    "value": null,
-    "status": "tba",
-    "sources": []
+    "value": "11:00",
+    "sources": [
+     "iowa_fb_schedule",
+     "kcci_fb_cfp",
+     "on3_cfp_sched"
+    ],
+    "checked": "2026-12-07"
    },
    "outlet": {
-    "value": null,
-    "status": "tba",
+    "value": "ABC and ESPN",
     "sources": [
-     "cfp_broadcast"
-    ]
+     "iowa_fb_schedule",
+     "kcci_fb_cfp",
+     "on3_cfp_sched"
+    ],
+    "checked": "2026-12-07",
+    "note": "Iowa's schedule lists both ABC and ESPN. Watch on either."
    },
-   "note": "Iowa finished the regular season 10–2. The playoff field and bowl matchups are announced Sunday, Dec. 6. CFP first-round games are Dec. 18–19 on ESPN, ABC or TNT/truTV/HBO Max. We add the game, time and channel by hand as soon as it's official."
+   "note": "No. 11 Iowa (10–2) at No. 6 Tennessee in the College Football Playoff first round. The winner plays Notre Dame in the Cotton Bowl quarterfinal on Jan. 1 (TNT, HBO Max).",
+   "tag": "CFP First Round",
+   "radio": true
   },
   {
    "id": "mbb-2026-11-03-lipscomb",

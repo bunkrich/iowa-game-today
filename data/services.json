@@ -127,6 +127,11 @@
     "ESPN app"
    ],
    "checked": null
+  },
+  "ABC": {
+   "kind": "tv",
+   "antenna": true,
+   "note_for_us": "Broadcast network. Live-TV services and the ESPN app not listed until checked per service."
   }
  },
  "app_store": {
