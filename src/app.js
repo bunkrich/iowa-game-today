@@ -225,6 +225,18 @@
       el.classList.add('reveal');
       io.observe(el);
     });
+    // The big answer fades back as the sheet slides over it.
+    var hero = document.querySelector('.hero-full'), ticking = false;
+    function fade() {
+      ticking = false;
+      var top = more.getBoundingClientRect().top, h = innerHeight;
+      var p = Math.max(0, Math.min(1, 1 - top / h));
+      hero.style.setProperty('--p', p.toFixed(3));
+    }
+    if (hero) {
+      addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(fade); } }, { passive: true });
+      addEventListener('resize', fade); fade();
+    }
     // Tapping "This week" glides down instead of jumping.
     var cue = document.querySelector('.scroll-cue');
     if (cue) cue.addEventListener('click', function (ev) { ev.preventDefault(); more.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
