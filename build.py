@@ -347,6 +347,16 @@ def _fresh(sv, name):
 
 KIND_TAG = {"tv": "TV channel", "streaming": "Streaming only", "both": "TV + streaming"}
 
+def app_link(name):
+    """'Fox One' -> a plain link to its official App Store page, when we have its id. Text only, no logos."""
+    ids = SERVICES.get("app_store", {}).get("ids", {})
+    base = name.split(" (")[0].strip()
+    key = base if base in ids else ("Sling" if base.startswith("Sling") else None)
+    if not key: return e(name)
+    rest = name[len(base):]
+    return (f'<a class="app" href="https://apps.apple.com/us/app/id{ids[key]}" target="_blank" rel="noopener" '
+            f'data-track="app_store" data-app="{e(key)}">{e(base)}</a>{e(rest)}')
+
 def watch_ways(o):
     """Under the big channel: 'TV channel' or 'Streaming only', then where to get it
     (live-TV services, the network's app, an antenna). Lists show only while freshly checked."""
@@ -360,8 +370,8 @@ def watch_ways(o):
         bits = []
         if sv.get("antenna"): bits.append("Free with an antenna")
         if _fresh(sv, p):
-            if sv.get("live_tv"): bits.append(f'<span class="dim">Live TV:</span> {e(" · ".join(sv["live_tv"]))}')
-            if sv.get("apps"): bits.append(f'<span class="dim">{"App" if len(sv["apps"]) == 1 else "Apps"}:</span> {e(" · ".join(sv["apps"]))}')
+            if sv.get("live_tv"): bits.append(f'<span class="dim">Live TV:</span> {" · ".join(app_link(x) for x in sv["live_tv"])}')
+            if sv.get("apps"): bits.append(f'<span class="dim">{"App" if len(sv["apps"]) == 1 else "Apps"}:</span> {" · ".join(app_link(x) for x in sv["apps"])}')
         if not bits: continue
         label = f'<b>{e(p)}</b> <span class="dim">({"app only" if sv.get("kind") == "streaming" else "TV"})</span> ' if len(parts) > 1 else ""
         lines.append(f'<li>{label}{"<br>".join(bits) if len(parts) == 1 else " · ".join(bits)}</li>')

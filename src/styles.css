@@ -328,3 +328,6 @@ html{background:#070707}
   transition:opacity .55s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
 .reveal.in{opacity:1;transform:none}
 #more{scroll-margin-top:12px}
+/* app / service names link to their App Store page: quiet underline, not gold buttons */
+.ways a.app{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
+.ways a.app:hover{text-decoration-color:var(--gold)}

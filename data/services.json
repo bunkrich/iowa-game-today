@@ -1,89 +1,149 @@
 {
-  "_note": "How to watch each channel. 'kind' is 'tv' (a TV channel: cable, satellite, live-TV services, often a network app too) or 'streaming' (app only: no TV channel at all). 'live_tv' = live-TV streaming services that carry the channel; 'apps' = the network's own app; 'antenna' = free over the air. The kind tag always shows; the live_tv and apps lists show only while 'checked' is within max_age_days. Recheck monthly against the services' own channel lists; carriage changes in disputes. Plain names, no logos.",
-  "max_age_days": 45,
-  "outlets": {
-    "FS1": {
-      "kind": "tv",
-      "live_tv": ["YouTube TV", "Hulu + Live TV", "Fubo", "Sling Blue", "DirecTV"],
-      "apps": ["Fox One"],
-      "sources": [
-        "https://www.yardbarker.com/entertainment/streaming/articles/how_to_watch_fs1_and_fs2/s1_17261_39051600",
-        "https://www.cabletv.com/fox-one/sports"
-      ],
-      "checked": "2026-12-07",
-      "note_for_us": "Yardbarker (Jun 2026) lists all five live-TV services; TV Guide's Sep 2025 list leaves out YouTube TV, so confirm on tv.youtube.com before the public push. Fox One base plan includes FS1 (CableTV.com, Jul 2026)."
-    },
-    "BTN": {
-      "kind": "tv",
-      "live_tv": ["YouTube TV", "Fubo", "DirecTV", "Sling (Sports Extra)"],
-      "apps": ["Fox One"],
-      "sources": [
-        "https://www.goal.com/en-us/news/live-stream-watch-big-ten-network-channel/blt49bd690e04599b4e",
-        "https://www.cabletv.com/fox-one/sports"
-      ],
-      "checked": "2026-12-07",
-      "note_for_us": "Goal lists YouTube TV, Fubo, DirecTV, Sling Blue + Sports Extra. CableTV.com (Jul 2026): Fox One's base plan includes BTN (B1G+ is the paid add-on). Hulu + Live TV left off until seen on Hulu's own list."
-    },
-    "FOX": {
-      "kind": "tv",
-      "antenna": true,
-      "apps": ["Fox One"],
-      "sources": ["https://www.cabletv.com/fox-one/sports"],
-      "checked": "2026-12-07",
-      "note_for_us": "Live-TV services carry local FOX stations market by market; not listed until checked per service."
-    },
-    "CBS": {
-      "kind": "tv",
-      "antenna": true,
-      "note_for_us": "Paramount+ carries some CBS games, but which tier streams Big Ten basketball isn't confirmed yet, so no app is listed."
-    },
-    "NBC": {
-      "kind": "tv",
-      "antenna": true
-    },
-    "NBCSN": {
-      "kind": "tv",
-      "live_tv": ["YouTube TV", "Fubo", "Xfinity"],
-      "sources": ["https://www.cabletv.com/sports/what-channel-is-nbcsn"],
-      "checked": "2026-12-07",
-      "note_for_us": "Relaunched Nov 17, 2025. CableTV.com (updated Nov 20, 2026): only Xfinity, Fubo and YouTube TV carry it. A Peacock subscription does not unlock the NBCSN channel."
-    },
-    "ESPN": {
-      "kind": "tv",
-      "note_for_us": "Carriage on YouTube TV changed in late 2025; recheck every service before listing any."
-    },
-    "TNT": {
-      "kind": "tv"
-    },
-    "Peacock": {
-      "kind": "streaming",
-      "apps": ["Peacock (subscription)"],
-      "sources": ["https://www.cabletv.com/sports/what-channel-is-nbcsn"],
-      "checked": "2026-12-07"
-    },
-    "B1G+": {
-      "kind": "streaming",
-      "apps": ["B1G+ (subscription, or a Fox One add-on)"],
-      "sources": ["https://www.cabletv.com/fox-one/sports"],
-      "checked": "2026-12-07"
-    },
-    "ESPN+": {
-      "kind": "streaming",
-      "apps": ["ESPN app (ESPN+ subscription)"],
-      "sources": ["https://www.tomsguide.com/news/how-to-watch-espn-without-cable"],
-      "checked": "2026-12-07"
-    },
-    "FloWrestling": {
-      "kind": "streaming",
-      "apps": ["FloWrestling (subscription)"],
-      "sources": ["https://www.flowrestling.org/"],
-      "checked": null,
-      "note_for_us": "FloWrestling is a subscription app with no TV channel; confirm current plan names before listing the app."
-    },
-    "ACCNX": {
-      "kind": "streaming",
-      "apps": ["ESPN app"],
-      "checked": null
-    }
+ "_note": "How to watch each channel. 'kind' is 'tv' (a TV channel: cable, satellite, live-TV services, often a network app too) or 'streaming' (app only: no TV channel at all). 'live_tv' = live-TV streaming services that carry the channel; 'apps' = the network's own app; 'antenna' = free over the air. The kind tag always shows; the live_tv and apps lists show only while 'checked' is within max_age_days. Recheck monthly against the services' own channel lists; carriage changes in disputes. Plain names, no logos.",
+ "max_age_days": 45,
+ "outlets": {
+  "FS1": {
+   "kind": "tv",
+   "live_tv": [
+    "YouTube TV",
+    "Hulu + Live TV",
+    "Fubo",
+    "Sling Blue",
+    "DirecTV"
+   ],
+   "apps": [
+    "Fox One"
+   ],
+   "sources": [
+    "https://www.yardbarker.com/entertainment/streaming/articles/how_to_watch_fs1_and_fs2/s1_17261_39051600",
+    "https://www.cabletv.com/fox-one/sports"
+   ],
+   "checked": "2026-12-07",
+   "note_for_us": "Yardbarker (Jun 2026) lists all five live-TV services; TV Guide's Sep 2025 list leaves out YouTube TV, so confirm on tv.youtube.com before the public push. Fox One base plan includes FS1 (CableTV.com, Jul 2026)."
+  },
+  "BTN": {
+   "kind": "tv",
+   "live_tv": [
+    "YouTube TV",
+    "Fubo",
+    "DirecTV",
+    "Sling (Sports Extra)"
+   ],
+   "apps": [
+    "Fox One"
+   ],
+   "sources": [
+    "https://www.goal.com/en-us/news/live-stream-watch-big-ten-network-channel/blt49bd690e04599b4e",
+    "https://www.cabletv.com/fox-one/sports"
+   ],
+   "checked": "2026-12-07",
+   "note_for_us": "Goal lists YouTube TV, Fubo, DirecTV, Sling Blue + Sports Extra. CableTV.com (Jul 2026): Fox One's base plan includes BTN (B1G+ is the paid add-on). Hulu + Live TV left off until seen on Hulu's own list."
+  },
+  "FOX": {
+   "kind": "tv",
+   "antenna": true,
+   "apps": [
+    "Fox One"
+   ],
+   "sources": [
+    "https://www.cabletv.com/fox-one/sports"
+   ],
+   "checked": "2026-12-07",
+   "note_for_us": "Live-TV services carry local FOX stations market by market; not listed until checked per service."
+  },
+  "CBS": {
+   "kind": "tv",
+   "antenna": true,
+   "note_for_us": "Paramount+ carries some CBS games, but which tier streams Big Ten basketball isn't confirmed yet, so no app is listed."
+  },
+  "NBC": {
+   "kind": "tv",
+   "antenna": true
+  },
+  "NBCSN": {
+   "kind": "tv",
+   "live_tv": [
+    "YouTube TV",
+    "Fubo",
+    "Xfinity"
+   ],
+   "sources": [
+    "https://www.cabletv.com/sports/what-channel-is-nbcsn"
+   ],
+   "checked": "2026-12-07",
+   "note_for_us": "Relaunched Nov 17, 2025. CableTV.com (updated Nov 20, 2026): only Xfinity, Fubo and YouTube TV carry it. A Peacock subscription does not unlock the NBCSN channel."
+  },
+  "ESPN": {
+   "kind": "tv",
+   "note_for_us": "Carriage on YouTube TV changed in late 2025; recheck every service before listing any."
+  },
+  "TNT": {
+   "kind": "tv"
+  },
+  "Peacock": {
+   "kind": "streaming",
+   "apps": [
+    "Peacock (subscription)"
+   ],
+   "sources": [
+    "https://www.cabletv.com/sports/what-channel-is-nbcsn"
+   ],
+   "checked": "2026-12-07"
+  },
+  "B1G+": {
+   "kind": "streaming",
+   "apps": [
+    "B1G+ (subscription, or a Fox One add-on)"
+   ],
+   "sources": [
+    "https://www.cabletv.com/fox-one/sports"
+   ],
+   "checked": "2026-12-07"
+  },
+  "ESPN+": {
+   "kind": "streaming",
+   "apps": [
+    "ESPN app (ESPN+ subscription)"
+   ],
+   "sources": [
+    "https://www.tomsguide.com/news/how-to-watch-espn-without-cable"
+   ],
+   "checked": "2026-12-07"
+  },
+  "FloWrestling": {
+   "kind": "streaming",
+   "apps": [
+    "FloWrestling (subscription)"
+   ],
+   "sources": [
+    "https://www.flowrestling.org/"
+   ],
+   "checked": null,
+   "note_for_us": "FloWrestling is a subscription app with no TV channel; confirm current plan names before listing the app."
+  },
+  "ACCNX": {
+   "kind": "streaming",
+   "apps": [
+    "ESPN app"
+   ],
+   "checked": null
   }
+ },
+ "app_store": {
+  "_note": "Apple App Store id for each app or live-TV service, so names under the big channel link to the official App Store page (plain text links, no logos or badges). Matched on the name before any ' (' and by first word for Sling. Ids found via apps.apple.com listings, checked 2026-12-07.",
+  "checked": "2026-12-07",
+  "ids": {
+   "Fox One": "6746049430",
+   "B1G+": "474679690",
+   "FloWrestling": "1149210891",
+   "Peacock": "1508186374",
+   "ESPN app": "317469184",
+   "YouTube TV": "1193350206",
+   "Hulu + Live TV": "376510438",
+   "Fubo": "905401434",
+   "Sling": "945077360",
+   "DirecTV": "1136238277",
+   "Xfinity": "731629156"
+  }
+ }
 }
