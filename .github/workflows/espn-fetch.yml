@@ -1,0 +1,94 @@
+# ESPN fetcher: fills empty facts (TBA channel or time, missing final score) from ESPN's
+# public team schedule and logs an honest line to data/fetch-log.jsonl on every run.
+# It never overwrites a value we already have; disagreements go to needs_brent.
+#
+# OFF until Brent turns it on. Set the repo variable ESPN_FETCH (Settings → Secrets and
+# variables → Actions → Variables) to:
+#   dry-run  = fetch + log what it WOULD change, never touches games.json
+#   write    = also fill empty facts, check them with build.py, commit to main (Netlify deploys)
+# Unset = scheduled runs are skipped entirely. "Run workflow" works any time (pick the mode).
+name: ESPN fetch
+
+on:
+  schedule:
+    # UTC times. Morning run every day (~6:15 AM Iowa), plus game-day checks
+    # (~11 AM, ~3 PM, ~5:45 PM and ~10:30 PM Iowa) that quit quietly when no game needs one.
+    - cron: "15 12 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 21 * * *"
+    - cron: "45 23 * * *"
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (log only) or write (fill empty facts)"
+        type: choice
+        options: [dry-run, write]
+        default: dry-run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes-espn
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    if: github.event_name == 'workflow_dispatch' || vars.ESPN_FETCH == 'dry-run' || vars.ESPN_FETCH == 'write'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (real ESPN data captured Dec 2026)
+        run: python3 -m unittest discover -s tests
+      - name: Fetch from ESPN
+        id: fetch
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.ESPN_FETCH }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          set +e
+          trigger=manual
+          if [ "$CRON" = "15 12 * * *" ]; then trigger=morning; elif [ -n "$CRON" ]; then trigger=gameday; fi
+          echo "mode=$MODE trigger=$trigger"
+          python3 tools/espn_fetch.py --mode "$MODE" --trigger "$trigger" > fetch-output.json
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("fetch-output.json"))
+          if r.get("result") == "skipped":
+              print(f"### Skipped: {r['why']}"); raise SystemExit
+          print(f"### ESPN fetch {r['run_at']} ({r['mode']}, {r['trigger']}): {r['result']}")
+          print(f"- ESPN games: {r['espn_games']} · matched: {r['matched']} · unmatched ESPN: {r['unmatched_espn']}")
+          print(f"- Filled: {r['filled']} · would fill: {r['would_fill']}")
+          print(f"- Agreed: {r['agreed']} · disagree: {r['disagree']} · kept ours: {r['kept_existing']}")
+          for k in ("changes", "warnings", "errors", "needs_brent"):
+              if r[k]: print(f"- **{k}**: " + "; ".join(r[k]))
+          PY
+      - name: Commit the log (and filled facts in write mode)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fetch-log.jsonl data/games.json data/run-log.jsonl data/last_build.json
+          result=$(python3 -c "import json;print(json.load(open('fetch-output.json'))['result'])")
+          git commit -m "ESPN fetch: ${result}" || exit 0
+          for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
+          exit 1
+      - name: Fail the job if the fetch failed
+        if: steps.fetch.outputs.status != '0'
+        run: exit 1
+      # Optional alarm, same pattern as the nightly job: secret HC_IGT_FETCH_URL (Healthchecks.io).
+      - name: Ping Healthchecks
+        if: always()
+        env:
+          HC: ${{ secrets.HC_IGT_FETCH_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -z "$HC" ]; then echo "no HC_IGT_FETCH_URL secret set, skipping"; exit 0; fi
+          result=$(python3 -c "import json;print(json.load(open('fetch-output.json'))['result'])" 2>/dev/null || echo failed)
+          [ "$result" = "skipped" ] && exit 0
+          suffix=""; if [ "$JOB_STATUS" != "success" ] || [ "$result" = "failed" ]; then suffix="/fail"; fi
+          curl -fsS -m 10 --retry 3 --data-raw "$(tail -n 1 data/fetch-log.jsonl | cut -c1-9000)" "$HC$suffix" > /dev/null || echo "::warning::Healthchecks ping failed"

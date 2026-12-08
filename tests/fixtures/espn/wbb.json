@@ -1,0 +1,1799 @@
+{
+ "_fixture": "Trimmed copy of ESPN's public team-schedule JSON for Iowa (team 2294), captured Dec 7-8, 2026 by hand for tests. Only the fields the fetcher reads are kept; scores, times and channels are as ESPN listed them.",
+ "events": [
+  {
+   "id": "401921404",
+   "date": "2026-11-03T01:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921404",
+     "date": "2026-11-03T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 73.0,
+        "displayValue": "73"
+       },
+       "winner": true
+      },
+      {
+       "id": "119",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "119",
+        "location": "Towson",
+        "shortDisplayName": "Towson"
+       },
+       "score": {
+        "value": 45.0,
+        "displayValue": "45"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "B1G+"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921425",
+   "date": "2026-11-06T01:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921425",
+     "date": "2026-11-06T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 80.0,
+        "displayValue": "80"
+       },
+       "winner": true
+      },
+      {
+       "id": "2197",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2197",
+        "location": "Eastern Illinois",
+        "shortDisplayName": "Eastern Illinois"
+       },
+       "score": {
+        "value": 39.0,
+        "displayValue": "39"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "B1G+"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401911738",
+   "date": "2026-11-08T19:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401911738",
+     "date": "2026-11-08T19:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "41",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "41",
+        "location": "UConn",
+        "shortDisplayName": "UConn"
+       },
+       "score": {
+        "value": 91.0,
+        "displayValue": "91"
+       },
+       "winner": true
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 79.0,
+        "displayValue": "79"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "FS1"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401919981",
+   "date": "2026-11-13T01:30Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401919981",
+     "date": "2026-11-13T01:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 78.0,
+        "displayValue": "78"
+       },
+       "winner": true
+      },
+      {
+       "id": "2460",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2460",
+        "location": "Northern Iowa",
+        "shortDisplayName": "Northern Iowa"
+       },
+       "score": {
+        "value": 40.0,
+        "displayValue": "40"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "BTN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401918830",
+   "date": "2026-11-15T18:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401918830",
+     "date": "2026-11-15T18:00Z",
+     "timeValid": true,
+     "neutralSite": true,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 75.0,
+        "displayValue": "75"
+       },
+       "winner": true
+      },
+      {
+       "id": "238",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "238",
+        "location": "Vanderbilt",
+        "shortDisplayName": "Vanderbilt"
+       },
+       "score": {
+        "value": 65.0,
+        "displayValue": "65"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "FS1"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921426",
+   "date": "2026-11-20T01:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921426",
+     "date": "2026-11-20T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 76.0,
+        "displayValue": "76"
+       },
+       "winner": true
+      },
+      {
+       "id": "147",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "147",
+        "location": "Montana State",
+        "shortDisplayName": "Montana State"
+       },
+       "score": {
+        "value": 60.0,
+        "displayValue": "60"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "B1G+"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921427",
+   "date": "2026-11-23T18:30Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921427",
+     "date": "2026-11-23T18:30Z",
+     "timeValid": true,
+     "neutralSite": true,
+     "competitors": [
+      {
+       "id": "254",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "254",
+        "location": "Utah",
+        "shortDisplayName": "Utah"
+       },
+       "score": {
+        "value": 66.0,
+        "displayValue": "66"
+       },
+       "winner": false
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 75.0,
+        "displayValue": "75"
+       },
+       "winner": true
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "Home"
+       },
+       "media": {
+        "shortName": "BDG Sports Live"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921428",
+   "date": "2026-11-25T16:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921428",
+     "date": "2026-11-25T16:00Z",
+     "timeValid": true,
+     "neutralSite": true,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 104.0,
+        "displayValue": "104"
+       },
+       "winner": true
+      },
+      {
+       "id": "2426",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2426",
+        "location": "Navy",
+        "shortDisplayName": "Navy"
+       },
+       "score": {
+        "value": 48.0,
+        "displayValue": "48"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "Home"
+       },
+       "media": {
+        "shortName": "BDG Sports Live"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401919678",
+   "date": "2026-12-02T00:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401919678",
+     "date": "2026-12-02T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2181",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2181",
+        "location": "Drake",
+        "shortDisplayName": "Drake"
+       },
+       "score": {
+        "value": 59.0,
+        "displayValue": "59"
+       },
+       "winner": false
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 94.0,
+        "displayValue": "94"
+       },
+       "winner": true
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN+"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921848",
+   "date": "2026-12-05T23:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921848",
+     "date": "2026-12-05T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       },
+       "score": {
+        "value": 77.0,
+        "displayValue": "77"
+       },
+       "winner": true
+      },
+      {
+       "id": "158",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "158",
+        "location": "Nebraska",
+        "shortDisplayName": "Nebraska"
+       },
+       "score": {
+        "value": 51.0,
+        "displayValue": "51"
+       },
+       "winner": false
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "BTN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401917936",
+   "date": "2026-12-10T01:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401917936",
+     "date": "2026-12-10T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "66",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "66",
+        "location": "Iowa State",
+        "shortDisplayName": "Iowa State"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "FS1"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921429",
+   "date": "2026-12-13T18:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921429",
+     "date": "2026-12-13T18:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "2582",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2582",
+        "location": "Southern",
+        "shortDisplayName": "Southern"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "B1G+"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401919973",
+   "date": "2026-12-21T01:30Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401919973",
+     "date": "2026-12-21T01:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "2459",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2459",
+        "location": "Northern Illinois",
+        "shortDisplayName": "Northern Illinois"
+       }
+      }
+     ],
+     "broadcasts": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401921856",
+   "date": "2026-12-29T18:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401921856",
+     "date": "2026-12-29T18:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "356",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "356",
+        "location": "Illinois",
+        "shortDisplayName": "Illinois"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "NBCSN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922066",
+   "date": "2027-01-01T19:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922066",
+     "date": "2027-01-01T19:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "127",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "127",
+        "location": "Michigan State",
+        "shortDisplayName": "Michigan State"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "BTN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922078",
+   "date": "2027-01-06T01:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922078",
+     "date": "2027-01-06T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "164",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "164",
+        "location": "Rutgers",
+        "shortDisplayName": "Rutgers"
+       }
+      }
+     ],
+     "broadcasts": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922087",
+   "date": "2027-01-09T17:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922087",
+     "date": "2027-01-09T17:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "135",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "135",
+        "location": "Minnesota",
+        "shortDisplayName": "Minnesota"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922100",
+   "date": "2027-01-15T01:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922100",
+     "date": "2027-01-15T01:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "77",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "77",
+        "location": "Northwestern",
+        "shortDisplayName": "Northwestern"
+       }
+      }
+     ],
+     "broadcasts": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922104",
+   "date": "2027-01-17T23:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922104",
+     "date": "2027-01-17T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "84",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "84",
+        "location": "Indiana",
+        "shortDisplayName": "Indiana"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "BTN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922122",
+   "date": "2027-01-24T23:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922122",
+     "date": "2027-01-24T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2483",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2483",
+        "location": "Oregon",
+        "shortDisplayName": "Oregon"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "BTN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922128",
+   "date": "2027-01-28T02:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922128",
+     "date": "2027-01-28T02:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "264",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "264",
+        "location": "Washington",
+        "shortDisplayName": "Washington"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "NBCSN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922141",
+   "date": "2027-01-31T20:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922141",
+     "date": "2027-01-31T20:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "275",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "275",
+        "location": "Wisconsin",
+        "shortDisplayName": "Wisconsin"
+       }
+      }
+     ],
+     "broadcasts": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922146",
+   "date": "2027-02-05T01:30Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922146",
+     "date": "2027-02-05T01:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "158",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "158",
+        "location": "Nebraska",
+        "shortDisplayName": "Nebraska"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "NBCSN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922152",
+   "date": "2027-02-07T17:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922152",
+     "date": "2027-02-07T17:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "130",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "130",
+        "location": "Michigan",
+        "shortDisplayName": "Michigan"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922165",
+   "date": "2027-02-12T00:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922165",
+     "date": "2027-02-12T00:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "30",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "30",
+        "location": "USC",
+        "shortDisplayName": "USC"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "FS1"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922172",
+   "date": "2027-02-14T19:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922172",
+     "date": "2027-02-14T19:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "26",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "26",
+        "location": "UCLA",
+        "shortDisplayName": "UCLA"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922180",
+   "date": "2027-02-18T23:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922180",
+     "date": "2027-02-18T23:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "213",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "213",
+        "location": "Penn State",
+        "shortDisplayName": "Penn State"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "BTN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922191",
+   "date": "2027-02-21T19:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922191",
+     "date": "2027-02-21T19:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "2509",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2509",
+        "location": "Purdue",
+        "shortDisplayName": "Purdue"
+       }
+      }
+     ],
+     "broadcasts": [],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922195",
+   "date": "2027-02-26T00:30Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922195",
+     "date": "2027-02-26T00:30Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      },
+      {
+       "id": "120",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "120",
+        "location": "Maryland",
+        "shortDisplayName": "Maryland"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "Streaming"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Peacock"
+       }
+      },
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "NBCSN"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "401922203",
+   "date": "2027-02-28T17:00Z",
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401922203",
+     "date": "2027-02-28T17:00Z",
+     "timeValid": true,
+     "neutralSite": false,
+     "competitors": [
+      {
+       "id": "194",
+       "type": "team",
+       "homeAway": "home",
+       "team": {
+        "id": "194",
+        "location": "Ohio State",
+        "shortDisplayName": "Ohio State"
+       }
+      },
+      {
+       "id": "2294",
+       "type": "team",
+       "homeAway": "away",
+       "team": {
+        "id": "2294",
+        "location": "Iowa",
+        "shortDisplayName": "Iowa"
+       }
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "shortName": "TV"
+       },
+       "market": {
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Fox"
+       }
+      }
+     ],
+     "status": {
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
