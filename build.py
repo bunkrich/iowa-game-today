@@ -455,7 +455,7 @@ def channel_card(o, root):
             if p in cfg["local_tv_outlets"] and local_ok:
                 has_local = True
                 rows.append(f'<p class="local" data-local="{e(p)}"><span class="dim">Your local {e(p)} station:</span> '
-                            f'<b data-local-out>open this to find it</b></p>')
+                            f'<b data-local-out>finding it&hellip;</b></p>')
                 if sv.get("antenna"): rows.append('<p class="small">Free with an antenna.</p>')
                 rows.append('<p class="dim small">Satellite and cable guides list it by the station\'s name. The number there can be different.</p>')
             elif nums:
@@ -558,6 +558,14 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
             live = bool(outs.get(main, {}).get("live_tv")) and _fresh(outs.get(main, {}), main)
             if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
             elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
+            else:
+                # Main way has no app (e.g. ABC): stream the simulcast ('ABC and ESPN' -> ESPN app)
+                for x in extra:
+                    xa = first_app(x) if outs.get(x, {}).get("kind") == "tv" else None
+                    if xa:
+                        xl = bool(outs.get(x, {}).get("live_tv")) and _fresh(outs.get(x, {}), x)
+                        cells.append(cell("Stream", xa, big=False, note=f"on {x}" + (", or a live-TV app" if xl else "")))
+                        break
     go = ('<span class="wc-go" aria-hidden="true">&rsaquo;</span>' if href
           else '<span class="wc-go down" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' if open_tvs
           else "")
@@ -573,7 +581,7 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
               f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}{go}</span>')
     inner = grid + tl
-    # Share sits over the card's top-right corner as a sibling, not inside it: a button can't live inside the tap target.
+    # Share lives in the title row (.hc-head), outside the card, so it can't be mis-tapped as the card.
     if open_tvs:
         el = (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
               f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
@@ -599,8 +607,8 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
 <p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
 <div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
-<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div></div>
-{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True), share=share_icon_btn(g, f"{BASE_URL}/{game_path(g)}"))}{primary}
+<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
+{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
 </article>"""
 
 def today_strip(games, root):
@@ -716,11 +724,11 @@ def build_game(g):
     os_ = st(g["outlet"])
     chnum = channel_card(g["outlet"].get("value"), root) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), share=share_icon_btn(g))
+    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done))
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
-<h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
-<div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div>
+<div class="hc-head"><div><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
+<div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div></div>{share_icon_btn(g)}</div>
 {card}{result}
 {f'<div class="actions">{watch}</div>' if watch else ''}
 </section>

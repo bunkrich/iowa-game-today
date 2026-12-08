@@ -413,3 +413,7 @@ body.game .chnum{scroll-margin-top:16px}
 .sheet > section.sport-nav{margin-top:14px;margin-bottom:4px}
 .sheet > section.sport-nav nav.sports{margin:0}
 .fact .v .radio-note{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--dim)}
+/* Share sits in the title row, beside the matchup: a soft plain icon, clear of the card's tap area */
+.hc-head > .share-ic{border:0;background:none;color:rgba(255,255,255,.5);border-radius:12px;align-self:center;transition:color .15s}
+.hc-head > .share-ic:hover,.hc-head > .share-ic:focus-visible{color:var(--ink);border:0}
+.hc-head > .share-ic:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
