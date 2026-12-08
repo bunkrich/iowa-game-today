@@ -195,6 +195,41 @@
    "label": "On3: CFP first-round dates, times and TV (Dec 6)",
    "url": "https://www.on3.com/teams/tennessee-volunteers/news/tennessee-football-iowa-cfp-kickoff-time-neyland-stadium/",
    "kind": "news"
+  },
+  "cbs2_mbb_ind": {
+   "label": "CBS2 Iowa recap (Dec 7)",
+   "url": "https://cbs2iowa.com/sports/cbs2-local-sports/indiana-routs-iowa-91-71-in-hawks-big-ten-home-opener",
+   "kind": "news"
+  },
+  "hi247_mbb_ind": {
+   "label": "247Sports Hawkeye Insider (Dec 7)",
+   "url": "https://247sports.com/college/iowa/article/iowa-basketball-what-we-learned-from-loss-to-indiana-hawkeyeinsider-reaction-ben-mccollum-294091628/",
+   "kind": "news"
+  },
+  "foxsports_wbb": {
+   "label": "FOX Sports Iowa women's basketball schedule",
+   "url": "https://www.foxsports.com/womens-college-basketball/iowa-hawkeyes-team-schedule",
+   "kind": "broadcaster",
+   "owns": [
+    "FOX",
+    "FS1",
+    "FS2",
+    "BTN"
+   ]
+  },
+  "iowa_wbb_schedule": {
+   "label": "Iowa women's basketball schedule",
+   "url": "https://hawkeyesports.com/sports/wbball/schedule",
+   "kind": "official_schedule",
+   "origin": "iowa_wbb_tv_release"
+  },
+  "flo_wr_uni": {
+   "label": "FloWrestling event page",
+   "url": "https://www.flowrestling.org/live/280711",
+   "kind": "broadcaster",
+   "owns": [
+    "FloWrestling"
+   ]
   }
  },
  "games": [
@@ -850,6 +885,14 @@
     ],
     "checked": "2026-12-07",
     "note": "FOX Sports' own Iowa schedule lists this game on FS1 (rechecked Dec 7; its time column shows a placeholder, so the start time still comes from Iowa's release)."
+   },
+   "result": {
+    "iowa": 71,
+    "opp": 91,
+    "sources": [
+     "cbs2_mbb_ind",
+     "hi247_mbb_ind"
+    ]
    }
   },
   {
@@ -894,7 +937,7 @@
      "foxsports_mbb",
      "fantasydata_mbb"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-07"
    },
    "outlet": {
     "value": "BTN",
@@ -903,7 +946,8 @@
      "foxsports_mbb",
      "espn_mbb_sched"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-07",
+    "note": "FOX Sports' own Iowa schedule lists this game on BTN (rechecked Dec 7)."
    }
   },
   {
@@ -920,7 +964,7 @@
      "foxsports_mbb",
      "fantasydata_mbb"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-07"
    },
    "outlet": {
     "value": "BTN",
@@ -929,7 +973,8 @@
      "foxsports_mbb",
      "espn_mbb_sched"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-07",
+    "note": "FOX Sports' own Iowa schedule lists this game on BTN (rechecked Dec 7)."
    }
   },
   {
@@ -1761,16 +1806,23 @@
     "status": "listed",
     "sources": [
      "iowa_wbb_tv_release",
+     "iowa_wbb_schedule",
+     "foxsports_wbb",
      "sportbusy_wbb_isu"
-    ]
+    ],
+    "checked": "2026-12-08"
    },
    "outlet": {
     "value": "FS1",
     "status": "listed",
     "sources": [
      "iowa_wbb_tv_release",
+     "foxsports_wbb",
+     "iowa_wbb_schedule",
      "espn_wbb_sched"
-    ]
+    ],
+    "checked": "2026-12-08",
+    "note": "FOX Sports' own Iowa women's schedule lists this game on FS1 (checked Dec 8). Iowa's schedule page also lists FS1."
    }
   },
   {
@@ -2324,18 +2376,23 @@
     "value": "19:00",
     "status": "listed",
     "sources": [
-     "iowa_wr_schedule"
-    ]
+     "iowa_wr_schedule",
+     "flo_wr_uni"
+    ],
+    "checked": "2026-12-08"
    },
    "outlet": {
     "value": "FloWrestling",
     "status": "listed",
     "sources": [
-     "iowa_wr_schedule"
+     "iowa_wr_schedule",
+     "flo_wr_uni"
     ],
-    "note": "FloWrestling is a paid streaming service."
+    "note": "FloWrestling is a paid streaming service. Flo's own event page lists this dual (Dec 11, 8 PM ET; checked Dec 8).",
+    "checked": "2026-12-08"
    },
-   "note": "Dual in the Dome."
+   "note": "Dual in the Dome.",
+   "watch_url": "https://www.flowrestling.org/live/280711"
   },
   {
    "id": "wr-2027-01-02-soldier-salute",

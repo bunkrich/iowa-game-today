@@ -223,7 +223,7 @@ VERB = {"fb": "Kicked off", "mbb": "Tipped off", "wbb": "Tipped off"}
 def window_attrs(g):
     """data-live-start / data-live-end so app.js can mark a game as on now."""
     k = kickoff(g)
-    if not k or is_final(g): return ""
+    if not k or is_final(g) or is_past(g): return ""   # in Results: no "On now" / "Likely final" pill
     z = lambda dt: dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     verb = VERB.get(g["sport"], "Started")
     return (f' data-live-start="{z(k)}" data-live-end="{z(k + GAME_LEN.get(g["sport"], timedelta(hours=3)))}"'
@@ -252,7 +252,7 @@ def updated_pill():
     if not dates: return '<span class="indie">Independent fan guide</span>'
     last = max(dates)
     return (f'<span class="updated" title="Newest check of a channel or start time"><i aria-hidden="true"></i>'
-            f'Updated {last.strftime("%b %-d")}</span>')
+            f'Checked <span data-day="{last.isoformat()}">{last.strftime("%b %-d")}</span></span>')
 
 def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True):
     UPDATED_PILL = updated_pill()
@@ -296,7 +296,7 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 {UPDATED_PILL}</header>
 {f'<nav class="sports" aria-label="Sports">{nav}</nav>' if top_nav else ''}
 <main id="main">{body.replace("<!--NAV-->", f'<nav class="sports" aria-label="Sports">{nav}</nav>')}</main>
-<footer><p>Page updated <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
+<footer><p>Page built <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
 Channels can change, so every game shows how sure we are and where it came from.</p>
 <p><a href="{link(root, 'report/')}">Report a correction</a> · <a href="{link(root, 'about/')}#badges">What the badges mean</a> · <a href="{link(root, 'about/')}">About</a></p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten or any network. We link to where to watch and never host streams.</p></footer>
@@ -374,14 +374,15 @@ def _fresh(sv, name):
 KIND_TAG = {"tv": "TV channel", "streaming": "Streaming only", "both": "TV + streaming"}
 
 def app_link(name):
-    """'Fox One' -> a plain link to its official App Store page, when we have its id. Text only, no logos."""
-    ids = SERVICES.get("app_store", {}).get("ids", {})
+    """'FOX One' -> a plain link to the service's own website. Web links work everywhere: iPhone and Android
+    open the installed app from them, and desktop or TV browsers can sign up or watch. Text only, no logos."""
+    urls = SERVICES.get("web", {}).get("urls", {})
     base = name.split(" (")[0].strip()
-    key = base if base in ids else ("Sling" if base.startswith("Sling") else None)
+    key = base if base in urls else ("Sling" if base.startswith("Sling") else None)
     if not key: return e(name)
     rest = name[len(base):]
-    return (f'<a class="app" href="https://apps.apple.com/us/app/id{ids[key]}" target="_blank" rel="noopener" '
-            f'data-track="app_store" data-app="{e(key)}">{e(base)}</a>{e(rest)}')
+    return (f'<a class="app" href="{e(urls[key])}" target="_blank" rel="noopener" '
+            f'data-track="service_link" data-app="{e(key)}">{e(base)}</a>{e(rest)}')
 
 def watch_ways(o, tap=False, lists=True):
     """Under the big channel: 'TV channel' or 'Streaming only', then where to get it
@@ -524,7 +525,8 @@ TIME_LABEL = {"fb": "Kickoff", "mbb": "Tip-off", "wbb": "Tip-off", "wr": "Starts
 def first_app(part):
     """The network's own app for a TV channel (e.g. FS1 -> Fox One), only while freshly checked."""
     sv = SERVICES.get("outlets", {}).get(part, {})
-    return (sv.get("apps") or [None])[0] if _fresh(sv, part) else None
+    app = (sv.get("apps") or [None])[0] if _fresh(sv, part) else None
+    return app.split(" (")[0] if app else None
 
 def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""):
     """The answer card: ON TV | STREAM side by side, the start time along the bottom.
@@ -535,7 +537,7 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
         size = ("m" if warn else ch_size(text)) if big else ""
         return (f'<span class="wc-cell"><span class="wc-k{" warn" if warn else ""}" data-label>{e(label)}</span>'
                 f'<span class="{"wc-ch " + size if big else "wc-app"}{" " + cls if cls else ""}">{e(text)}</span>'
-                f'{f"<span class=wc-note>{e(note)}</span>" if note else ""}</span>')
+                f'{f"<span class={chr(34)}wc-note{chr(34)}>{e(note)}</span>" if note else ""}</span>')
     cells = []
     if os_ == "conflict":
         alts = [a["value"] for a in o.get("alternatives", []) if a.get("value")]
@@ -556,6 +558,9 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
             live = bool(outs.get(main, {}).get("live_tv")) and _fresh(outs.get(main, {}), main)
             if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
             elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
+    go = ('<span class="wc-go" aria-hidden="true">&rsaquo;</span>' if href
+          else '<span class="wc-go down" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' if open_tvs
+          else "")
     grid = f'<span class="wc-grid{" one" if len(cells) == 1 else ""}">{"".join(cells)}</span>'
     bh = f'<span class="wc-badge">{badge_html}</span>' if badge_html else ""
     if done: tl = f'<span class="wc-time">{bh}</span>' if bh else ""
@@ -563,10 +568,10 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
               f'<span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
               f'<span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span>'
-              f'{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
+              f'{bh}{go}</span>')
     else:
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
-              f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
+              f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}{go}</span>')
     inner = grid + tl
     # Share sits over the card's top-right corner as a sibling, not inside it: a button can't live inside the tap target.
     if open_tvs:
@@ -654,10 +659,10 @@ def build_home():
     body = f"""<section class="hero-full{cls}" aria-label="Where to watch">{hero}
 <a class="scroll-cue" href="#more">{'Coming up' if not left else 'This week'}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></a></section>
 <div id="more" class="sheet">
+<section class="sport-nav" aria-label="Every sport"><!--NAV--></section>
 <section><h2>{'Coming up' if not left else 'This week'}</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing else scheduled this week.</p>'}</section>
 {''.join(f'<section><h2>Postseason</h2>{row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
 <section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:3])}</section>
-<section><h2>Every sport</h2><!--NAV--></section>
 </div>"""
     page("", f"{SITE}: where to watch the Iowa game today", home_desc(left[0] if left else nxt), body,
          {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": f"{BASE_URL}/",
@@ -693,7 +698,10 @@ def build_game(g):
     if o in cfg["local_tv_outlets"] and not (is_final(g) or is_past(g)):
         local = f'<div class="fact"><div class="k">Local TV</div><div class="v">{e(o)} is over the air. The local {e(o)} station carries it in your area. A city-by-city list is coming.</div></div>'
     radio = cfg["radio"]
-    radio_v = (f'<a href="{e(radio["url"])}" target="_blank" rel="noopener">{e(radio["name"])}</a>' if radio.get("url") else e(radio["name"]))
+    r_url = radio.get("url", "") + radio.get("anchors", {}).get(g["sport"], "")
+    radio_v = ((f'<a href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">{e(radio["name"])}</a>'
+                f'<span class="radio-note">{e(radio["note"][:1].upper() + radio["note"][1:])}</span>' if radio.get("note") else
+                f'<a href="{e(r_url)}" target="_blank" rel="noopener">{e(radio["name"])}</a>') if radio.get("url") else e(radio["name"]))
     result = ""
     if is_final(g):
         r = g["result"]; wl = "Win" if r["iowa"] > r["opp"] else "Loss"
@@ -730,7 +738,8 @@ def build_game(g):
 </section>
 <p class="back"><a href="{link(root, s['slug'] + '/')}">‹ Full {e(s['name'].lower())} schedule</a></p>
 </div>"""
-    desc = (f"What channel is {title_matchup(g)} on? {s['name']}, {when}: "
+    fixed_when = (d.strftime("%a, %b %-d, %Y") if game_end(g) == d else f"{d.strftime('%b %-d')}–{game_end(g).strftime('%b %-d, %Y')}") if d else "date TBA"
+    desc = (f"What channel is {title_matchup(g)} on? {s['name']}, {fixed_when}: "
             f"{'TV/stream ' + o if o != 'TBA' else 'channel TBA'}"
             f"{', ' + clock(k) + ' Iowa time' if k else ''}. Checked and sourced.")
     jsonld = None
@@ -905,7 +914,7 @@ def checks():
         if d and 0 <= (d - TODAY).days <= 1 and os_ != "tba":
             chk = d_(o.get("checked"))
             if chk is None or (TODAY - chk).days > STALE_DAYS:
-                o["_stale"] = os_ == "confirmed"   # only flag on the page what we'd otherwise call Confirmed
+                o["_stale"] = True   # today/tomorrow and not checked in 2+ days: say so on the page
                 warnings.append(f"STALE {g['id']}: outlet last checked {chk or 'never'}, recheck before the game")
         if os_ == "conflict":
             warnings.append(f"CONFLICT {g['id']}: needs a human look")

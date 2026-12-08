@@ -56,7 +56,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim)
 .outlet{font-weight:800;font-size:15px;color:var(--bg);background:var(--gold);padding:7px 11px;border-radius:10px;white-space:nowrap}
 .outlet.tba{background:var(--glass-2);color:var(--dim)}
 .svc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55)}
-.big-outlet .svc{width:14px;height:14px;margin-right:10px;vertical-align:4px;box-shadow:none}
 .row.big .outlet{font-size:17px;padding:9px 13px}
 .score{font-weight:800;font-size:15px;padding:7px 10px;border-radius:10px;background:var(--glass-2)}
 .score.w{color:var(--gold)}
@@ -73,9 +72,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim)
 /* game page */
 .answer .sport{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
 .answer .when{color:var(--ink);margin-bottom:14px}
-.big-outlet{display:flex;flex-direction:column;background:rgba(255,205,0,.08);border:1px solid rgba(255,205,0,.25);border-radius:14px;padding:14px 16px}
-.big-outlet .k{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-.big-outlet .v{font-size:34px;font-weight:800;color:var(--gold);letter-spacing:-.02em;line-height:1.1}
 .final{margin-top:12px;font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;
@@ -116,7 +112,6 @@ footer{padding-top:10px;padding-bottom:40px;font-size:13px;color:var(--dim);bord
   box-shadow:0 0 0 1px rgba(255,77,79,.18),0 10px 30px rgba(255,77,79,.12)}
 .row.is-live .outlet{box-shadow:0 0 18px rgba(255,205,0,.45)}
 .answer.is-live{border-color:rgba(255,77,79,.5);box-shadow:0 0 0 1px rgba(255,77,79,.18),0 20px 40px rgba(0,0,0,.35)}
-.answer.is-live .big-outlet{border-color:rgba(255,77,79,.45)}
 .row.is-soon{border-color:rgba(255,205,0,.4)}
 .row.is-ended{opacity:.6}
 .row.is-ended .outlet,.is-ended .state{background:var(--glass-2);color:var(--dim)}
@@ -163,14 +158,6 @@ body.home main{padding-top:0}
 .hc-sub{margin:0;font-size:13px;color:var(--dim)}
 .hc-label{margin:18px 0 0;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .hc-label.warn{color:var(--warn)}
-.hc-channel{margin:0;font-family:var(--big);font-weight:400;color:var(--gold);line-height:.92;letter-spacing:.005em;
-  white-space:nowrap;padding-right:12px}
-.hc-channel.xl{font-size:clamp(120px,42vw,200px)}
-.hc-channel.l{font-size:clamp(100px,34vw,170px)}
-.hc-channel.m{font-size:clamp(56px,17vw,96px);line-height:1.02}
-.hc-channel.s{font-size:clamp(44px,13vw,72px);line-height:1.05}
-.hc-channel.tba{color:#8e8e99}
-.hc-channel.warn{color:var(--warn);white-space:normal}
 .hc-time{margin:4px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .hc-time .big{font-family:var(--big);font-size:clamp(40px,13vw,56px);line-height:1}
 .hc-time .iowa{font-size:14px;color:var(--dim)}
@@ -181,24 +168,17 @@ body.home main{padding-top:0}
   background:var(--gold);color:var(--bg);font-family:var(--big);font-size:24px;letter-spacing:.01em;text-transform:uppercase}
 .hc-btn:hover{text-decoration:none;filter:brightness(1.05)}
 .hc-btn.ghost{background:transparent;color:var(--warn);border:2px solid var(--warn)}
-.hc-minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
-.hc-mini{display:flex;justify-content:center;align-items:center;min-height:44px;border-radius:12px;background:var(--glass-2);
-  border:1px solid rgba(255,255,255,.14);color:var(--ink);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
-.hc-mini:hover{text-decoration:none;border-color:var(--gold-soft)}
 .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;padding:6px 0;font-size:12px;font-weight:600;color:var(--dim)}
 .scroll-cue:hover{text-decoration:none;color:var(--ink)}
 
 /* states set by app.js */
 .hc.is-live .hc-status,.hc.is-live .hc-label{color:#ff6b5e}
 .hc-status .dot{width:9px;height:9px;border-radius:50%;background:var(--live);animation:pulse 1.6s ease-out infinite}
-.hc.is-live .hc-channel{animation:liveglow 2.4s ease-in-out infinite;will-change:auto}
 .hc.is-live .hc-time .big{font-size:clamp(28px,9vw,34px);color:#c9c9d2}
 @keyframes liveglow{0%,100%{text-shadow:0 0 18px rgba(255,205,0,.35)}50%{text-shadow:0 0 34px rgba(255,205,0,.8),0 0 60px rgba(255,120,80,.3)}}
-@media (prefers-reduced-motion:reduce){.hc-status .dot,.hc.is-live .hc-channel{animation:none}.hc.is-live .hc-channel{text-shadow:0 0 30px rgba(255,205,0,.6)}}
+@media (prefers-reduced-motion:reduce){.hc-status .dot{animation:none}}
 
 /* busy day: more than one game left today */
-.hero-full.busy .hc-channel.xl{font-size:clamp(96px,32vw,170px)}
-.hero-full.busy .hc-channel.l{font-size:clamp(84px,27vw,150px)}
 .hero-full.busy .hc-label{margin-top:12px}
 .hero-full.busy .hc-actions{margin-top:16px}
 .strip{margin-top:12px;border-radius:16px;background:var(--glass-2);border:1px solid rgba(255,255,255,.12);padding:6px 0}
@@ -222,30 +202,21 @@ body.home main{padding-top:0}
 .next-h + .hc .hc-status{color:var(--dim);font-size:11px}
 .hc.compact .hc-match{font-size:21px}
 .hc.compact .hc-label{margin-top:10px}
-.hc.compact .hc-channel.xl{font-size:clamp(96px,32vw,160px)}
-.hc.compact .hc-channel.l{font-size:clamp(84px,27vw,140px)}
 .hc.compact .hc-time .big{font-size:clamp(34px,11vw,46px)}
 
 /* short phones (or Safari with its bars open): tighten so the first screen still fits */
 @media (max-height:720px){
   .hc-label{margin-top:12px}
-  .hc-channel.xl{font-size:clamp(100px,34vw,150px)}
-  .hc-channel.l{font-size:clamp(84px,27vw,130px)}
   .hc-actions{margin-top:14px}
-  .hero-full.busy .hc-minis,.hero-full.split .hc-minis{display:none}
 }
 /* split screen (no game / final today): lead + next game must share one screen */
 .hero-full.split .lead-big{font-size:26px}
-.hero-full.split .hc-minis{display:none}
 .hero-full.split .next-h{margin-top:16px;padding-top:14px}
 .hero-full.split .hc-score{font-size:clamp(56px,18vw,84px)}
-.hero-full.split .hc.compact .hc-channel.xl{font-size:clamp(80px,26vw,130px)}
-.hero-full.split .hc.compact .hc-channel.l{font-size:clamp(72px,22vw,120px)}
 .hero-full.split .hc.compact .hc-time .big{font-size:clamp(32px,10vw,44px)}
 .hero-full.split .hc-actions{margin-top:14px}
 .hero-full.split .hc-stream{margin-top:8px}
 @media (max-height:720px){
-  .hero-full.split .hc.compact .hc-channel.xl{font-size:clamp(72px,22vw,110px)}
   .hero-full.split .hc-sub{display:none}
 }
 body.home #more nav.sports{padding:0;max-width:none}
@@ -271,13 +242,10 @@ section.answer::before{content:"";position:absolute;z-index:-1;left:0;right:0;to
 .answer h1.h{font-size:24px}
 .answer .when{color:var(--dim);font-size:14px;margin-bottom:0}
 .answer .hc-label{margin-top:16px}
-.answer .hc-channel.past{color:#c9a400}
 .answer .badges{margin-top:12px}
 .answer .actions{margin-top:18px}
 .answer .actions .btn:not(.ghost){flex:1 1 100%}
 .answer.is-live-answer .hc-label{color:#ff6b5e}
-.answer.is-live-answer .hc-channel{animation:liveglow 2.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.answer.is-live-answer .hc-channel{animation:none}}
 .answer > .state{margin-bottom:8px}
 .final{font-family:var(--big);font-weight:400;font-size:28px;letter-spacing:.01em;margin-top:12px}
 .final.pending{font-family:inherit;font-size:15px}
@@ -317,10 +285,7 @@ body.home footer,body.game footer{position:relative;z-index:1;background:rgba(10
 /* the page colour runs edge to edge on iPhone, including the overscroll bounce at the top and bottom */
 html{background:#070707}
 /* icon-only Share */
-.hc-minis{display:flex}
-.hc-minis .hc-mini{flex:1 1 0}
-.hc-minis .hc-mini.share{flex:0 0 52px;padding:0}
-.hc-mini svg,.btn.icon svg{display:block}
+.btn.icon svg{display:block}
 .btn.icon{width:52px;padding:0;flex:0 0 52px}
 .share.copied{color:var(--ok);border-color:var(--ok)}
 /* scroll reveal (app.js adds .reveal, then .in when it scrolls into view) */
@@ -343,13 +308,6 @@ html{background:#070707}
 @media (max-width:600px){.chnum summary{grid-template-columns:1fr auto}.chnum summary .k{grid-column:1}.chnum summary .v{grid-column:1}.chnum summary::after{grid-row:1 / span 2;grid-column:2}}
 .kind.tap{cursor:pointer;font:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
 .kind.tap:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tvs-pop{width:min(520px,calc(100% - 24px));max-height:86vh;overflow:auto;margin:auto;padding:6px 18px 12px;border-radius:var(--r);border:1px solid var(--line);background:#141416;color:var(--ink)}
-.tvs-pop::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.tvs-pop .chnum{border-top:0}
-.tvs-pop summary{pointer-events:none;grid-template-columns:1fr;padding-right:40px}
-.tvs-pop summary::after{display:none}
-.tvs-pop summary .k{font-family:var(--big);font-size:24px;color:var(--gold);text-transform:uppercase}
-.tvs-pop summary .v{color:var(--dim);font-weight:400;font-size:14px}
 .tvs-x{position:sticky;top:6px;float:right;z-index:2;width:36px;height:36px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .cn-body{padding:0 0 12px;font-size:14px;line-height:1.5}
 .cn-part{padding:10px 0;border-top:1px solid var(--line)}
@@ -447,3 +405,11 @@ body.game .chnum{scroll-margin-top:16px}
 .wc-time{row-gap:2px}
 .wc-time .wc-k{flex-basis:100%}
 .facts .chnum{border-top:0}
+
+/* Game page card jumps DOWN to TV & stream (not to another page), so its cue points down */
+.wc-go.down{display:flex;font-size:0;color:var(--dim)}
+.wc-go.down svg{display:block}
+/* Home: sport pills at the top of the sheet, so every schedule (and the bowl game) is one tap away */
+.sheet > section.sport-nav{margin-top:14px;margin-bottom:4px}
+.sheet > section.sport-nav nav.sports{margin:0}
+.fact .v .radio-note{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--dim)}
