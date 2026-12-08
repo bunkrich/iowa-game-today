@@ -31,8 +31,8 @@ db = json.loads((DATA / "games.json").read_text())
 SOURCES, GAMES = db["sources"], db["games"]
 SERVICES = json.loads((DATA / "services.json").read_text()) if (DATA / "services.json").exists() else {"outlets": {}}
 LOCAL_TV = json.loads((DATA / "local_tv.json").read_text()) if (DATA / "local_tv.json").exists() else {"markets": {}}
-TV_MARK = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#070707" stroke-width="2.4" stroke-linecap="round" '
-           'stroke-linejoin="round"><path d="M8 3l4 4 4-4"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/></svg>')
+TV_MARK = ('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 4.5v15a1 1 0 0 0 1.5.86l11.5-7.5a1 1 0 0 0 0-1.72'
+           'L9.5 3.64A1 1 0 0 0 8 4.5z" fill="#070707"/></svg>')
 HOME = ZoneInfo(cfg["home_tz"])
 VIEW = ZoneInfo(cfg["default_viewer_tz"])
 NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
