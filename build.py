@@ -31,6 +31,8 @@ db = json.loads((DATA / "games.json").read_text())
 SOURCES, GAMES = db["sources"], db["games"]
 SERVICES = json.loads((DATA / "services.json").read_text()) if (DATA / "services.json").exists() else {"outlets": {}}
 LOCAL_TV = json.loads((DATA / "local_tv.json").read_text()) if (DATA / "local_tv.json").exists() else {"markets": {}}
+TV_MARK = ('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 4.5v15a1 1 0 0 0 1.5.86l11.5-7.5a1 1 0 0 0 0-1.72'
+           'L9.5 3.64A1 1 0 0 0 8 4.5z" fill="#070707"/></svg>')
 HOME = ZoneInfo(cfg["home_tz"])
 VIEW = ZoneInfo(cfg["default_viewer_tz"])
 NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
@@ -230,7 +232,18 @@ def source_links(ids):
 # ---------- page shell ----------
 CSS_V = hashlib.md5((SRC / "styles.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
 
+def updated_pill():
+    """Green 'Updated Dec 7' in the header: the newest date any game's channel or time was checked.
+    The not-affiliated line stays in the footer."""
+    dates = [d_(g.get(k, {}).get("checked")) for g in GAMES for k in ("outlet", "time")]
+    dates = [d for d in dates if d and d <= TODAY]
+    if not dates: return '<span class="indie">Independent fan guide</span>'
+    last = max(dates)
+    return (f'<span class="updated" title="Newest check of a channel or start time"><i aria-hidden="true"></i>'
+            f'Updated {last.strftime("%b %-d")}</span>')
+
 def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True):
+    UPDATED_PILL = updated_pill()
     depth = path.count("/")
     root = "/" if path == "404.html" else "../" * depth  # a 404 can be served at any depth
     canon = f"{BASE_URL}/{path}"
@@ -267,8 +280,8 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body{f' class="{body_class}"' if body_class else ''}>
 <a class="skip" href="#main">Skip to the games</a>
-<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true"></span>{e(SITE)}</a>
-<span class="indie">Independent fan guide</span></header>
+<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true">{TV_MARK}</span>{e(SITE)}</a>
+{UPDATED_PILL}</header>
 {f'<nav class="sports" aria-label="Sports">{nav}</nav>' if top_nav else ''}
 <main id="main">{body.replace("<!--NAV-->", f'<nav class="sports" aria-label="Sports">{nav}</nav>')}</main>
 <footer><p>Page updated <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
@@ -473,9 +486,8 @@ def channel_card(o, root):
     foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
             f'Lineups change, so your guide or app is the final word. '
             f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
-    return (f'<details class="chnum" id="tv-stream" open data-chnum{" data-has-local" if has_local else ""}>'
-            f'<summary data-track="channel_numbers_open"><span class="k">TV &amp; stream</span><span class="v">Channel numbers and apps</span></summary>'
-            f'<div class="cn-body">{secs}{foot}</div></details>')
+    return (f'<div class="chnum" id="tv-stream" data-chnum{" data-has-local" if has_local else ""}>'
+            f'<div class="cn-body">{secs}{foot}</div></div>')
 
 def ch_size(text):
     n = len(text)
@@ -500,7 +512,7 @@ def first_app(part):
     sv = SERVICES.get("outlets", {}).get(part, {})
     return (sv.get("apps") or [None])[0] if _fresh(sv, part) else None
 
-def watch_card(g, open_tvs=False, href=None, done=False, badge_html=""):
+def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""):
     """The answer card: ON TV | STREAM side by side, the start time along the bottom.
     The whole card is one tap target: a link to the game page (home) or the TV & stream pop-up (game page)."""
     o = g["outlet"]; val = o.get("value") or ""; os_ = st(o); k = kickoff(g)
@@ -545,12 +557,15 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html=""):
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
               f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
     inner = grid + tl
+    # Share sits over the card's top-right corner as a sibling, not inside it: a button can't live inside the tap target.
     if open_tvs:
-        return (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
-                f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
-    if href:
-        return f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
-    return f'<div class="wcard static">{inner}</div>'
+        el = (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
+              f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
+    elif href:
+        el = f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
+    else:
+        el = f'<div class="wcard static">{inner}</div>'
+    return f'<div class="wcard-wrap">{el}{share}</div>' if share else el
 
 def share_icon_btn(g, url=None):
     return (f'<button class="share share-ic" type="button"{f" data-share-url={chr(34)}{url}{chr(34)}" if url else ""} data-track="share" '
@@ -568,8 +583,8 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
 <p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
 <div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
-<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
-{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
+<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div></div>
+{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True), share=share_icon_btn(g, f"{BASE_URL}/{game_path(g)}"))}{primary}
 </article>"""
 
 def today_strip(games, root):
@@ -682,10 +697,10 @@ def build_game(g):
     os_ = st(g["outlet"])
     chnum = channel_card(o, root) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done))
+    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), share=share_icon_btn(g))
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
-<div class="hc-head"><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>{share_icon_btn(g)}</div>
+<h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
 <div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div>
 {card}{result}
 {f'<div class="actions">{watch}</div>' if watch else ''}
