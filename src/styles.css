@@ -419,3 +419,11 @@ html{background:#070707}
 .hc.is-live .wc-k,.answer.is-live .wc-k{color:#ff6b5e}
 .hc.is-live .wc-time .big{color:#c9c9d2}
 body.game .answer .hc-head .h{margin:0}
+
+/* Game pages: no full-screen hero. The card sits at the top and The details follow right under it,
+   with TV & stream already open, so everything shows the moment you tap in from the home page. */
+body.game section.answer{min-height:0;position:relative;opacity:1;transform:none;padding:6px 2px 4px;justify-content:flex-start}
+body.game .sheet{margin-top:18px}
+body.game .sheet::before{display:none}
+body.game .chnum{scroll-margin-top:16px}
+.chnum.flash{animation:flash 1.2s ease-out}@keyframes flash{0%{background:rgba(255,205,0,.12)}100%{background:transparent}}

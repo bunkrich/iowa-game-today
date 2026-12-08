@@ -473,7 +473,7 @@ def channel_card(o, root):
     foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
             f'Lineups change, so your guide or app is the final word. '
             f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
-    return (f'<details class="chnum" id="tv-stream" data-chnum{" data-has-local" if has_local else ""}>'
+    return (f'<details class="chnum" id="tv-stream" open data-chnum{" data-has-local" if has_local else ""}>'
             f'<summary data-track="channel_numbers_open"><span class="k">TV &amp; stream</span><span class="v">Channel numbers and apps</span></summary>'
             f'<div class="cn-body">{secs}{foot}</div></details>')
 
@@ -546,8 +546,8 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html=""):
               f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
     inner = grid + tl
     if open_tvs:
-        return (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-haspopup="dialog" '
-                f'data-track="card_tap" aria-label="Channel numbers and apps">{inner}</button>')
+        return (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
+                f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
     if href:
         return f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
     return f'<div class="wcard static">{inner}</div>'
@@ -783,8 +783,8 @@ def build_about():
 <h2 id="tv-or-app">TV channel or streaming only?</h2>
 <p><b>TV channel</b> (FS1, BTN, FOX, ESPN…) means it's on cable and satellite, on live-TV services like YouTube TV, and usually in the network's own app. <b>Streaming only</b> (Peacock, B1G+, ESPN+, FloWrestling) means there is no TV channel: you need that app. The lists of services come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
 <h2 id="channel-numbers">TV &amp; stream card</h2>
-<p>Each upcoming game has a <b>TV &amp; stream</b> card, split into a TV section and a Stream section. DirecTV and DISH use the same number for channels like BTN and FS1 everywhere, so those come straight from their lineups. Live-TV apps like YouTube TV and Fubo don't use channel numbers. Cable numbers change from town to town, so check your guide.</p>
-<p>For FOX, CBS, NBC and ABC games, the card shows your local station. To find it, when you open the card we ask our host for your <b>approximate area</b> based on your internet connection. It can be off, especially on phone data, so the card shows which area it used and you can type your ZIP code instead. We don't store your area, and a ZIP you type is saved only in your own browser. Local stations are listed for Iowa and nearby markets so far.</p>
+<p>Each upcoming game page has a <b>TV &amp; stream</b> section in The details, split into TV and Stream. DirecTV and DISH use the same number for channels like BTN and FS1 everywhere, so those come straight from their lineups. Live-TV apps like YouTube TV and Fubo don't use channel numbers. Cable numbers change from town to town, so check your guide.</p>
+<p>For FOX, CBS, NBC and ABC games, the card shows your local station. To find it, when a game page with a local-TV game is open, we ask our host for your <b>approximate area</b> based on your internet connection. It can be off, especially on phone data, so the card shows which area it used and you can type your ZIP code instead. We don't store your area, and a ZIP you type is saved only in your own browser. Local stations are listed for Iowa and nearby markets so far.</p>
 <h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten Conference or any network. Team names are used only to identify games.</p></section>"""
     page("about/", f"About | {SITE}", f"How {SITE} checks where every Iowa game is on.", body)

@@ -303,31 +303,16 @@
     });
     input.addEventListener('input', function () { input.setCustomValidity(''); });
   })();
-  // Tapping the big channel name (or the "Streaming only" tag) at the top pops the TV & stream row up in a dialog,
-  // then puts it back in The details when closed.
+  // Game page: tapping the answer card jumps to TV & stream in The details (opening it if closed).
   (function () {
-    var tags = document.querySelectorAll('[data-open-tvs]'), tag = tags[0], card = document.querySelector('[data-chnum]');
-    if (!tag || !card) return;
-    var dlg = document.createElement('dialog');
-    if (typeof dlg.showModal !== 'function') {
-      tags.forEach(function (t) { t.addEventListener('click', function () { card.open = true; card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
-      return;
-    }
-    dlg.className = 'tvs-pop'; dlg.setAttribute('aria-label', 'TV and stream');
-    var x = document.createElement('button');
-    x.type = 'button'; x.className = 'tvs-x'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
-    dlg.appendChild(x); document.body.appendChild(dlg);
-    var home = document.createComment('tv-stream'), wasOpen = false, opener = tag;
-    tags.forEach(function (t) { t.addEventListener('click', function () {
-      opener = t; wasOpen = card.open;
-      card.parentNode.insertBefore(home, card);
-      dlg.appendChild(card); card.open = true; dlg.showModal(); dlg.scrollTop = 0; x.focus();
-    }); });
-    x.addEventListener('click', function () { dlg.close(); });
-    dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', function () {
-      if (home.parentNode) { home.parentNode.insertBefore(card, home); home.parentNode.removeChild(home); }
-      card.open = wasOpen; opener.focus();
+    var card = document.querySelector('[data-chnum]');
+    if (!card) return;
+    document.querySelectorAll('[data-open-tvs]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        card.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200);
+      });
     });
   })();
 })();
