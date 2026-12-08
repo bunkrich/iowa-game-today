@@ -16,18 +16,22 @@ honest line to `data/run-log.jsonl` (ok / partial / failed, what changed, what n
 **Data today:** hand-entered from public listings (facts and links only, no copied text): the 2026 football
 season with results, the full 2026–27 men's and women's basketball schedules with channels and results so far,
 and the 2026–27 wrestling season (TV duals, B1G+ streams, Big Ten and NCAA Championships).
-Channel changes and anything ESPN doesn't list are still added by hand.
+Channel changes, women's basketball and wrestling are still added by hand.
 
-**ESPN fetcher (built Dec 2026, off until switched on):** `tools/espn_fetch.py` reads ESPN's public team
-schedule for football and both basketball teams, lines each game up with `games.json` (sport + Iowa date +
-opponent), and fills a fact only when ours is empty: a TBA channel or time, or a missing final score. It never
-overwrites a value we already have (ESPN's schedule is an aggregator, the weakest source, so it can never make
-anything Confirmed), never bumps a `checked` date just because ESPN agrees, and sends disagreements, date
-mismatches, unknown channel names and games missing on either side to `needs_brent`. Every logged run appends an
-honest line to `data/fetch-log.jsonl`: ok / partial / failed, missed days, per-feed counts, filled / would fill,
-agreed / disagree, errors. In write mode it runs `build.py` afterwards and puts `games.json` back if the build fails.
-`.github/workflows/espn-fetch.yml` runs it each morning plus game-day checks, but only when the repo variable
-`ESPN_FETCH` is `dry-run` or `write`. Tests use real ESPN data captured by hand: `python3 -m unittest discover -s tests`.
+**Schedule fetcher (built Dec 2026, off until switched on):** `tools/fetch_schedules.py` reads football from
+[CollegeFootballData.com](https://collegefootballdata.com) and men's basketball from
+[CollegeBasketballData.com](https://collegebasketballdata.com). Their terms allow scheduled, automated use with a
+free key ("server-side caching and scheduled polling are encouraged"). ESPN was ruled out: the Disney terms ban
+automated extraction. Women's basketball and wrestling have no source we may automate yet.
+It lines each game up with `games.json` (sport + Iowa date + opponent) and fills a fact only when ours is empty: a TBA
+channel or time, or a missing final score. It never overwrites a value we already have (the APIs count as
+aggregators, the weakest source, so they can never make anything Confirmed), never bumps a `checked` date just because
+a source agrees, and sends disagreements, date mismatches, unknown channel names and games missing on either side to
+`needs_brent`. Every logged run appends an honest line to `data/fetch-log.jsonl`: ok / partial / failed, missed days,
+per-source counts, filled / would fill, agreed / disagree, errors. In write mode it runs `build.py` afterwards and puts
+`games.json` back if the build fails. `.github/workflows/schedule-fetch.yml` runs it each morning plus game-day checks,
+once the secret `CFBD_API_KEY` is set and the repo variable `FETCH_MODE` is `dry-run` or `write`. The About page
+credits the APIs once any fact comes from them. Tests: `python3 -m unittest discover -s tests`.
 
 **Nightly rebuild:** `.github/workflows/nightly.yml` runs `build.py` every night just after midnight Iowa time,
 commits the new line in `data/run-log.jsonl` to `main`, and that push makes Netlify rebuild the site, so the

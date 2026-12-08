@@ -1,13 +1,18 @@
-# ESPN fetcher: fills empty facts (TBA channel or time, missing final score) from ESPN's
-# public team schedule and logs an honest line to data/fetch-log.jsonl on every run.
-# It never overwrites a value we already have; disagreements go to needs_brent.
+# Schedule fetcher: fills empty facts (TBA channel or time, missing final score) for
+# football (CollegeFootballData.com) and men's basketball (CollegeBasketballData.com),
+# both of which allow scheduled, automated use with a free key. Logs an honest line to
+# data/fetch-log.jsonl on every run. Never overwrites a value we already have.
 #
-# OFF until Brent turns it on. Set the repo variable ESPN_FETCH (Settings → Secrets and
-# variables → Actions → Variables) to:
-#   dry-run  = fetch + log what it WOULD change, never touches games.json
-#   write    = also fill empty facts, check them with build.py, commit to main (Netlify deploys)
-# Unset = scheduled runs are skipped entirely. "Run workflow" works any time (pick the mode).
-name: ESPN fetch
+# OFF until Brent turns it on:
+#   1. Secret CFBD_API_KEY (free key from collegefootballdata.com/key). If
+#      collegebasketballdata.com/key issues a separate key, add it as CBBD_API_KEY.
+#   2. Repo variable FETCH_MODE (Settings → Secrets and variables → Actions → Variables):
+#        dry-run = fetch + log what it WOULD change, never touches games.json
+#        write   = also fill empty facts, check them with build.py, commit to main (Netlify deploys)
+#      Unset = scheduled runs are skipped. "Run workflow" works any time (pick the mode).
+# Quota: free tier is 1,000 calls/month shared by both APIs. Each source costs 2 calls;
+# the morning run (4 calls) + game-day runs (only the sport playing) stay well under it.
+name: Schedule fetch
 
 on:
   schedule:
@@ -30,39 +35,43 @@ permissions:
   contents: write
 
 concurrency:
-  group: data-writes-espn
+  group: schedule-fetch
   cancel-in-progress: false
 
 jobs:
   fetch:
-    if: github.event_name == 'workflow_dispatch' || vars.ESPN_FETCH == 'dry-run' || vars.ESPN_FETCH == 'write'
+    if: github.event_name == 'workflow_dispatch' || vars.FETCH_MODE == 'dry-run' || vars.FETCH_MODE == 'write'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Tests (real ESPN data captured Dec 2026)
+      - name: Tests
         run: python3 -m unittest discover -s tests
-      - name: Fetch from ESPN
+      - name: Fetch
         id: fetch
         env:
-          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.ESPN_FETCH }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || vars.FETCH_MODE }}
           CRON: ${{ github.event.schedule }}
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
         run: |
           set +e
           trigger=manual
           if [ "$CRON" = "15 12 * * *" ]; then trigger=morning; elif [ -n "$CRON" ]; then trigger=gameday; fi
           echo "mode=$MODE trigger=$trigger"
-          python3 tools/espn_fetch.py --mode "$MODE" --trigger "$trigger" > fetch-output.json
+          python3 tools/fetch_schedules.py --mode "$MODE" --trigger "$trigger" > fetch-output.json
           echo "status=$?" >> "$GITHUB_OUTPUT"
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           r = json.load(open("fetch-output.json"))
           if r.get("result") == "skipped":
               print(f"### Skipped: {r['why']}"); raise SystemExit
-          print(f"### ESPN fetch {r['run_at']} ({r['mode']}, {r['trigger']}): {r['result']}")
-          print(f"- ESPN games: {r['espn_games']} · matched: {r['matched']} · unmatched ESPN: {r['unmatched_espn']}")
+          print(f"### Schedule fetch {r['run_at']} ({r['mode']}, {r['trigger']}): {r['result']}")
+          for s, f in r["feeds"].items():
+              print(f"- {s} via {f['source']} (season {f['season']}): " + (f"{f['games']} games" if f["ok"] else f"FAILED {f.get('error')}"))
+          print(f"- Matched: {r['matched']} · unmatched in source: {r['unmatched_api']}")
           print(f"- Filled: {r['filled']} · would fill: {r['would_fill']}")
           print(f"- Agreed: {r['agreed']} · disagree: {r['disagree']} · kept ours: {r['kept_existing']}")
           for k in ("changes", "warnings", "errors", "needs_brent"):
@@ -74,7 +83,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/fetch-log.jsonl data/games.json data/run-log.jsonl data/last_build.json
           result=$(python3 -c "import json;print(json.load(open('fetch-output.json'))['result'])")
-          git commit -m "ESPN fetch: ${result}" || exit 0
+          git commit -m "Schedule fetch: ${result}" || exit 0
           for i in 1 2 3; do git pull --rebase --quiet && git push && exit 0; sleep 5; done
           exit 1
       - name: Fail the job if the fetch failed
