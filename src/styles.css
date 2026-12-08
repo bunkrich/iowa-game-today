@@ -331,3 +331,27 @@ html{background:#070707}
 /* app / service names link to their App Store page: quiet underline, not gold buttons */
 .ways a.app{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
 .ways a.app:hover{text-decoration-color:var(--gold)}
+
+/* Channel numbers card (game pages) */
+.chnum{margin:0 0 14px;padding:0;border-radius:var(--r);border:1px solid var(--line)}
+.chnum summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+.chnum summary::-webkit-details-marker{display:none}
+.chnum summary::after{content:"+";font-size:20px;line-height:1;color:var(--dim)}
+.chnum[open] summary::after{content:"\2212"}
+.cn-body{padding:0 16px 14px;font-size:14px;line-height:1.5}
+.cn-part{padding:10px 0;border-top:1px solid var(--line)}
+.cn-part h3{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.cn-body p{margin:4px 0}
+.cn-body .small{font-size:13px}
+.nums{width:100%;border-collapse:collapse;margin:4px 0}
+.nums th{text-align:left;font-weight:600;color:var(--dim);padding:5px 10px 5px 0;width:38%;vertical-align:top}
+.nums td{padding:5px 0;font-weight:800;font-variant-numeric:tabular-nums}
+.nums td.dim{font-weight:400}
+.area{padding:4px 0 8px}
+.linkish{background:none;border:0;padding:0;color:var(--gold);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.zip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.zip label{width:100%;font-size:12px;color:var(--dim)}
+.zip input{width:8.5em;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);font:inherit;font-size:16px}
+.zip .btn{padding:10px 16px}
+.local b.dim{font-weight:400}
+.zip[hidden]{display:none}

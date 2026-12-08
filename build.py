@@ -30,6 +30,7 @@ cfg = json.loads((DATA / "config.json").read_text())
 db = json.loads((DATA / "games.json").read_text())
 SOURCES, GAMES = db["sources"], db["games"]
 SERVICES = json.loads((DATA / "services.json").read_text()) if (DATA / "services.json").exists() else {"outlets": {}}
+LOCAL_TV = json.loads((DATA / "local_tv.json").read_text()) if (DATA / "local_tv.json").exists() else {"markets": {}}
 HOME = ZoneInfo(cfg["home_tz"])
 VIEW = ZoneInfo(cfg["default_viewer_tz"])
 NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
@@ -227,7 +228,7 @@ def source_links(ids):
     return ", ".join(bits) or "none yet"
 
 # ---------- page shell ----------
-CSS_V = hashlib.md5((SRC / "styles.css").read_bytes()).hexdigest()[:8]
+CSS_V = hashlib.md5((SRC / "styles.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
 
 def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True):
     depth = path.count("/")
@@ -378,6 +379,73 @@ def watch_ways(o):
     tag = f'<span class="kind {kind}">{KIND_TAG[kind]}</span>' if kind else ""
     if not tag and not lines: return ""
     return f'<div class="ways">{tag}{f"<ul>{chr(10).join(lines)}</ul>" if lines else ""}</div>'
+
+def _fresh_block(block, name):
+    chk = d_(block.get("checked"))
+    if not chk: return False
+    if (TODAY - chk).days > SERVICES.get("max_age_days", 45):
+        warnings.append(f"CHANNEL NUMBERS {name}: last checked {chk}, hidden until rechecked")
+        return False
+    return True
+
+def local_tv_json():
+    """Compact ZIP-prefix -> stations map for app.js (only on pages with a local-TV game)."""
+    z, m = {}, {}
+    for mid, mk in LOCAL_TV.get("markets", {}).items():
+        for p in mk["zip3"]: z[p] = mid
+        m[mid] = {"n": mk["name"], "s": {net: f'{v["call"]}, channel {v["ch"]}' for net, v in mk["stations"].items()}}
+    return json.dumps({"z": z, "m": m}, separators=(",", ":"))
+
+def channel_card(o, root):
+    """Collapsed 'Channel numbers' card under the answer: DirecTV/DISH numbers (same everywhere),
+    live-TV apps (no numbers), cable (varies), and the local station for FOX/CBS/NBC/ABC games,
+    found from the visitor's approximate area or a ZIP they type. Hidden when data is stale."""
+    parts = [p for p in outlet_parts(o) if SERVICES.get("outlets", {}).get(p, {}).get("kind") == "tv"]
+    if not parts: return ""
+    cn = SERVICES.get("channel_numbers", {})
+    nums_ok = _fresh_block(cn, "national")
+    local_ok = _fresh_block(LOCAL_TV, "local") if LOCAL_TV.get("markets") else False
+    blocks, has_local = [], False
+    for p in parts:
+        rows = []
+        if p in cfg["local_tv_outlets"]:
+            if not local_ok: continue
+            has_local = True
+            rows.append(f'<p class="local" data-local="{e(p)}"><span class="dim">Your local {e(p)} station:</span> '
+                        f'<b data-local-out>open this to find it</b></p>')
+            rows.append('<p class="dim small">Satellite and cable guides list it by the station\'s name. The number there can be different.</p>')
+        else:
+            nums = cn.get("outlets", {}).get(p, {}) if nums_ok else {}
+            sv = SERVICES.get("outlets", {}).get(p, {})
+            apps = [x for x in sv.get("live_tv", []) if x not in nums] if _fresh(sv, p) else []
+            if not nums and not apps: continue
+            trs = "".join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k, v in nums.items())
+            cable = [c for c in cn.get("cable", []) if c not in nums]
+            if nums_ok and cable:
+                trs += f'<tr><th scope="row">Cable</th><td class="dim">{e(", ".join(cable))}: varies by area. Check your guide.</td></tr>'
+            if trs: rows.append(f'<table class="nums">{trs}</table>')
+            if apps:
+                rows.append(f'<p class="small"><span class="dim">{e(", ".join(apps))}:</span> no channel numbers. Search &ldquo;{e(p)}&rdquo; in the app.</p>')
+            if nums: rows.insert(0, '<p class="dim small">Same number everywhere.</p>')
+        if not rows: continue
+        head = f'<h3>{e(p)}</h3>' if len(parts) > 1 else ""
+        blocks.append(f'<div class="cn-part">{head}{"".join(rows)}</div>')
+    if not blocks: return ""
+    area = ""
+    if has_local:
+        area = ('<div class="area" data-area-box><p class="small"><span data-area>Finding your area&hellip;</span> '
+                '<button type="button" class="linkish" data-area-change>Change</button></p>'
+                '<form class="zip" data-zip-form hidden><label for="zip-in">Your ZIP code</label>'
+                '<input id="zip-in" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="50309">'
+                '<button type="submit" class="btn ghost">Save</button></form></div>'
+                f'<script type="application/json" id="local-tv">{local_tv_json()}</script>')
+    chk = d_(cn.get("checked")) or d_(LOCAL_TV.get("checked"))
+    foot = (f'<p class="dim small">From DirecTV and DISH lineups and local station listings'
+            f'{", checked " + chk.strftime("%b %-d") if chk else ""}. Lineups change, so your guide is the final word. '
+            f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
+    return (f'<details class="chnum glass" data-chnum{" data-has-local" if has_local else ""}>'
+            f'<summary data-track="channel_numbers_open">Channel numbers</summary>'
+            f'<div class="cn-body">{area}{"".join(blocks)}{foot}</div></details>')
 
 def ch_size(text):
     n = len(text)
@@ -562,6 +630,7 @@ def build_game(g):
                  f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span></p>')
     else: tline = ""
     stream = watch_ways(o) if not done and os_ in ("confirmed", "listed") else ""
+    chnum = channel_card(o, root) if not done and os_ in ("confirmed", "listed") else ""
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <h1 class="h">{e(h1)}</h1>
@@ -572,7 +641,7 @@ def build_game(g):
 <div class="badges">{badge(g['outlet'], past=done)}</div>{result}
 <div class="actions">{watch}{cal}<button class="btn ghost share icon" type="button" data-track="share" data-game="{e(g['id'])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button></div>
 </section>
-<div class="sheet">
+<div class="sheet">{chnum}
 <section class="glass facts"><h2>The details</h2>
 <div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'], past=done)}
 {fact_meta(g['outlet'])}</div></div>
@@ -663,6 +732,9 @@ def build_about():
 <li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul>
 <h2 id="tv-or-app">TV channel or streaming only?</h2>
 <p><b>TV channel</b> (FS1, BTN, FOX, ESPN…) means it's on cable and satellite, on live-TV services like YouTube TV, and usually in the network's own app. <b>Streaming only</b> (Peacock, B1G+, ESPN+, FloWrestling) means there is no TV channel: you need that app. The lists of services come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
+<h2 id="channel-numbers">Channel numbers</h2>
+<p>Each upcoming game has a <b>Channel numbers</b> card. DirecTV and DISH use the same number for channels like BTN and FS1 everywhere, so those come straight from their lineups. Live-TV apps like YouTube TV and Fubo don't use channel numbers. Cable numbers change from town to town, so check your guide.</p>
+<p>For FOX, CBS, NBC and ABC games, the card shows your local station. To find it, when you open the card we ask our host for your <b>approximate area</b> based on your internet connection. It can be off, especially on phone data, so the card shows which area it used and you can type your ZIP code instead. We don't store your area, and a ZIP you type is saved only in your own browser. Local stations are listed for Iowa and nearby markets so far.</p>
 <h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten Conference or any network. Team names are used only to identify games.</p></section>"""
     page("about/", f"About | {SITE}", f"How {SITE} checks where every Iowa game is on.", body)
