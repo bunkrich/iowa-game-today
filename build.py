@@ -31,6 +31,8 @@ db = json.loads((DATA / "games.json").read_text())
 SOURCES, GAMES = db["sources"], db["games"]
 SERVICES = json.loads((DATA / "services.json").read_text()) if (DATA / "services.json").exists() else {"outlets": {}}
 LOCAL_TV = json.loads((DATA / "local_tv.json").read_text()) if (DATA / "local_tv.json").exists() else {"markets": {}}
+TV_MARK = ('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#070707" stroke-width="2.4" stroke-linecap="round" '
+           'stroke-linejoin="round"><path d="M8 3l4 4 4-4"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/></svg>')
 HOME = ZoneInfo(cfg["home_tz"])
 VIEW = ZoneInfo(cfg["default_viewer_tz"])
 NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
@@ -230,7 +232,18 @@ def source_links(ids):
 # ---------- page shell ----------
 CSS_V = hashlib.md5((SRC / "styles.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
 
+def updated_pill():
+    """Green 'Updated Dec 7' in the header: the newest date any game's channel or time was checked.
+    The not-affiliated line stays in the footer."""
+    dates = [d_(g.get(k, {}).get("checked")) for g in GAMES for k in ("outlet", "time")]
+    dates = [d for d in dates if d and d <= TODAY]
+    if not dates: return '<span class="indie">Independent fan guide</span>'
+    last = max(dates)
+    return (f'<span class="updated" title="Newest check of a channel or start time"><i aria-hidden="true"></i>'
+            f'Updated {last.strftime("%b %-d")}</span>')
+
 def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True):
+    UPDATED_PILL = updated_pill()
     depth = path.count("/")
     root = "/" if path == "404.html" else "../" * depth  # a 404 can be served at any depth
     canon = f"{BASE_URL}/{path}"
@@ -267,8 +280,8 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body{f' class="{body_class}"' if body_class else ''}>
 <a class="skip" href="#main">Skip to the games</a>
-<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true"></span>{e(SITE)}</a>
-<span class="indie">Independent fan guide</span></header>
+<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true">{TV_MARK}</span>{e(SITE)}</a>
+{UPDATED_PILL}</header>
 {f'<nav class="sports" aria-label="Sports">{nav}</nav>' if top_nav else ''}
 <main id="main">{body.replace("<!--NAV-->", f'<nav class="sports" aria-label="Sports">{nav}</nav>')}</main>
 <footer><p>Page updated <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
