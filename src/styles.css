@@ -427,3 +427,9 @@ body.game .sheet{margin-top:18px}
 body.game .sheet::before{display:none}
 body.game .chnum{scroll-margin-top:16px}
 .chnum.flash{animation:flash 1.2s ease-out}@keyframes flash{0%{background:rgba(255,205,0,.12)}100%{background:transparent}}
+.src-more{margin-top:6px;font-size:13px;font-weight:400}
+.src-more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-weight:600;min-height:32px}
+.src-more summary::-webkit-details-marker{display:none}
+.src-more summary::after{content:"+";font-size:16px;line-height:1}
+.src-more[open] summary::after{content:"\2212"}
+.src-more .src{margin-top:4px}

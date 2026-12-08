@@ -726,12 +726,18 @@ def build_game(g):
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
 
 def fact_meta(f):
-    """Source links, why it has its badge, when we last checked, any other listing."""
-    out = f'<div class="src">Source: {source_links(f.get("sources", []))}</div>'
+    """Source links and why it has its badge, folded behind a small 'Sources' toggle (the last-check date
+    stays on the toggle). Conflicting listings and notes always show."""
+    srcs = f.get("sources", [])
     bits = []
     if f.get("_why"): bits.append(f["_why"][:1].upper() + f["_why"][1:])
-    if f.get("checked"): bits.append(f"last checked {d_(f['checked']).strftime('%b %-d')}")
-    if bits: out += f'<div class="src">{e(" · ".join(bits))}</div>'
+    chk = d_(f.get("checked"))
+    if chk: bits.append(f"last checked {chk.strftime('%b %-d')}")
+    out = ""
+    if srcs or bits:
+        label = "Sources" + (f" · checked {chk.strftime('%b %-d')}" if chk else "")
+        inner = (f'<div class="src">Source: {source_links(srcs)}</div>' if srcs else "") + (f'<div class="src">{e(" · ".join(bits))}</div>' if bits else "")
+        out += f'<details class="src-more"><summary>{label}</summary>{inner}</details>'
     for a in f.get("alternatives", []) if f.get("_status") == "conflict" else []:
         out += f'<div class="note">Also listed: {e(a["value"])} ({source_links(a.get("sources", []))})</div>'
     if f.get("note"): out += f'<div class="note">{e(f["note"])}</div>'
