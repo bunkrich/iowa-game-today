@@ -252,7 +252,7 @@
       io.observe(el);
     });
   })();
-  // "Channel numbers" card: local FOX/CBS/NBC/ABC station from the visitor's approximate area
+  // "TV & stream" card: local FOX/CBS/NBC/ABC station from the visitor's approximate area
   // (asked for only when the card is opened) or a ZIP they type, saved only in this browser.
   (function () {
     var card = document.querySelector('[data-chnum][data-has-local]');
