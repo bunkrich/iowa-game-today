@@ -39,7 +39,13 @@
   ],
   "radio": {
     "name": "Hawkeye Radio Network",
-    "url": ""
+    "url": "https://hawkeyesports.com/hawkeye-radio-network",
+    "anchors": {
+      "wbb": "#WBB",
+      "wr": "#MWR"
+    },
+    "note": "free live audio on the Varsity app, TuneIn or Iowa AM stations",
+    "_note": "Iowa's Listen Live page (checked Dec 8): Varsity app, TuneIn streams, YouTube, SiriusXM, and the station list (WHO 1040, WMT 600, KXIC 800 and more). It doesn't say which station carries which sport, so none are named per game. Anchors seen on Iowa's schedule links: #WBB, #MWR."
   },
   "local_tv_outlets": [
     "FOX",

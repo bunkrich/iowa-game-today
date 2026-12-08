@@ -43,6 +43,13 @@
       : el.textContent;
   });
 
+  // Header pill: "Checked today" / "Checked yesterday" in the viewer's own day (the date stays otherwise)
+  document.querySelectorAll('[data-day]').forEach(function (el) {
+    var today = dayKey(new Date(), viewer), y = new Date(); y.setDate(y.getDate() - 1);
+    var d = el.getAttribute('data-day');
+    if (d === today) el.textContent = 'today'; else if (d === dayKey(y, viewer)) el.textContent = 'yesterday';
+  });
+
   // Home hero: big time in the viewer's zone, Iowa time small (hidden when they match)
   var sameZone = function (d) { return tzShort(d, viewer) === tzShort(d, IOWA); };
   document.querySelectorAll('[data-big-time]').forEach(function (el) {
@@ -165,7 +172,7 @@
     document.querySelectorAll('.row[data-live-start], .answer[data-live-start]').forEach(function (el) {
       var st = new Date(el.getAttribute('data-live-start')).getTime();
       var en = new Date(el.getAttribute('data-live-end')).getTime();
-      if (isNaN(st) || isNaN(en)) return;
+      if (isNaN(st) || isNaN(en) || el.querySelector('.score.pending, .final.pending')) return;   // already in Results
       var state = now >= en ? 'ended' : now >= st ? 'live' : (st - now) <= 3600000 ? 'soon' : '';
       el.classList.toggle('is-live', state === 'live');
       el.classList.toggle('is-soon', state === 'soon');
@@ -208,7 +215,7 @@
   // Rows in the sheet glide up into place as they scroll in (skipped for reduced motion).
   (function () {
     var sheet = document.querySelector('.sheet');
-    var hero = document.querySelector('.hero-full') || document.querySelector('body.game section.answer');
+    var hero = document.querySelector('.hero-full');   // home only: game pages have no full-screen hero
     if (!sheet || !hero) return;
     var root = document.documentElement, ticking = false;
     // The answer is the first thing in <main>, and <main> never moves, so its top is where the answer starts.

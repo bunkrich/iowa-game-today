@@ -25,6 +25,9 @@ class FetchTest(unittest.TestCase):
         self.games = self.tmp / "games.json"
         self.log = self.tmp / "fetch-log.jsonl"
         self.db = copy.deepcopy(REAL)
+        # The fixtures are from before the Indiana score was hand-entered (Dec 8): take it out so the
+        # score-filling tests keep testing a missing score. test_entered_score_agrees covers the real one.
+        self.game("mbb-2026-12-07-indiana").pop("result", None)
         self.p = mock.patch.object(F, "GAMES_PATH", self.games)
         self.p.start()
 
@@ -63,6 +66,12 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(rep["disagree"], {"outlet": 0, "time": 0, "result": 0})
         self.assertIn("wbb", rep["not_automated"])
         self.assertEqual(rep["result"], "ok")
+
+    def test_entered_score_agrees(self):
+        self.db = copy.deepcopy(REAL)                             # with the hand-entered 71–91
+        code, rep, after = self.run_fetch()
+        self.assertEqual(rep["would_fill"]["result"], 0)
+        self.assertEqual(rep["disagree"], {"outlet": 0, "time": 0, "result": 0})
 
     # --- filling only what's empty ---
     def test_write_fills_tba_channel_time_and_missing_score(self):

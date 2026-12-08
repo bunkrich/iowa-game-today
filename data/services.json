@@ -12,43 +12,48 @@
     "DirecTV"
    ],
    "apps": [
-    "Fox One"
+    "FOX One (TV provider login or subscription)"
    ],
    "sources": [
     "https://www.yardbarker.com/entertainment/streaming/articles/how_to_watch_fs1_and_fs2/s1_17261_39051600",
-    "https://www.cabletv.com/fox-one/sports"
+    "https://www.cabletv.com/fox-one/sports",
+    "https://www.foxsports.com/fox-sports-fox-one-faqs"
    ],
-   "checked": "2026-12-07",
+   "checked": "2026-12-08",
    "note_for_us": "Yardbarker (Jun 2026) lists all five live-TV services; TV Guide's Sep 2025 list leaves out YouTube TV, so confirm on tv.youtube.com before the public push. Fox One base plan includes FS1 (CableTV.com, Jul 2026)."
   },
   "BTN": {
    "kind": "tv",
    "live_tv": [
     "YouTube TV",
+    "Hulu + Live TV",
     "Fubo",
     "DirecTV",
     "Sling (Sports Extra)"
    ],
    "apps": [
-    "Fox One"
+    "FOX One (TV provider login or subscription)"
    ],
    "sources": [
     "https://www.goal.com/en-us/news/live-stream-watch-big-ten-network-channel/blt49bd690e04599b4e",
-    "https://www.cabletv.com/fox-one/sports"
+    "https://www.cabletv.com/fox-one/sports",
+    "https://hulu.com/network/big-ten-network-fbac21c4-91c0-4c0b-b58f-f9e803bffbed",
+    "https://www.foxsports.com/fox-sports-fox-one-faqs"
    ],
-   "checked": "2026-12-07",
-   "note_for_us": "Goal lists YouTube TV, Fubo, DirecTV, Sling Blue + Sports Extra. CableTV.com (Jul 2026): Fox One's base plan includes BTN (B1G+ is the paid add-on). Hulu + Live TV left off until seen on Hulu's own list."
+   "checked": "2026-12-08",
+   "note_for_us": "Goal lists YouTube TV, Fubo, DirecTV, Sling Blue + Sports Extra. Hulu's own BTN page (Dec 8): 'Stream Live TV from Big Ten Network' (live channel = Hulu + Live TV). CableTV.com (Jul 2026): FOX One's base plan includes BTN (B1G+ is the paid add-on)."
   },
   "FOX": {
    "kind": "tv",
    "antenna": true,
    "apps": [
-    "Fox One"
+    "FOX One (TV provider login or subscription)"
    ],
    "sources": [
-    "https://www.cabletv.com/fox-one/sports"
+    "https://www.cabletv.com/fox-one/sports",
+    "https://www.foxsports.com/fox-sports-fox-one-faqs"
    ],
-   "checked": "2026-12-07",
+   "checked": "2026-12-08",
    "note_for_us": "Live-TV services carry local FOX stations market by market; not listed until checked per service."
   },
   "CBS": {
@@ -93,7 +98,7 @@
   "B1G+": {
    "kind": "streaming",
    "apps": [
-    "B1G+ (subscription, or a Fox One add-on)"
+    "B1G+ (subscription, or a FOX One add-on)"
    ],
    "sources": [
     "https://www.cabletv.com/fox-one/sports"
@@ -116,10 +121,10 @@
     "FloWrestling (subscription)"
    ],
    "sources": [
-    "https://www.flowrestling.org/"
+    "https://www.flowrestling.org/live/280711"
    ],
-   "checked": null,
-   "note_for_us": "FloWrestling is a subscription app with no TV channel; confirm current plan names before listing the app."
+   "checked": "2026-12-08",
+   "note_for_us": "Subscription app/site with no TV channel. Iowa's schedule links Flo for UNI (Dec 8)."
   },
   "ACCNX": {
    "kind": "streaming",
@@ -134,21 +139,21 @@
    "note_for_us": "Broadcast network. Live-TV services and the ESPN app not listed until checked per service."
   }
  },
- "app_store": {
-  "_note": "Apple App Store id for each app or live-TV service, so names under the big channel link to the official App Store page (plain text links, no logos or badges). Matched on the name before any ' (' and by first word for Sling. Ids found via apps.apple.com listings, checked 2026-12-07.",
-  "checked": "2026-12-07",
-  "ids": {
-   "Fox One": "6746049430",
-   "B1G+": "474679690",
-   "FloWrestling": "1149210891",
-   "Peacock": "1508186374",
-   "ESPN app": "317469184",
-   "YouTube TV": "1193350206",
-   "Hulu + Live TV": "376510438",
-   "Fubo": "905401434",
-   "Sling": "945077360",
-   "DirecTV": "1136238277",
-   "Xfinity": "731629156"
+ "web": {
+  "_note": "Official website for each app or live-TV service. Names in the TV & stream lists link here (plain text links, no logos). Web links work on every device: iPhone and Android open the installed app from these links, and desktop or TV browsers can sign up or watch. Matched on the name before any ' (' and by first word for Sling. Checked 2026-12-08.",
+  "checked": "2026-12-08",
+  "urls": {
+   "FOX One": "https://www.foxone.com/",
+   "B1G+": "https://www.bigtenplus.com/",
+   "FloWrestling": "https://www.flowrestling.org/",
+   "Peacock": "https://www.peacocktv.com/",
+   "ESPN app": "https://www.espn.com/watch/",
+   "YouTube TV": "https://tv.youtube.com/",
+   "Hulu + Live TV": "https://www.hulu.com/live-tv",
+   "Fubo": "https://www.fubo.tv/",
+   "Sling": "https://www.sling.com/",
+   "DirecTV": "https://www.directv.com/",
+   "Xfinity": "https://www.xfinity.com/"
   }
  },
  "channel_numbers": {
