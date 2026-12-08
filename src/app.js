@@ -252,4 +252,55 @@
       io.observe(el);
     });
   })();
+  // "Channel numbers" card: local FOX/CBS/NBC/ABC station from the visitor's approximate area
+  // (asked for only when the card is opened) or a ZIP they type, saved only in this browser.
+  (function () {
+    var card = document.querySelector('[data-chnum][data-has-local]');
+    var dataEl = document.getElementById('local-tv');
+    if (!card || !dataEl) return;
+    var LT; try { LT = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    var KEY = 'igt.zip';
+    var areaEl = card.querySelector('[data-area]');
+    var form = card.querySelector('[data-zip-form]');
+    var input = form.querySelector('input');
+    var asked = false;
+    function saved() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+    function save(z) { try { localStorage.setItem(KEY, z); } catch (e) {} }
+    function fill(zip, how) {
+      var mid = zip ? LT.z[zip.slice(0, 3)] : null, m = mid ? LT.m[mid] : null;
+      card.querySelectorAll('[data-local]').forEach(function (el) {
+        var net = el.getAttribute('data-local'), out = el.querySelector('[data-local-out]');
+        if (m && m.s[net]) { out.textContent = m.s[net]; out.classList.remove('dim'); }
+        else { out.textContent = zip ? 'look for your local ' + net + ' station in your guide' : 'enter your ZIP below'; out.classList.add('dim'); }
+      });
+      if (!zip) { areaEl.textContent = 'We couldn’t tell your area.'; form.hidden = false; return; }
+      areaEl.textContent = (m ? m.n + ' area' : 'ZIP ' + zip + ': we don’t list stations there yet') + ' · ' + how + '.';
+      input.value = zip;
+    }
+    function guess() {
+      if (asked) return; asked = true;
+      var z = saved();
+      if (z) return fill(z, 'from the ZIP you saved');
+      areaEl.textContent = 'Finding your area…';
+      fetch('/api/where', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (d) {
+          if (d && /^\d{5}$/.test(d.zip || '')) fill(d.zip, 'best guess from your connection' + (d.city ? ' (' + d.city + (d.region ? ', ' + d.region : '') + ')' : ''));
+          else fill('', '');
+        })
+        .catch(function () { fill('', ''); });
+    }
+    card.addEventListener('toggle', function () { if (card.open) guess(); });
+    if (card.open) guess();
+    card.querySelector('[data-area-change]').addEventListener('click', function () {
+      form.hidden = !form.hidden; if (!form.hidden) input.focus();
+    });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var z = (input.value || '').replace(/\D/g, '').slice(0, 5);
+      if (z.length !== 5) { input.setCustomValidity('Enter a 5-digit ZIP code'); input.reportValidity(); return; }
+      input.setCustomValidity('');
+      save(z); fill(z, 'from your ZIP'); form.hidden = true;
+    });
+    input.addEventListener('input', function () { input.setCustomValidity(''); });
+  })();
 })();

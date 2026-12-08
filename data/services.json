@@ -150,5 +150,44 @@
    "DirecTV": "1136238277",
    "Xfinity": "731629156"
   }
+ },
+ "channel_numbers": {
+  "_note": "Satellite and cable channel numbers for TV channels, shown in the collapsed 'Channel numbers' card on game pages. DirecTV and DISH use one national number for these channels. Live-TV apps (YouTube TV, Hulu + Live TV, Fubo, Sling) have no channel numbers. Cable numbers vary by area, so none are listed except where a source gives one. Hidden when 'checked' is older than max_age_days. Local FOX/CBS/NBC/ABC stations live in local_tv.json.",
+  "checked": "2026-12-07",
+  "outlets": {
+   "BTN": {
+    "DirecTV": "610",
+    "DISH": "405 or 410"
+   },
+   "FS1": {
+    "DirecTV": "219",
+    "DISH": "150"
+   },
+   "ESPN": {
+    "DirecTV": "206",
+    "DISH": "140"
+   },
+   "TNT": {
+    "DirecTV": "245",
+    "DISH": "138"
+   },
+   "NBCSN": {
+    "Xfinity": "1211 (some areas)"
+   }
+  },
+  "cable": [
+   "Xfinity",
+   "Spectrum",
+   "Mediacom",
+   "Cox"
+  ],
+  "sources": [
+   "https://www.directv.com/channel/Big-Ten-Network-HD-610",
+   "https://www.cabletv.com/directv/channel-lineup",
+   "https://www.cabletv.com/dish/sports",
+   "https://www.cabletv.com/dish/channel-lineup",
+   "https://www.cabletv.com/sports/what-channel-is-nbcsn"
+  ],
+  "note_for_us": "DirecTV's own BTN page (checked Dec 7) gives BTN 610, FS1 219, ESPN 206. TNT 245 from CableTV.com (verified Oct 3, 2026). DISH numbers from CableTV.com (Sep 11, 2026); BTN is listed on both 405 and 410. NBCSN on Xfinity 1211 in confirmed markets only (CableTV.com, Nov 20, 2026). Confirm DISH on dish.com before the public push."
  }
 }

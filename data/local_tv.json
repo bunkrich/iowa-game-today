@@ -1,0 +1,30 @@
+{
+ "_note": "Local FOX/CBS/NBC/ABC stations for Iowa-area TV markets, by the first 3 digits of a ZIP code. Only ZIP prefixes we're confident about are mapped; the rest get 'look for your local station'. 'ch' is the over-the-air channel. Satellite and cable guides list the station by name and the number can differ, so the page says so. Recheck when a station changes networks.",
+ "checked": "2026-12-07",
+ "sources": [
+  "https://en.wikipedia.org/wiki/List_of_television_stations_in_Iowa",
+  "https://en.wikipedia.org/wiki/List_of_television_stations_in_Nebraska",
+  "https://en.wikipedia.org/wiki/List_of_television_stations_in_Illinois",
+  "https://en.wikipedia.org/wiki/List_of_television_stations_in_Minnesota",
+  "https://en.wikipedia.org/wiki/WHBF-TV",
+  "https://en.wikipedia.org/wiki/KTVO",
+  "https://www.rabbitears.info/market.php?mktid=108"
+ ],
+ "note_for_us": "Quad Cities CBS: the Iowa list also shows CBS on KGCW 26.4; WHBF's own page and the Illinois list say WHBF 4 is the CBS affiliate, so WHBF is used. Cedar Rapids FOX is FOX28 (KFXA) on 2.2 (RabbitEars). Sioux City CBS is on KPTH 44.3. ZIP prefixes 512, 513, 514, 521 and 526 sit on market edges, so they're left unmapped.",
+ "markets": {
+  "dsm": {"name": "Des Moines", "zip3": ["500", "501", "502", "503", "505", "508", "509"],
+   "stations": {"ABC": {"call": "WOI", "ch": "5"}, "CBS": {"call": "KCCI", "ch": "8"}, "NBC": {"call": "WHO", "ch": "13"}, "FOX": {"call": "KDSM", "ch": "17"}}},
+  "cr": {"name": "Cedar Rapids, Waterloo, Iowa City and Dubuque", "zip3": ["506", "507", "520", "522", "523", "524"],
+   "stations": {"ABC": {"call": "KCRG", "ch": "9"}, "CBS": {"call": "KGAN", "ch": "2"}, "NBC": {"call": "KWWL", "ch": "7"}, "FOX": {"call": "FOX28 (KFXA)", "ch": "2.2"}}},
+  "qc": {"name": "Quad Cities", "zip3": ["527", "528", "612"],
+   "stations": {"ABC": {"call": "WQAD", "ch": "8"}, "CBS": {"call": "WHBF", "ch": "4"}, "NBC": {"call": "KWQC", "ch": "6"}, "FOX": {"call": "KLJB", "ch": "18"}}},
+  "sux": {"name": "Sioux City", "zip3": ["510", "511"],
+   "stations": {"ABC": {"call": "KCAU", "ch": "9"}, "CBS": {"call": "CBS on KPTH", "ch": "44.3"}, "NBC": {"call": "KTIV", "ch": "4"}, "FOX": {"call": "KPTH", "ch": "44"}}},
+  "oma": {"name": "Omaha and Council Bluffs", "zip3": ["515", "516", "680", "681"],
+   "stations": {"ABC": {"call": "KETV", "ch": "7"}, "CBS": {"call": "KMTV", "ch": "3"}, "NBC": {"call": "WOWT", "ch": "6"}, "FOX": {"call": "KPTM", "ch": "42"}}},
+  "mcw": {"name": "Mason City and Rochester", "zip3": ["504"],
+   "stations": {"ABC": {"call": "KAAL", "ch": "6"}, "CBS": {"call": "KIMT", "ch": "3"}, "NBC": {"call": "KTTC", "ch": "10"}, "FOX": {"call": "KXLT", "ch": "47"}}},
+  "otm": {"name": "Ottumwa and Kirksville", "zip3": ["525"],
+   "stations": {"ABC": {"call": "KTVO", "ch": "3.1"}, "CBS": {"call": "KTVO", "ch": "3.2"}, "NBC": {"call": "KYOU", "ch": "15.2"}, "FOX": {"call": "KYOU", "ch": "15"}}}
+ }
+}
