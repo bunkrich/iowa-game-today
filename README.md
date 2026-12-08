@@ -40,3 +40,7 @@ Use "Run workflow" on the Actions tab for a rebuild on demand.
 
 Independent fan guide. Not affiliated with the University of Iowa, the Big Ten or any network.
 Built by Brent (@bunkrich).
+
+## Form submissions → Discord
+
+Every verified Netlify Forms submission triggers `netlify/functions/submission-created.js`, which posts the fields to the private **Brent HQ Alerts** Discord server, `#forms` channel. The webhook URL lives only in the Netlify environment variable `DISCORD_FORMS_WEBHOOK` (secret, never in the repo). If it is missing or Discord fails, the function logs it and returns 200, so a submission is never affected. The function only runs on production deploys.
