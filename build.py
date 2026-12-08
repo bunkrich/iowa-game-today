@@ -397,40 +397,59 @@ def local_tv_json():
     return json.dumps({"z": z, "m": m}, separators=(",", ":"))
 
 def channel_card(o, root):
-    """Collapsed 'Channel numbers' card under the answer: DirecTV/DISH numbers (same everywhere),
-    live-TV apps (no numbers), cable (varies), and the local station for FOX/CBS/NBC/ABC games,
-    found from the visitor's approximate area or a ZIP they type. Hidden when data is stale."""
-    parts = [p for p in outlet_parts(o) if SERVICES.get("outlets", {}).get(p, {}).get("kind") == "tv"]
+    """Collapsed 'TV & stream' card under the answer, in two sections.
+    TV: DirecTV/DISH numbers (same everywhere), cable (varies), and for FOX/CBS/NBC/ABC the local
+    station found from the visitor's approximate area or a ZIP they type.
+    STREAM: live-TV apps (no channel numbers) and the network's or streaming service's own app.
+    Lists hide themselves when their data is stale."""
+    parts = outlet_parts(o)
+    outs = SERVICES.get("outlets", {})
+    parts = [p for p in parts if p in outs]
     if not parts: return ""
     cn = SERVICES.get("channel_numbers", {})
     nums_ok = _fresh_block(cn, "national")
     local_ok = _fresh_block(LOCAL_TV, "local") if LOCAL_TV.get("markets") else False
-    blocks, has_local = [], False
+    tv_parts = [p for p in parts if outs[p].get("kind") == "tv"]
+    multi = len(parts) > 1
+    tv, stream, has_local, any_nums = [], [], False, False
     for p in parts:
-        rows = []
-        if p in cfg["local_tv_outlets"]:
-            if not local_ok: continue
-            has_local = True
-            rows.append(f'<p class="local" data-local="{e(p)}"><span class="dim">Your local {e(p)} station:</span> '
-                        f'<b data-local-out>open this to find it</b></p>')
-            rows.append('<p class="dim small">Satellite and cable guides list it by the station\'s name. The number there can be different.</p>')
-        else:
+        sv = outs[p]; fresh = _fresh(sv, p)
+        head = f'<h4>{e(p)}</h4>' if multi else ""
+        if sv.get("kind") == "tv":
+            rows = []
             nums = cn.get("outlets", {}).get(p, {}) if nums_ok else {}
-            sv = SERVICES.get("outlets", {}).get(p, {})
-            apps = [x for x in sv.get("live_tv", []) if x not in nums] if _fresh(sv, p) else []
-            if not nums and not apps: continue
-            trs = "".join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k, v in nums.items())
-            cable = [c for c in cn.get("cable", []) if c not in nums]
-            if nums_ok and cable:
-                trs += f'<tr><th scope="row">Cable</th><td class="dim">{e(", ".join(cable))}: varies by area. Check your guide.</td></tr>'
-            if trs: rows.append(f'<table class="nums">{trs}</table>')
-            if apps:
-                rows.append(f'<p class="small"><span class="dim">{e(", ".join(apps))}:</span> no channel numbers. Search &ldquo;{e(p)}&rdquo; in the app.</p>')
-            if nums: rows.insert(0, '<p class="dim small">Same number everywhere.</p>')
-        if not rows: continue
-        head = f'<h3>{e(p)}</h3>' if len(parts) > 1 else ""
-        blocks.append(f'<div class="cn-part">{head}{"".join(rows)}</div>')
-    if not blocks: return ""
+            if p in cfg["local_tv_outlets"] and local_ok:
+                has_local = True
+                rows.append(f'<p class="local" data-local="{e(p)}"><span class="dim">Your local {e(p)} station:</span> '
+                            f'<b data-local-out>open this to find it</b></p>')
+                if sv.get("antenna"): rows.append('<p class="small">Free with an antenna.</p>')
+                rows.append('<p class="dim small">Satellite and cable guides list it by the station\'s name. The number there can be different.</p>')
+            elif nums:
+                any_nums = True
+                trs = "".join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k, v in nums.items())
+                cable = [c for c in cn.get("cable", []) if c not in nums]
+                if cable: trs += f'<tr><th scope="row">Cable</th><td class="dim">{e(", ".join(cable))}: varies by area. Check your guide.</td></tr>'
+                same = '<p class="dim small">Same number everywhere on DirecTV and DISH.</p>' if {"DirecTV", "DISH"} & set(nums) else ""
+                rows.append(same + f'<table class="nums">{trs}</table>')
+            if rows: tv.append(f'<div class="cn-part">{head}{"".join(rows)}</div>')
+            srows = []
+            if fresh:
+                nums_names = set(nums)
+                apps_live = [x for x in sv.get("live_tv", []) if x not in nums_names]
+                if apps_live:
+                    srows.append(f'<p class="small"><span class="dim">Live TV:</span> {" · ".join(app_link(x) for x in apps_live)}</p>'
+                                 f'<p class="dim small">No channel numbers in these apps. Search &ldquo;{e(p)}&rdquo;.</p>')
+                if sv.get("apps"):
+                    srows.append(f'<p class="small"><span class="dim">{"App" if len(sv["apps"]) == 1 else "Apps"}:</span> {" · ".join(app_link(x) for x in sv["apps"])}</p>')
+            if srows: stream.append(f'<div class="cn-part">{head}{"".join(srows)}</div>')
+        else:
+            if fresh and sv.get("apps"):
+                stream.append(f'<div class="cn-part">{head}<p class="small"><span class="dim">Only in the app:</span> '
+                              f'{" · ".join(app_link(x) for x in sv["apps"])}</p>'
+                              f'<p class="dim small">Streaming only, so there\'s no TV channel number.</p></div>')
+    if not tv_parts and stream:
+        tv.append('<div class="cn-part"><p class="small dim">Not on a TV channel. This game is streaming only.</p></div>')
+    if not tv and not stream: return ""
     area = ""
     if has_local:
         area = ('<div class="area" data-area-box><p class="small"><span data-area>Finding your area&hellip;</span> '
@@ -439,13 +458,17 @@ def channel_card(o, root):
                 '<input id="zip-in" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="50309">'
                 '<button type="submit" class="btn ghost">Save</button></form></div>'
                 f'<script type="application/json" id="local-tv">{local_tv_json()}</script>')
-    chk = d_(cn.get("checked")) or d_(LOCAL_TV.get("checked"))
-    foot = (f'<p class="dim small">From DirecTV and DISH lineups and local station listings'
-            f'{", checked " + chk.strftime("%b %-d") if chk else ""}. Lineups change, so your guide is the final word. '
+    secs = ""
+    if tv: secs += f'<section class="cn-sec" aria-label="TV"><h3>TV</h3>{area}{"".join(tv)}</section>'
+    if stream: secs += f'<section class="cn-sec" aria-label="Stream"><h3>Stream</h3>{"".join(stream)}</section>'
+    chk = d_(cn.get("checked")) if (any_nums or has_local) else None
+    tv_src = (f'TV numbers from provider lineups and local station listings, checked {chk.strftime("%b %-d")}. ' if chk else "")
+    foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
+            f'Lineups change, so your guide or app is the final word. '
             f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
     return (f'<details class="chnum glass" data-chnum{" data-has-local" if has_local else ""}>'
-            f'<summary data-track="channel_numbers_open">Channel numbers</summary>'
-            f'<div class="cn-body">{area}{"".join(blocks)}{foot}</div></details>')
+            f'<summary data-track="channel_numbers_open">TV &amp; stream</summary>'
+            f'<div class="cn-body">{secs}{foot}</div></details>')
 
 def ch_size(text):
     n = len(text)
@@ -732,8 +755,8 @@ def build_about():
 <li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul>
 <h2 id="tv-or-app">TV channel or streaming only?</h2>
 <p><b>TV channel</b> (FS1, BTN, FOX, ESPN…) means it's on cable and satellite, on live-TV services like YouTube TV, and usually in the network's own app. <b>Streaming only</b> (Peacock, B1G+, ESPN+, FloWrestling) means there is no TV channel: you need that app. The lists of services come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
-<h2 id="channel-numbers">Channel numbers</h2>
-<p>Each upcoming game has a <b>Channel numbers</b> card. DirecTV and DISH use the same number for channels like BTN and FS1 everywhere, so those come straight from their lineups. Live-TV apps like YouTube TV and Fubo don't use channel numbers. Cable numbers change from town to town, so check your guide.</p>
+<h2 id="channel-numbers">TV &amp; stream card</h2>
+<p>Each upcoming game has a <b>TV &amp; stream</b> card, split into a TV section and a Stream section. DirecTV and DISH use the same number for channels like BTN and FS1 everywhere, so those come straight from their lineups. Live-TV apps like YouTube TV and Fubo don't use channel numbers. Cable numbers change from town to town, so check your guide.</p>
 <p>For FOX, CBS, NBC and ABC games, the card shows your local station. To find it, when you open the card we ask our host for your <b>approximate area</b> based on your internet connection. It can be off, especially on phone data, so the card shows which area it used and you can type your ZIP code instead. We don't store your area, and a ZIP you type is saved only in your own browser. Local stations are listed for Iowa and nearby markets so far.</p>
 <h2>Who made this</h2><p>Built by {e(cfg['author']['name'])} ({e(cfg['author']['handle'])}), a Hawkeye living out of state who got tired of hunting for the channel. Something wrong? <a href="{link('../', 'report/')}">Tell us</a>.</p>
 <p class="dim">Not affiliated with the University of Iowa, the Big Ten Conference or any network. Team names are used only to identify games.</p></section>"""
