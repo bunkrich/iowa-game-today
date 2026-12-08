@@ -513,7 +513,7 @@ def first_app(part):
     sv = SERVICES.get("outlets", {}).get(part, {})
     return (sv.get("apps") or [None])[0] if _fresh(sv, part) else None
 
-def watch_card(g, open_tvs=False, href=None, done=False, badge_html=""):
+def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""):
     """The answer card: ON TV | STREAM side by side, the start time along the bottom.
     The whole card is one tap target: a link to the game page (home) or the TV & stream pop-up (game page)."""
     o = g["outlet"]; val = o.get("value") or ""; os_ = st(o); k = kickoff(g)
@@ -558,12 +558,15 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html=""):
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
               f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
     inner = grid + tl
+    # Share sits over the card's top-right corner as a sibling, not inside it: a button can't live inside the tap target.
     if open_tvs:
-        return (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
-                f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
-    if href:
-        return f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
-    return f'<div class="wcard static">{inner}</div>'
+        el = (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
+              f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
+    elif href:
+        el = f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
+    else:
+        el = f'<div class="wcard static">{inner}</div>'
+    return f'<div class="wcard-wrap">{el}{share}</div>' if share else el
 
 def share_icon_btn(g, url=None):
     return (f'<button class="share share-ic" type="button"{f" data-share-url={chr(34)}{url}{chr(34)}" if url else ""} data-track="share" '
@@ -581,8 +584,8 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
 <p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
 <div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
-<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
-{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
+<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div></div>
+{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True), share=share_icon_btn(g, f"{BASE_URL}/{game_path(g)}"))}{primary}
 </article>"""
 
 def today_strip(games, root):
@@ -695,10 +698,10 @@ def build_game(g):
     os_ = st(g["outlet"])
     chnum = channel_card(o, root) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done))
+    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), share=share_icon_btn(g))
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
-<div class="hc-head"><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>{share_icon_btn(g)}</div>
+<h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
 <div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div>
 {card}{result}
 {f'<div class="actions">{watch}</div>' if watch else ''}

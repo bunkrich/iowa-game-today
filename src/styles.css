@@ -436,3 +436,13 @@ body.game .chnum{scroll-margin-top:16px}
 .mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--gold)}
 .updated{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#5fd38a;border:1px solid rgba(95,211,138,.35);background:rgba(95,211,138,.08);padding:3px 9px;border-radius:99px;white-space:nowrap}
 .updated i{width:6px;height:6px;border-radius:99px;background:#5fd38a}
+/* Share: a soft, plain icon in the card's top-right corner (no circle) */
+.wcard-wrap{position:relative;margin:16px 0 0}
+.wcard-wrap > .wcard{margin:0}
+.wcard-wrap > .share-ic{position:absolute;top:4px;right:4px;width:44px;height:44px;flex:none;border:0;background:none;border-radius:12px;color:rgba(255,255,255,.42);transition:color .15s}
+.wcard-wrap > .share-ic:hover,.wcard-wrap > .share-ic:focus-visible{color:var(--ink);border:0}
+.wcard-wrap > .share-ic:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+.wcard-wrap > .share-ic svg{width:17px;height:17px}
+/* Time label (TIP-OFF / KICKOFF) on its own line above the time, like ON TV / STREAM above the channel */
+.wc-time{row-gap:2px}
+.wc-time .wc-k{flex-basis:100%}
