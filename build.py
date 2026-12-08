@@ -173,7 +173,19 @@ def badge(fact, short=False, past=False):
         out += f' <span class="badge chg">Changed from {e(fact["changed_from"])}</span>'
     return out
 
-def outlet(g): return g["outlet"].get("value") or "TBA"
+def main_outlet(v):
+    """The MAIN way to watch: the first one listed ('Peacock/NBCSN' -> 'Peacock', 'BTN and B1G+' -> 'BTN').
+    The others still show in The details as 'Also on'. 'FOX or FS1' (not decided) stays as it is."""
+    if not v or " or " in v: return v
+    parts = [x.strip() for x in re.split(r"/| and ", v) if x.strip()]
+    return parts[0] if parts else v
+
+def also_on(v):
+    """Every way to watch after the main one."""
+    if not v or " or " in v: return []
+    return [x.strip() for x in re.split(r"/| and ", v) if x.strip()][1:]
+
+def outlet(g): return main_outlet(g["outlet"].get("value")) or "TBA"
 
 def svc_dot(name):
     col = cfg.get("services", {}).get(name)
@@ -314,7 +326,7 @@ def row(g, root, big=False):
         meta = f'{day_range(g)}{aired}'
     else:
         tba_cls = " tba" if not g["outlet"].get("value") else ""
-        k_ = outlet_kind(g["outlet"].get("value"))
+        k_ = outlet_kind(g["outlet"].get("value"))   # "App only" only when there is no TV way at all
         app_tag = '<span class="app-only">App only</span>' if k_ == "streaming" else ""
         right = f'<span class="outlet-wrap"><span class="outlet{tba_cls}">{svc_dot(outlet(g))}{e(outlet(g))}</span>{app_tag}</span>'
         meta = f'{"" if big and not g.get("end_date") else day_range(g) + " · "}{time_html(g)}'
@@ -426,6 +438,7 @@ def channel_card(o, root):
     outs = SERVICES.get("outlets", {})
     parts = [p for p in parts if p in outs]
     if not parts: return ""
+    main = parts[0]
     cn = SERVICES.get("channel_numbers", {})
     nums_ok = _fresh_block(cn, "national")
     local_ok = _fresh_block(LOCAL_TV, "local") if LOCAL_TV.get("markets") else False
@@ -434,7 +447,7 @@ def channel_card(o, root):
     tv, stream, has_local, any_nums = [], [], False, False
     for p in parts:
         sv = outs[p]; fresh = _fresh(sv, p)
-        head = f'<h4>{e(p)}</h4>' if multi else ""
+        head = (f'<h4>{e(p)}</h4>' if p == main else f'<h4><span class="dim">Also on</span> {e(p)}</h4>') if multi else ""
         if sv.get("kind") == "tv":
             rows = []
             nums = cn.get("outlets", {}).get(p, {}) if nums_ok else {}
@@ -466,7 +479,7 @@ def channel_card(o, root):
             if fresh and sv.get("apps"):
                 stream.append(f'<div class="cn-part">{head}<p class="small"><span class="dim">Only in the app:</span> '
                               f'{" · ".join(app_link(x) for x in sv["apps"])}</p>'
-                              f'<p class="dim small">Streaming only, so there\'s no TV channel number.</p></div>')
+                              + (f'<p class="dim small">Streaming only, so there\'s no TV channel number.</p>' if not tv_parts else "") + '</div>')
     if not tv_parts and stream:
         tv.append('<div class="cn-part"><p class="small dim">Not on a TV channel. This game is streaming only.</p></div>')
     if not tv and not stream: return ""
@@ -478,9 +491,10 @@ def channel_card(o, root):
                 '<input id="zip-in" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="50309">'
                 '<button type="submit" class="btn ghost">Save</button></form></div>'
                 f'<script type="application/json" id="local-tv">{local_tv_json()}</script>')
-    secs = ""
-    if tv: secs += f'<section class="cn-sec" aria-label="TV"><h3>TV</h3>{area}{"".join(tv)}</section>'
-    if stream: secs += f'<section class="cn-sec" aria-label="Stream"><h3>Stream</h3>{"".join(stream)}</section>'
+    tv_sec = f'<section class="cn-sec" aria-label="TV"><h3>TV</h3>{area}{"".join(tv)}</section>' if tv else ""
+    st_sec = f'<section class="cn-sec" aria-label="Stream"><h3>Stream</h3>{"".join(stream)}</section>' if stream else ""
+    # The main way to watch leads: a Peacock game shows Stream first, then "Also on NBCSN" under TV.
+    secs = st_sec + tv_sec if outs[main].get("kind") == "streaming" else tv_sec + st_sec
     chk = d_(cn.get("checked")) if (any_nums or has_local) else None
     tv_src = (f'TV numbers from provider lineups and local station listings, checked {chk.strftime("%b %-d")}. ' if chk else "")
     foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
@@ -529,22 +543,19 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
     elif os_ == "tba" or not val:
         cells.append(cell("Channel", "TBA", cls="tba"))
     else:
-        parts = outlet_parts(val) or [val]
-        tv = [p for p in parts if outs.get(p, {}).get("kind") != "streaming"]
-        app_only = [p for p in parts if outs.get(p, {}).get("kind") == "streaming"]
+        # Highlight the MAIN way only (the first listed). Other ways live in The details as "Also on".
+        main = main_outlet(val); extra = also_on(val)
         if done:
-            cells.append(cell("Aired on" if is_final(g) else "Scheduled on", val, cls="past"))
-        elif not tv:
-            cells.append(cell("Stream on", " · ".join(app_only), note="Streaming only, not on a TV channel"))
+            cells.append(cell("Aired on" if is_final(g) else "Scheduled on", main, cls="past"))
+        elif outs.get(main, {}).get("kind") == "streaming":
+            note = f"Also on {' · '.join(extra)}" if extra else "Streaming only, not on a TV channel"
+            cells.append(cell("Stream on", main, note=note))
         else:
-            cells.append(cell("On TV", " · ".join(tv)))
-            if app_only:
-                cells.append(cell("Stream", " · ".join(app_only), big=False))
-            else:
-                app = next((a for a in (first_app(p) for p in tv) if a), None)
-                live = any(outs.get(p, {}).get("live_tv") and _fresh(outs[p], p) for p in tv)
-                if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
-                elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
+            cells.append(cell("On TV", main))
+            app = first_app(main)
+            live = bool(outs.get(main, {}).get("live_tv")) and _fresh(outs.get(main, {}), main)
+            if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
+            elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
     grid = f'<span class="wc-grid{" one" if len(cells) == 1 else ""}">{"".join(cells)}</span>'
     bh = f'<span class="wc-badge">{badge_html}</span>' if badge_html else ""
     if done: tl = f'<span class="wc-time">{bh}</span>' if bh else ""
@@ -613,7 +624,7 @@ def home_desc(g):
     k = kickoff(g); d = game_date(g)
     when = d.strftime("%a, %b %-d")  # a date, not "today": Google can keep a snippet for days
     if k: when += f" at {clock(k.astimezone(VIEW))} {cfg['default_viewer_tz_label']}"
-    ch = g["outlet"].get("value")
+    ch = main_outlet(g["outlet"].get("value"))
     on = f"is on {ch}" if ch and st(g["outlet"]) != "conflict" else "has its TV channel still to be announced"
     return f"Iowa {matchup(g)} ({SPORTS[g['sport']]['name'].lower()}) {on} {when}. " + base
 
@@ -695,7 +706,7 @@ def build_game(g):
     done = is_final(g) or is_past(g)
     h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
     os_ = st(g["outlet"])
-    chnum = channel_card(o, root) if not done and os_ in ("confirmed", "listed") else ""
+    chnum = channel_card(g["outlet"].get("value"), root) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
     card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), share=share_icon_btn(g))
     body = f"""<section class="answer"{window_attrs(g)}>
