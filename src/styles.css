@@ -332,13 +332,26 @@ html{background:#070707}
 .ways a.app{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
 .ways a.app:hover{text-decoration-color:var(--gold)}
 
-/* Channel numbers card (game pages) */
-.chnum{margin:0 0 14px;padding:0;border-radius:var(--r);border:1px solid var(--line)}
-.chnum summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);display:flex;justify-content:space-between;align-items:center}
+/* TV & stream row inside The details (game pages), and its pop-up from the TV channel tag */
+.chnum{border-top:1px solid var(--line)}
+.chnum summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:12px 0}
 .chnum summary::-webkit-details-marker{display:none}
+.chnum summary .k{color:var(--dim);font-size:14px}
+.chnum summary .v{font-weight:600;color:var(--gold)}
 .chnum summary::after{content:"+";font-size:20px;line-height:1;color:var(--dim)}
 .chnum[open] summary::after{content:"\2212"}
-.cn-body{padding:0 16px 14px;font-size:14px;line-height:1.5}
+@media (max-width:600px){.chnum summary{grid-template-columns:1fr auto}.chnum summary .k{grid-column:1}.chnum summary .v{grid-column:1}.chnum summary::after{grid-row:1 / span 2;grid-column:2}}
+.kind.tap{cursor:pointer;font:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.kind.tap:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tvs-pop{width:min(520px,calc(100% - 24px));max-height:86vh;overflow:auto;margin:auto;padding:6px 18px 12px;border-radius:var(--r);border:1px solid var(--line);background:#141416;color:var(--ink)}
+.tvs-pop::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tvs-pop .chnum{border-top:0}
+.tvs-pop summary{pointer-events:none;grid-template-columns:1fr;padding-right:40px}
+.tvs-pop summary::after{display:none}
+.tvs-pop summary .k{font-family:var(--big);font-size:24px;color:var(--gold);text-transform:uppercase}
+.tvs-pop summary .v{color:var(--dim);font-weight:400;font-size:14px}
+.tvs-x{position:sticky;top:6px;float:right;z-index:2;width:36px;height:36px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.cn-body{padding:0 0 12px;font-size:14px;line-height:1.5}
 .cn-part{padding:10px 0;border-top:1px solid var(--line)}
 .cn-sec{padding:10px 0 4px;border-top:1px solid var(--line)}
 .cn-sec h3{margin:0 0 2px;font-family:var(--big);font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--gold)}
@@ -361,3 +374,6 @@ html{background:#070707}
 .zip .btn{padding:10px 16px}
 .local b.dim{font-weight:400}
 .zip[hidden]{display:none}
+.chan-tap{all:unset;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.chan-tap:hover,.chan-tap:active{opacity:.85}
+.chan-tap:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}

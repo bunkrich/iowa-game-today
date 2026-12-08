@@ -358,7 +358,7 @@ def app_link(name):
     return (f'<a class="app" href="https://apps.apple.com/us/app/id{ids[key]}" target="_blank" rel="noopener" '
             f'data-track="app_store" data-app="{e(key)}">{e(base)}</a>{e(rest)}')
 
-def watch_ways(o):
+def watch_ways(o, tap=False):
     """Under the big channel: 'TV channel' or 'Streaming only', then where to get it
     (live-TV services, the network's app, an antenna). Lists show only while freshly checked."""
     parts = outlet_parts(o)
@@ -376,7 +376,14 @@ def watch_ways(o):
         if not bits: continue
         label = f'<b>{e(p)}</b> <span class="dim">({"app only" if sv.get("kind") == "streaming" else "TV"})</span> ' if len(parts) > 1 else ""
         lines.append(f'<li>{label}{"<br>".join(bits) if len(parts) == 1 else " · ".join(bits)}</li>')
-    tag = f'<span class="kind {kind}">{KIND_TAG[kind]}</span>' if kind else ""
+    # Only flag games that aren't on TV; a TV channel needs no label.
+    if kind == "streaming" and tap:
+        tag = (f'<button type="button" class="kind {kind} tap" data-open-tvs aria-haspopup="dialog" '
+               f'data-track="tv_tag_tap">{KIND_TAG[kind]} <span aria-hidden="true">&rsaquo;</span></button>')
+    elif kind == "streaming":
+        tag = f'<span class="kind {kind}">{KIND_TAG[kind]}</span>'
+    else:
+        tag = ""
     if not tag and not lines: return ""
     return f'<div class="ways">{tag}{f"<ul>{chr(10).join(lines)}</ul>" if lines else ""}</div>'
 
@@ -466,8 +473,8 @@ def channel_card(o, root):
     foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
             f'Lineups change, so your guide or app is the final word. '
             f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
-    return (f'<details class="chnum glass" data-chnum{" data-has-local" if has_local else ""}>'
-            f'<summary data-track="channel_numbers_open">TV &amp; stream</summary>'
+    return (f'<details class="chnum" id="tv-stream" data-chnum{" data-has-local" if has_local else ""}>'
+            f'<summary data-track="channel_numbers_open"><span class="k">TV &amp; stream</span><span class="v">Channel numbers and apps</span></summary>'
             f'<div class="cn-body">{secs}{foot}</div></details>')
 
 def ch_size(text):
@@ -652,22 +659,25 @@ def build_game(g):
         tline = (f'<p class="hc-time"><span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
                  f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span></p>')
     else: tline = ""
-    stream = watch_ways(o) if not done and os_ in ("confirmed", "listed") else ""
     chnum = channel_card(o, root) if not done and os_ in ("confirmed", "listed") else ""
+    stream = watch_ways(o, tap=bool(chnum)) if not done and os_ in ("confirmed", "listed") else ""
+    if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
+    chan_html = (f'<button type="button" class="chan-tap" data-open-tvs aria-haspopup="dialog" data-track="channel_tap" '
+                 f'title="Channel numbers and apps">{e(chan)}</button>' if chnum else e(chan))
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <h1 class="h">{e(h1)}</h1>
 <div class="when">{e(when)}{'' if tline else ' · ' + time_html(g)}</div>
 <p class="hc-label{' warn' if os_ == 'conflict' else ''}" data-label>{answer_label}</p>
-<p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}{' past' if done else ''}">{e(chan)}</p>
+<p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}{' past' if done else ''}">{chan_html}</p>
 {tline}{stream}
 <div class="badges">{badge(g['outlet'], past=done)}</div>{result}
 <div class="actions">{watch}{cal}<button class="btn ghost share icon" type="button" data-track="share" data-game="{e(g['id'])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button></div>
 </section>
-<div class="sheet">{chnum}
+<div class="sheet">
 <section class="glass facts"><h2>The details</h2>
 <div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'], past=done)}
-{fact_meta(g['outlet'])}</div></div>
+{fact_meta(g['outlet'])}</div></div>{chnum}
 <div class="fact"><div class="k">Start time</div><div class="v">{time_html(g)} {'' if g['time'].get('display') else badge(g['time'], past=done)}
 {fact_meta(g['time'])}</div></div>
 <div class="fact"><div class="k">Where</div><div class="v">{e(g['venue'])}</div></div>
