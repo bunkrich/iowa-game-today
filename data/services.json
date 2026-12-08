@@ -80,7 +80,23 @@
   },
   "ESPN": {
    "kind": "tv",
-   "note_for_us": "Carriage on YouTube TV changed in late 2025; recheck every service before listing any."
+   "live_tv": [
+    "YouTube TV",
+    "Hulu + Live TV",
+    "Fubo",
+    "Sling Orange",
+    "DirecTV"
+   ],
+   "apps": [
+    "ESPN app (ESPN Unlimited subscription)"
+   ],
+   "sources": [
+    "https://www.yardbarker.com/entertainment/streaming/articles/how_to_watch_espn_and_espn2/s1_17261_39758288",
+    "https://www.cabletv.com/sports/watch-college-football-playoff",
+    "https://blog.youtube/news-and-events/espn-unlimited-youtube-tv-live-sports/"
+   ],
+   "checked": "2026-12-08",
+   "note_for_us": "Yardbarker (updated Jun 24, 2026): ESPN on DirecTV MySports, ESPN Unlimited, Sling Orange, YouTube TV, Hulu + Live TV, Fubo. YouTube blog (Sep 1, 2026): ESPN Unlimited content on YouTube TV, so the late-2025 blackout is over. CableTV.com (Dec 7, 2026): ESPN Unlimited in the ESPN app streams the ESPN/ABC playoff games; every ABC playoff game is also simulcast on ESPN. TV-provider login in the ESPN app not listed until a source says so."
   },
   "TNT": {
    "kind": "tv"
@@ -136,7 +152,7 @@
   "ABC": {
    "kind": "tv",
    "antenna": true,
-   "note_for_us": "Broadcast network. Live-TV services and the ESPN app not listed until checked per service."
+   "note_for_us": "Broadcast network: local station + antenna. Live-TV services carry ABC locals market by market; not listed until checked per service. CFP ABC games are simulcast on ESPN (CableTV.com, Dec 7, 2026), so the card's Stream cell can fall back to ESPN's app."
   }
  },
  "web": {

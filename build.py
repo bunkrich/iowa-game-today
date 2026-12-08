@@ -455,7 +455,7 @@ def channel_card(o, root):
             if p in cfg["local_tv_outlets"] and local_ok:
                 has_local = True
                 rows.append(f'<p class="local" data-local="{e(p)}"><span class="dim">Your local {e(p)} station:</span> '
-                            f'<b data-local-out>open this to find it</b></p>')
+                            f'<b data-local-out>finding it&hellip;</b></p>')
                 if sv.get("antenna"): rows.append('<p class="small">Free with an antenna.</p>')
                 rows.append('<p class="dim small">Satellite and cable guides list it by the station\'s name. The number there can be different.</p>')
             elif nums:
@@ -558,6 +558,14 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
             live = bool(outs.get(main, {}).get("live_tv")) and _fresh(outs.get(main, {}), main)
             if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
             elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
+            else:
+                # Main way has no app (e.g. ABC): stream the simulcast ('ABC and ESPN' -> ESPN app)
+                for x in extra:
+                    xa = first_app(x) if outs.get(x, {}).get("kind") == "tv" else None
+                    if xa:
+                        xl = bool(outs.get(x, {}).get("live_tv")) and _fresh(outs.get(x, {}), x)
+                        cells.append(cell("Stream", xa, big=False, note=f"on {x}" + (", or a live-TV app" if xl else "")))
+                        break
     go = ('<span class="wc-go" aria-hidden="true">&rsaquo;</span>' if href
           else '<span class="wc-go down" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' if open_tvs
           else "")
