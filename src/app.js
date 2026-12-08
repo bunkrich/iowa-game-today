@@ -289,8 +289,8 @@
         })
         .catch(function () { fill('', ''); });
     }
-    card.addEventListener('toggle', function () { if (card.open) guess(); });
-    if (card.open) guess();
+    if (card.tagName !== 'DETAILS' || card.open) guess();
+    else card.addEventListener('toggle', function () { if (card.open) guess(); });
     card.querySelector('[data-area-change]').addEventListener('click', function () {
       form.hidden = !form.hidden; if (!form.hidden) input.focus();
     });

@@ -486,9 +486,8 @@ def channel_card(o, root):
     foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
             f'Lineups change, so your guide or app is the final word. '
             f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
-    return (f'<details class="chnum" id="tv-stream" open data-chnum{" data-has-local" if has_local else ""}>'
-            f'<summary data-track="channel_numbers_open"><span class="k">TV &amp; stream</span><span class="v">Channel numbers and apps</span></summary>'
-            f'<div class="cn-body">{secs}{foot}</div></details>')
+    return (f'<div class="chnum" id="tv-stream" data-chnum{" data-has-local" if has_local else ""}>'
+            f'<div class="cn-body">{secs}{foot}</div></div>')
 
 def ch_size(text):
     n = len(text)
