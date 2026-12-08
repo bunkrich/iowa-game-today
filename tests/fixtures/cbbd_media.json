@@ -1,0 +1,480 @@
+{
+ "_fixture": "Test data: real Iowa schedule facts (dates, start times, channels, final scores) as listed in early Dec 2026, arranged in the documented CollegeBasketballData /games/media response format. Not a copy of an API response.",
+ "rows": [
+  {
+   "gameId": 401920702,
+   "season": 2027,
+   "startDate": "2026-11-04T01:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Lipscomb",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401920726,
+   "season": 2027,
+   "startDate": "2026-11-07T01:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Eastern Illinois",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401920378,
+   "season": 2027,
+   "startDate": "2026-11-11T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Virginia Tech",
+   "neutralSite": true,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401909493,
+   "season": 2027,
+   "startDate": "2026-11-15T20:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Creighton",
+   "neutralSite": true,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401909545,
+   "season": 2027,
+   "startDate": "2026-11-21T00:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Xavier",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "TNT",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401920727,
+   "season": 2027,
+   "startDate": "2026-11-25T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "UMBC",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "B1G+",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401920728,
+   "season": 2027,
+   "startDate": "2026-11-28T19:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Prairie View A&M",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "B1G+",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401921874,
+   "season": 2027,
+   "startDate": "2026-12-02T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Purdue",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "Peacock",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401921882,
+   "season": 2027,
+   "startDate": "2026-12-08T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Indiana",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401909778,
+   "season": 2027,
+   "startDate": "2026-12-11T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Iowa State",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401920729,
+   "season": 2027,
+   "startDate": "2026-12-13T23:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Western Illinois",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401920730,
+   "season": 2027,
+   "startDate": "2026-12-18T02:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Bethune-Cookman",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401906767,
+   "season": 2027,
+   "startDate": "2026-12-22T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Alabama",
+   "neutralSite": true,
+   "broadcasts": [
+    {
+     "broadcastName": "Peacock",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401920731,
+   "season": 2027,
+   "startDate": "2026-12-30T01:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "South Dakota",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921893,
+   "season": 2027,
+   "startDate": "2027-01-02T17:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Ohio State",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "Peacock",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401921837,
+   "season": 2027,
+   "startDate": "2027-01-07T01:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Wisconsin",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921910,
+   "season": 2027,
+   "startDate": "2027-01-09T23:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Maryland",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921916,
+   "season": 2027,
+   "startDate": "2027-01-13T01:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Rutgers",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921922,
+   "season": 2027,
+   "startDate": "2027-01-17T01:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Nebraska",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": []
+  },
+  {
+   "gameId": 401921933,
+   "season": 2027,
+   "startDate": "2027-01-23T21:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Penn State",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921941,
+   "season": 2027,
+   "startDate": "2027-01-26T23:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Ohio State",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921946,
+   "season": 2027,
+   "startDate": "2027-01-30T22:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Nebraska",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "Peacock",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401921955,
+   "season": 2027,
+   "startDate": "2027-02-04T03:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "USC",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921959,
+   "season": 2027,
+   "startDate": "2027-02-06T05:00:00.000Z",
+   "startTimeTbd": true,
+   "homeTeam": "UCLA",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "Fox",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921965,
+   "season": 2027,
+   "startDate": "2027-02-11T01:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Oregon",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921972,
+   "season": 2027,
+   "startDate": "2027-02-13T19:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Northwestern",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921976,
+   "season": 2027,
+   "startDate": "2027-02-17T02:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Michigan State",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "Peacock",
+     "broadcastType": "Streaming"
+    }
+   ]
+  },
+  {
+   "gameId": 401921982,
+   "season": 2027,
+   "startDate": "2027-02-20T18:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Michigan",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "CBS",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921869,
+   "season": 2027,
+   "startDate": "2027-02-25T01:30:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Wisconsin",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "FS1",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401921998,
+   "season": 2027,
+   "startDate": "2027-02-27T19:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Minnesota",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401922004,
+   "season": 2027,
+   "startDate": "2027-03-03T00:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Iowa",
+   "awayTeam": "Washington",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "BTN",
+     "broadcastType": "TV"
+    }
+   ]
+  },
+  {
+   "gameId": 401922011,
+   "season": 2027,
+   "startDate": "2027-03-07T01:00:00.000Z",
+   "startTimeTbd": false,
+   "homeTeam": "Illinois",
+   "awayTeam": "Iowa",
+   "neutralSite": false,
+   "broadcasts": [
+    {
+     "broadcastName": "Fox",
+     "broadcastType": "TV"
+    }
+   ]
+  }
+ ]
+}

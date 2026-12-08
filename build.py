@@ -787,11 +787,15 @@ def write_ics(g, k, o):
 
 # ---------- about + report ----------
 def build_about():
+    # Credit the data APIs once any fact on the site comes from them (their recommended line).
+    used = {s for g in GAMES for k in ("time", "outlet", "result") for s in (g.get(k) or {}).get("sources", [])}
+    api_credit = " ".join(f'Some scores, start times and channels: data provided by <a href="{e(SOURCES[s]["url"])}" rel="nofollow noopener">{e(SOURCES[s]["label"])}</a>.'
+                          for s in ("cfbd", "cbbd") if s in used and s in SOURCES)
     body = f"""<section class="glass prose"><h1 class="h">About {e(SITE)}</h1>
 <p>Figuring out where the Iowa game is on shouldn't take five Google searches. BTN, FS1, FOX, Peacock, B1G+, ESPN+... it changes every game.</p>
 <p>This site answers one question fast: <b>where can I watch the Iowa game?</b> Every game shows the channel or stream, the start time in your time zone, and <b>how sure we are</b>, with a link to the source.</p>
 <h2>How it works</h2><ul>
-<li>Football, men's and women's basketball and wrestling: every Iowa game that's on TV or a main streaming service. Each one is entered by hand from Iowa's schedules and TV releases, the networks' own listings and news reports, with a link to every source. Automatic checks are on the way.</li>
+<li>Football, men's and women's basketball and wrestling: every Iowa game that's on TV or a main streaming service. Each one is entered by hand from Iowa's schedules and TV releases, the networks' own listings and news reports, with a link to every source. Automatic checks are on the way.{(" " + api_credit) if api_credit else ""}</li>
 <li>The site rebuilds every night, so "Today" always means today.</li>
 <li>Season schedules are a starting point. Closer to game time we look for the broadcaster's listing or Iowa's game-day notes before we call it Confirmed.</li>
 <li>If two current listings disagree, we show both instead of guessing.</li></ul>

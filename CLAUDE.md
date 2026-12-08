@@ -17,6 +17,7 @@ The README explains the site. This file holds the rules for working here.
 - `src/` holds the stylesheet, script, icons and a self-hosted Anton subset (`anton.woff`, OFL license in `anton-OFL.txt`). `build.py` writes the site to `dist/` (never edit `dist/`).
 - Build: `python3 build.py` (`--preview` for file previews, `--now 2026-12-01T13:00:00Z` to test a moment in time). Preview with `python3 -m http.server -d dist`.
 - Each build appends an honest line to `data/run-log.jsonl` (ok / partial / failed, what changed, what needs a human). Never trim it.
+- **Schedule fetcher** (`tools/fetch_schedules.py`, workflow `schedule-fetch.yml`; needs secret `CFBD_API_KEY` and repo variable `FETCH_MODE` = `dry-run` / `write`, unset = off): football from CollegeFootballData.com, men's basketball from CollegeBasketballData.com (their terms allow scheduled automated use; ESPN's don't, so never automate ESPN). Fills only empty facts (TBA channel/time, missing score) with source kind `aggregator`, never overwrites, never touches `checked` on agreement, logs every run to `data/fetch-log.jsonl` (never trim). New channel spellings go in its `NETWORKS` map. Run `python3 -m unittest discover -s tests` after changing it. This workspace can't reach the APIs; test with `--fixtures tests/fixtures`.
 
 ## Game status rules (build.py works these out; see "the rulebook" near the top)
 - Don't type a status by hand. Add the value, its `sources` and a `checked` date (YYYY-MM-DD, when you last looked); the build decides.
