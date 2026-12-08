@@ -446,3 +446,4 @@ body.game .chnum{scroll-margin-top:16px}
 /* Time label (TIP-OFF / KICKOFF) on its own line above the time, like ON TV / STREAM above the channel */
 .wc-time{row-gap:2px}
 .wc-time .wc-k{flex-basis:100%}
+.facts .chnum{border-top:0}
