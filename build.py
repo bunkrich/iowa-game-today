@@ -261,7 +261,7 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
 <meta property="og:image" content="{BASE_URL}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(SITE)}: where to watch every Iowa game"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="{root}icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
 <link rel="preload" href="{root}anton.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body{f' class="{body_class}"' if body_class else ''}>
@@ -460,6 +460,17 @@ def result_lead(g):
     return (f'<div class="lead"><p class="hc-status">Final · today</p><h1 class="hc-match">{e(title_matchup(g))}</h1>'
             f'<p class="hc-sub">{e(s["name"])}{aired}</p>{big}</div>')
 
+def home_desc(g):
+    """Plain one-sentence answer for search snippets, e.g. 'Iowa vs. Indiana (men's basketball) is on FS1 Mon, Dec 7 at 7 PM ET.'"""
+    base = "Every Iowa Hawkeyes game with the TV channel, stream and start time, with a source for each."
+    if not g: return "What channel is the Iowa game on today? " + base
+    k = kickoff(g); d = game_date(g)
+    when = d.strftime("%a, %b %-d")  # a date, not "today": Google can keep a snippet for days
+    if k: when += f" at {clock(k.astimezone(VIEW))} {cfg['default_viewer_tz_label']}"
+    ch = g["outlet"].get("value")
+    on = f"is on {ch}" if ch and st(g["outlet"]) != "conflict" else "has its TV channel still to be announced"
+    return f"Iowa {matchup(g)} ({SPORTS[g['sport']]['name'].lower()}) {on} {when}. " + base
+
 def build_home():
     root = ""
     today = sorted([g for g in GAMES if on_day(g, TODAY)], key=lambda g: (g["time"].get("value") or "99"))
@@ -492,8 +503,7 @@ def build_home():
 <section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:3])}</section>
 <section><h2>Every sport</h2><!--NAV--></section>
 </div>"""
-    page("", f"{SITE}: where to watch the Iowa game today",
-         "What channel is the Iowa game on today? Every Iowa Hawkeyes game with the TV channel, stream and start time, with a source for each.", body,
+    page("", f"{SITE}: where to watch the Iowa game today", home_desc(left[0] if left else nxt), body,
          {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": f"{BASE_URL}/",
           "description": cfg["tagline"]}, body_class="home", top_nav=False)
 
@@ -692,7 +702,7 @@ def build_extras():
     sm = "".join(f"<url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
-    for f in ("styles.css", "app.js", "anton.woff", "anton-OFL.txt", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png"): shutil.copy(SRC / f, DIST / f)
+    for f in ("styles.css", "app.js", "anton.woff", "anton-OFL.txt", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png", "favicon.ico"): shutil.copy(SRC / f, DIST / f)
     (DIST / "site.webmanifest").write_text(json.dumps({"name": SITE, "short_name": SITE, "start_url": "/", "display": "standalone",
         "background_color": "#070707", "theme_color": "#070707",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
