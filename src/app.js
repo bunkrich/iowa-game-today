@@ -310,6 +310,56 @@
     });
     input.addEventListener('input', function () { input.setCustomValidity(''); });
   })();
+  // Flip card: tap the answer card to spin it to the back (every way to watch). Fine pointers get a
+  // tilt that follows the mouse with a soft gold shine; touch gets a small press-tilt. Runs before the
+  // jump-to-TV-&-stream code below, so the front flips instead of jumping (the back keeps that link).
+  (function () {
+    var cards = document.querySelectorAll('[data-flip]');
+    if (!cards.length) return;
+    var hover = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    cards.forEach(function (w) {
+      var inner = w.querySelector('.wflip-in'), tilt = w.querySelector('.wflip-tilt');
+      var front = inner.querySelector('.wcard'), back = inner.querySelector('.wback');
+      if (!front || !back) return;
+      var flips = 0;
+      front.removeAttribute('data-open-tvs');
+      front.removeAttribute('aria-controls');
+      var ch = (front.querySelector('.wc-ch') || {}).textContent || '';
+      front.setAttribute('aria-label', ('Show every way to watch ' + ch).trim());
+      w.classList.add('flip-on');
+      function setFaces() {
+        var showBack = flips % 2 === 1;
+        inner.style.setProperty('--flips', flips);
+        front.inert = showBack; back.inert = !showBack;
+        w.classList.toggle('flipped', showBack);
+      }
+      setFaces();
+      function flip(ev) {
+        if (ev) ev.preventDefault();
+        flips += 1; setFaces();
+        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+        setTimeout(function () { (flips % 2 ? back.querySelector('a, button') : front).focus({ preventScroll: true }); }, 450);
+      }
+      front.addEventListener('click', flip);
+      back.querySelector('[data-flip-back]').addEventListener('click', flip);
+      function lean(x, y, strength) {
+        var r = w.getBoundingClientRect();
+        var px = Math.min(1, Math.max(0, (x - r.left) / r.width)), py = Math.min(1, Math.max(0, (y - r.top) / r.height));
+        w.style.setProperty('--ry', ((px - 0.5) * strength).toFixed(2) + 'deg');
+        w.style.setProperty('--rx', ((0.5 - py) * strength).toFixed(2) + 'deg');
+        w.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        w.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      }
+      function rest() { w.style.setProperty('--rx', '0deg'); w.style.setProperty('--ry', '0deg'); w.classList.remove('lit'); }
+      if (hover) {
+        tilt.addEventListener('pointermove', function (ev) { w.classList.add('lit'); lean(ev.clientX, ev.clientY, 12); });
+        tilt.addEventListener('pointerleave', rest);
+      } else {
+        tilt.addEventListener('pointerdown', function (ev) { w.classList.add('lit'); lean(ev.clientX, ev.clientY, 8); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { tilt.addEventListener(t, rest); });
+      }
+    });
+  })();
   // Game page: tapping the answer card jumps to TV & stream in The details (opening it if closed).
   (function () {
     var card = document.querySelector('[data-chnum]');

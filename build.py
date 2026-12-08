@@ -581,6 +581,7 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
               f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}{go}</span>')
     inner = grid + tl
+    back = "" if (done or os_ in ("conflict", "tba") or not val) else card_back(g, href, open_tvs)
     # Share lives in the title row (.hc-head), outside the card, so it can't be mis-tapped as the card.
     if open_tvs:
         el = (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
@@ -589,7 +590,51 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
         el = f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
     else:
         el = f'<div class="wcard static">{inner}</div>'
+    if back:
+        # Flip card: app.js turns the tap into a 3D flip to the back (ways to watch) and adds tilt + shine.
+        # Without JS the back stays hidden and the front keeps its link.
+        el = f'<div class="wflip" data-flip><div class="wflip-tilt"><div class="wflip-in">{el}{back}</div></div></div>'
     return f'<div class="wcard-wrap">{el}{share}</div>' if share else el
+
+def card_back(g, href=None, open_tvs=False):
+    """Back of the flip card: every way to watch the main outlet (antenna, live-TV apps, the network's app,
+    then any 'also on' way), plus radio. Uses the same freshness rule as TV & stream. '' if nothing to show."""
+    urls = SERVICES.get("web", {}).get("urls", {})
+    def chip(name, note=""):
+        base = name.split(" (")[0].strip()
+        key = base if base in urls else ("Sling" if base.startswith("Sling") else None)
+        n = f'<span class="wb-n">{e(note)}</span>' if note else ""
+        if not key: return f'<span class="wb-chip">{e(base)}{n}</span>'
+        return (f'<a class="wb-chip" href="{e(urls[key])}" target="_blank" rel="noopener" '
+                f'data-track="service_link" data-app="{e(key)}">{e(base)}{n}</a>')
+    val = g["outlet"].get("value") or ""
+    parts = outlet_parts(val)
+    rows = []
+    for i, p in enumerate(parts):
+        sv = SERVICES.get("outlets", {}).get(p)
+        if not sv: continue
+        chips = []
+        if sv.get("antenna"): chips.append(f'<span class="wb-chip">Antenna<span class="wb-n">free</span></span>')
+        if _fresh(sv, p):
+            chips += [chip(x) for x in sv.get("apps", [])]
+            chips += [chip(x) for x in sv.get("live_tv", [])]
+        if chips:
+            kind = "app only" if sv.get("kind") == "streaming" else "TV"
+            rows.append(f'<div class="wb-row"><p class="wb-k">{"" if i == 0 else "Also on "}{e(p)} <span>· {kind}</span></p>'
+                        f'<div class="wb-chips">{"".join(chips)}</div></div>')
+    if not rows: return ""
+    radio = cfg.get("radio", {})
+    r_url = radio.get("url", "") + radio.get("anchors", {}).get(g["sport"], "")
+    radio_html = (f'<div class="wb-row"><p class="wb-k">Listen <span>· free</span></p><div class="wb-chips">'
+                  f'<a class="wb-chip" href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">{e(radio["name"])}</a></div></div>'
+                  if radio.get("url") else "")
+    if href: more = f'<a class="wb-more" href="{href}" data-track="card_back_more">All the details <span aria-hidden="true">&rsaquo;</span></a>'
+    elif open_tvs: more = '<button type="button" class="wb-more" data-open-tvs data-track="card_back_more">Channel numbers <span aria-hidden="true">&darr;</span></button>'
+    else: more = ""
+    return (f'<div class="wback" aria-label="Ways to watch">'
+            f'<p class="wb-h">Ways to watch <b>{e(main_outlet(val))}</b></p>{"".join(rows)}{radio_html}'
+            f'<div class="wb-foot"><button type="button" class="wb-flip" data-flip-back>'
+            f'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3"/></svg>Flip back</button>{more}</div></div>')
 
 def share_icon_btn(g, url=None):
     return (f'<button class="share share-ic" type="button"{f" data-share-url={chr(34)}{url}{chr(34)}" if url else ""} data-track="share" '

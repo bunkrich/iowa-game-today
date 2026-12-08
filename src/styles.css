@@ -417,3 +417,46 @@ body.game .chnum{scroll-margin-top:16px}
 .hc-head > .share-ic{border:0;background:none;color:rgba(255,255,255,.5);border-radius:12px;align-self:center;transition:color .15s}
 .hc-head > .share-ic:hover,.hc-head > .share-ic:focus-visible{color:var(--ink);border:0}
 .hc-head > .share-ic:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+/* Flip card (Dec 2026): app.js adds .flip-on. Tap = 3D flip to every way to watch; mouse = tilt + soft gold shine;
+   a slow gold light circles the edge. Without JS the back stays hidden and the card works as before. */
+@property --wc-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes wc-ring{to{--wc-a:360deg}}
+@keyframes wc-deal{from{opacity:0;transform:translateY(36px) rotateX(22deg) scale(.95)}to{opacity:1;transform:none}}
+.wflip{margin:16px 0 0;perspective:1200px;--rx:0deg;--ry:0deg;--mx:50%;--my:30%}
+.wflip-tilt{transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s ease-out}
+.wflip-in{display:grid;transform-style:preserve-3d;transform:rotateY(calc(var(--flips,0) * 180deg));transition:transform .9s cubic-bezier(.25,1.3,.4,1)}
+.wflip-in > .wcard,.wflip-in > .wback{grid-area:1 / 1;margin:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.wback{display:none}
+.wflip.flip-on{animation:wc-deal .65s cubic-bezier(.2,.9,.3,1.1) both}
+.flip-on .wback{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0;padding:14px 16px;transform:rotateY(180deg);
+  border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(200deg,#151515,#0a0a0a 65%)}
+.flip-on .wcard,.flip-on .wback{position:relative;isolation:isolate}
+.flip-on .wcard::before,.flip-on .wback::before{content:"";position:absolute;inset:-1px;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--wc-a),rgba(255,205,0,.4),rgba(255,255,255,.06) 28%,rgba(255,255,255,.06) 72%,rgba(255,205,0,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:wc-ring 14s linear infinite}
+.flip-on .wcard::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .35s;
+  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,226,140,.1),rgba(255,205,0,.03) 35%,transparent 60%)}
+.wflip.lit .wcard::after{opacity:1}
+.wb-h{margin:0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.wb-h b{font-weight:800;color:var(--ink)}
+.wb-row{display:flex;flex-direction:column;gap:7px}
+.wb-k{margin:0;font-size:13px;font-weight:700;color:var(--ink)}
+.wb-k span{font-weight:500;color:var(--dim)}
+.wb-chips{display:flex;flex-wrap:wrap;gap:7px}
+.wb-chip{display:inline-flex;align-items:baseline;gap:6px;min-height:34px;box-sizing:border-box;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
+a.wb-chip:hover,a.wb-chip:focus-visible{text-decoration:none;color:var(--gold);border-color:rgba(255,205,0,.4)}
+a.wb-chip:focus-visible,.wb-flip:focus-visible,.wb-more:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wb-n{font-size:12px;font-weight:500;color:var(--dim)}
+.wb-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.wb-flip,.wb-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+.wb-flip{color:var(--dim)}.wb-flip:hover{color:var(--ink)}
+.wb-more{color:var(--gold)}.wb-more:hover{text-decoration:none;color:#ffe066}
+@media (prefers-reduced-motion:reduce){.wflip,.wflip *,.wflip *::before{animation:none!important;transition:none!important}.wflip-tilt{transform:none!important}}
+/* When the back is taller, the front grows: its channel area takes the extra room, the time row stays at the bottom. */
+.flip-on .wcard{display:flex;flex-direction:column;justify-content:stretch}
+.flip-on .wcard > .wc-grid{flex:1 1 auto}
+@media (max-width:600px){.wb-chip{min-height:32px;padding:6px 11px;font-size:13px}.flip-on .wback{gap:10px}}
+.flip-on .wc-cell,.flip-on .wc-cell + .wc-cell{justify-content:center}
+@media (min-width:700px){.wb-row{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;column-gap:12px}}
