@@ -170,7 +170,7 @@
       el.classList.toggle('is-live', state === 'live');
       el.classList.toggle('is-soon', state === 'soon');
       el.classList.toggle('is-ended', state === 'ended');
-      if (!state) { var old = el.querySelector('.state-line') || el.querySelector('.state'); if (old) old.remove(); return; }
+      if (!state) { var old = el.querySelector('.state-line') || el.querySelector('.state'); if (old) old.remove(); var k0 = el.querySelector('[data-label][data-orig]'); if (k0) k0.textContent = k0.getAttribute('data-orig'); return; }
       var p = pillFor(el), verb = el.getAttribute('data-verb') || 'Started';
       if (state === 'live') {
         p.innerHTML = '<i class="dot" aria-hidden="true"></i>On now <span class="since">· ' + verb + ' ' + ago(now - st) + '</span>';
@@ -182,7 +182,7 @@
         p.textContent = 'Likely final · score coming';
       }
       var k = el.querySelector('[data-label]');
-      if (k && !k.classList.contains('warn')) k.textContent = state === 'live' ? 'On now' : state === 'ended' ? 'Aired on' : 'Watch on';
+      if (k && !k.classList.contains('warn')) { if (!k.hasAttribute('data-orig')) k.setAttribute('data-orig', k.textContent); k.textContent = state === 'live' ? 'On now' : state === 'ended' ? 'Aired on' : k.getAttribute('data-orig'); }
       el.classList.toggle('is-live-answer', state === 'live');
     });
     // Live games float to the top of Today, and the subtitle says so
@@ -302,5 +302,17 @@
       save(z); fill(z, 'from your ZIP'); form.hidden = true;
     });
     input.addEventListener('input', function () { input.setCustomValidity(''); });
+  })();
+  // Game page: tapping the answer card jumps to TV & stream in The details (opening it if closed).
+  (function () {
+    var card = document.querySelector('[data-chnum]');
+    if (!card) return;
+    document.querySelectorAll('[data-open-tvs]').forEach(function (t) {
+      t.addEventListener('click', function () {
+        card.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200);
+      });
+    });
   })();
 })();
