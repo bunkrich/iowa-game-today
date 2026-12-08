@@ -358,14 +358,14 @@ def app_link(name):
     return (f'<a class="app" href="https://apps.apple.com/us/app/id{ids[key]}" target="_blank" rel="noopener" '
             f'data-track="app_store" data-app="{e(key)}">{e(base)}</a>{e(rest)}')
 
-def watch_ways(o, tap=False):
+def watch_ways(o, tap=False, lists=True):
     """Under the big channel: 'TV channel' or 'Streaming only', then where to get it
     (live-TV services, the network's app, an antenna). Lists show only while freshly checked."""
     parts = outlet_parts(o)
     if not parts: return ""
     kind = outlet_kind(o)
     lines = []
-    for p in parts:
+    for p in (parts if lists else []):
         sv = SERVICES.get("outlets", {}).get(p)
         if not sv: continue
         bits = []
@@ -493,50 +493,83 @@ def status_text(g):
     if d == TODAY + timedelta(days=1): return f"Tomorrow · {d.strftime('%a, %b %-d')}"
     return d.strftime("%a, %b %-d") if d else "Date TBA"
 
+TIME_LABEL = {"fb": "Kickoff", "mbb": "Tip-off", "wbb": "Tip-off", "wr": "Starts"}
+
+def first_app(part):
+    """The network's own app for a TV channel (e.g. FS1 -> Fox One), only while freshly checked."""
+    sv = SERVICES.get("outlets", {}).get(part, {})
+    return (sv.get("apps") or [None])[0] if _fresh(sv, part) else None
+
+def watch_card(g, open_tvs=False, href=None, done=False, badge_html=""):
+    """The answer card: ON TV | STREAM side by side, the start time along the bottom.
+    The whole card is one tap target: a link to the game page (home) or the TV & stream pop-up (game page)."""
+    o = g["outlet"]; val = o.get("value") or ""; os_ = st(o); k = kickoff(g)
+    outs = SERVICES.get("outlets", {})
+    def cell(label, text, cls="", note="", warn=False, big=True):
+        size = ("m" if warn else ch_size(text)) if big else ""
+        return (f'<span class="wc-cell"><span class="wc-k{" warn" if warn else ""}" data-label>{e(label)}</span>'
+                f'<span class="{"wc-ch " + size if big else "wc-app"}{" " + cls if cls else ""}">{e(text)}</span>'
+                f'{f"<span class=wc-note>{e(note)}</span>" if note else ""}</span>')
+    cells = []
+    if os_ == "conflict":
+        alts = [a["value"] for a in o.get("alternatives", []) if a.get("value")]
+        cells.append(cell("Not settled yet", f"{val} or {alts[0]}?" if alts else val, warn=True))
+    elif os_ == "tba" or not val:
+        cells.append(cell("Channel", "TBA", cls="tba"))
+    else:
+        parts = outlet_parts(val) or [val]
+        tv = [p for p in parts if outs.get(p, {}).get("kind") != "streaming"]
+        app_only = [p for p in parts if outs.get(p, {}).get("kind") == "streaming"]
+        if done:
+            cells.append(cell("Aired on" if is_final(g) else "Scheduled on", val, cls="past"))
+        elif not tv:
+            cells.append(cell("Stream on", " · ".join(app_only), note="Streaming only, not on a TV channel"))
+        else:
+            cells.append(cell("On TV", " · ".join(tv)))
+            if app_only:
+                cells.append(cell("Stream", " · ".join(app_only), big=False))
+            else:
+                app = next((a for a in (first_app(p) for p in tv) if a), None)
+                live = any(outs.get(p, {}).get("live_tv") and _fresh(outs[p], p) for p in tv)
+                if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
+                elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
+    grid = f'<span class="wc-grid{" one" if len(cells) == 1 else ""}">{"".join(cells)}</span>'
+    bh = f'<span class="wc-badge">{badge_html}</span>' if badge_html else ""
+    if done: tl = f'<span class="wc-time">{bh}</span>' if bh else ""
+    elif k:
+        tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
+              f'<span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
+              f'<span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span>'
+              f'{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
+    else:
+        tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
+              f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}<span class="wc-go" aria-hidden="true">&rsaquo;</span></span>')
+    inner = grid + tl
+    if open_tvs:
+        return (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-haspopup="dialog" '
+                f'data-track="card_tap" aria-label="Channel numbers and apps">{inner}</button>')
+    if href:
+        return f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
+    return f'<div class="wcard static">{inner}</div>'
+
+def share_icon_btn(g, url=None):
+    return (f'<button class="share share-ic" type="button"{f" data-share-url={chr(34)}{url}{chr(34)}" if url else ""} data-track="share" '
+            f'data-game="{e(g["id"])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button>')
+
 def hero_card(g, root, first=False, compact=False, hidden=False):
     s = SPORTS[g["sport"]]; k = kickoff(g); o = g["outlet"]; os_ = st(o)
     tag = "h1" if first else "h2"
-    if os_ == "conflict":
-        alts = [a["value"] for a in o.get("alternatives", []) if a.get("value")]
-        label, channel = "Not settled yet", f'{o["value"]} or {alts[0]}?' if alts else o["value"]
-    elif os_ == "tba": label, channel = "Channel", "TBA"
-    else: label, channel = "Watch on", o["value"]
-    size = "m" if os_ == "conflict" else ch_size(channel)
-    if k:
-        time_html_ = (f'<span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
-                      f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span>')
-    else:
-        time_html_ = f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>'
-    why = o.get("_why") or ""
-    chk = d_(o.get("checked"))
-    meta = " · ".join(x for x in [why[:1].upper() + why[1:] if why else "", f"checked {chk.strftime('%b %-d')}" if chk else ""] if x)
-    badge_row = "" if os_ == "tba" else f'<p class="hc-badge">{badge(o, short=True)} <span class="dim">{e(meta)}</span></p>'
     gp = link(root, game_path(g))
-    if os_ == "conflict":
-        primary = f'<a class="hc-btn ghost" href="{gp}">See both listings <span aria-hidden="true">→</span></a>'
-    elif g.get("watch_url") and os_ == "confirmed":
-        primary = (f'<a class="hc-btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g["id"])}">'
-                   f'Watch on {e(o["value"])} <span aria-hidden="true">→</span></a>')
-    elif k and os_ == "tba":
-        primary = f'<a class="hc-btn" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g["id"]}">Add to calendar <span aria-hidden="true">+</span></a>'
-    else:
-        primary = f'<a class="hc-btn" href="{gp}">How to watch <span aria-hidden="true">→</span></a>'
-    extras = []
-    if k and os_ != "tba": extras.append(f'<a class="hc-mini" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g["id"]}">Calendar</a>')
-    if cfg["radio"].get("url"): extras.append(f'<a class="hc-mini" href="{e(cfg["radio"]["url"])}" target="_blank" rel="noopener">Radio</a>')
-    extras.append(f'<a class="hc-mini" href="{gp}">Details</a>')
-    extras.append(f'<button class="hc-mini share" type="button" data-share-url="{BASE_URL}/{game_path(g)}" data-track="share" data-game="{e(g["id"])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button>')
+    primary = ""
+    if g.get("watch_url") and os_ == "confirmed":
+        primary = (f'<div class="hc-actions"><a class="hc-btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g["id"])}">'
+                   f'Watch on {e(o["value"])} <span aria-hidden="true">→</span></a></div>')
     verb = STATUS_VERB.get(g["sport"], "Starts")
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
 <p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
-<{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
-<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''} · where to watch {e(when_word(g))}</p>
-<p class="hc-label{' warn' if os_ == 'conflict' else ''}" data-label>{e(label)}</p>
-<p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}">{e(channel)}</p>
-<p class="hc-time">{time_html_}</p>
-{watch_ways(o["value"]) if os_ in ("confirmed", "listed") and o.get("value") else ""}
-{badge_row}
-<div class="hc-actions">{primary}<div class="hc-minis">{''.join(extras)}</div></div>
+<div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
+<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
+{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
 </article>"""
 
 def today_strip(games, root):
@@ -588,8 +621,7 @@ def build_home():
     else:
         done_today = [g for g in today if is_final(g)]
         lead = (result_lead(done_today[-1]) if done_today
-                else f'<div class="lead"><p class="hc-status dim">Today · {TODAY.strftime("%a, %b %-d")}</p>'
-                     f'<p class="lead-big">No Iowa game on TV today.</p></div>')
+                else '<div class="lead"><p class="lead-big">No Iowa game today.</p></div>')
         hero = lead + (f'<p class="next-h">Next up</p>' + hero_card(nxt, root, first=not done_today, compact=True) if nxt else "")
         cls = " split"
         later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
@@ -647,32 +679,16 @@ def build_game(g):
     when = day_range(g, long=True) if d else "Date TBA"
     done = is_final(g) or is_past(g)
     h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
-    answer_label = "Scheduled on" if done else "Watch on"
     os_ = st(g["outlet"])
-    if os_ == "conflict":
-        alts = [a["value"] for a in g["outlet"].get("alternatives", []) if a.get("value")]
-        answer_label, chan = "Not settled yet", (f'{o} or {alts[0]}?' if alts else o)
-    elif os_ == "tba": answer_label, chan = "Channel", "TBA"
-    else: chan = o
-    size = "m" if os_ == "conflict" else ch_size(chan)
-    if k and not done:
-        tline = (f'<p class="hc-time"><span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
-                 f' <span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span></p>')
-    else: tline = ""
     chnum = channel_card(o, root) if not done and os_ in ("confirmed", "listed") else ""
-    stream = watch_ways(o, tap=bool(chnum)) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    chan_html = (f'<button type="button" class="chan-tap" data-open-tvs aria-haspopup="dialog" data-track="channel_tap" '
-                 f'title="Channel numbers and apps">{e(chan)}</button>' if chnum else e(chan))
+    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done))
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
-<h1 class="h">{e(h1)}</h1>
-<div class="when">{e(when)}{'' if tline else ' · ' + time_html(g)}</div>
-<p class="hc-label{' warn' if os_ == 'conflict' else ''}" data-label>{answer_label}</p>
-<p class="hc-channel {size}{' tba' if os_ == 'tba' else ''}{' warn' if os_ == 'conflict' else ''}{' past' if done else ''}">{chan_html}</p>
-{tline}{stream}
-<div class="badges">{badge(g['outlet'], past=done)}</div>{result}
-<div class="actions">{watch}{cal}<button class="btn ghost share icon" type="button" data-track="share" data-game="{e(g['id'])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button></div>
+<div class="hc-head"><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>{share_icon_btn(g)}</div>
+<div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div>
+{card}{result}
+{f'<div class="actions">{watch}</div>' if watch else ''}
 </section>
 <div class="sheet">
 <section class="glass facts"><h2>The details</h2>
@@ -682,6 +698,7 @@ def build_game(g):
 {fact_meta(g['time'])}</div></div>
 <div class="fact"><div class="k">Where</div><div class="v">{e(g['venue'])}</div></div>
 <div class="fact"><div class="k">Radio</div><div class="v">{radio_v}</div></div>{local}
+{f'<div class="fact"><div class="k">Calendar</div><div class="v"><a href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{e(g["id"])}">Add to calendar</a></div></div>' if cal else ''}
 {f'<p class="note">{e(g["note"])}</p>' if g.get('note') else ''}
 <p class="dim">Something wrong? <a href="{link(root, 'report/')}?game={quote(s['name'] + ' ' + matchup(g) + ', ' + (d.strftime('%b %-d') if d else 'date TBA'))}">Report a correction</a> and we'll check it.</p>
 </section>

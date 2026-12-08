@@ -377,3 +377,45 @@ html{background:#070707}
 .chan-tap{all:unset;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
 .chan-tap:hover,.chan-tap:active{opacity:.85}
 .chan-tap:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tvs-link{margin:10px 0 0;font-size:15px}
+.tvs-link .linkish{font-weight:700;text-decoration:none}
+.tvs-link .linkish:hover{text-decoration:underline}
+
+/* Answer card (home + game pages): ON TV | STREAM side by side, start time and badge along the bottom.
+   The whole card is one tap target. */
+.hc-head{display:flex;align-items:center;gap:12px}
+.hc-head > :first-child{flex:1;min-width:0}
+.share-ic{flex:0 0 44px;width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.share-ic svg{width:18px;height:18px}
+.share-ic:hover{border-color:var(--gold-soft)}
+.wcard{display:block;width:100%;box-sizing:border-box;margin:16px 0 0;padding:0;text-align:left;font:inherit;color:var(--ink);text-decoration:none;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(255,255,255,.035);overflow:hidden;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+.wcard:hover,.wcard:focus-visible{text-decoration:none;border-color:var(--gold-soft);background:rgba(255,205,0,.05)}
+.wcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wcard.static{cursor:default}
+.wcard.warn{border-color:rgba(255,170,60,.5)}
+.wc-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.wc-grid.one{grid-template-columns:1fr}
+.wc-cell{display:flex;flex-direction:column;justify-content:flex-start;padding:14px 16px 12px;min-width:0}
+.wc-cell + .wc-cell{border-left:1px solid rgba(255,255,255,.1);justify-content:flex-end}
+.wc-k{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.wc-k.warn{color:var(--warn)}
+.wc-ch{display:block;font-family:var(--big);font-weight:400;color:var(--gold);line-height:.95;margin-top:2px;overflow-wrap:anywhere}
+.wc-ch.xl{font-size:clamp(72px,22vw,120px)}.wc-ch.l{font-size:clamp(54px,16vw,92px)}
+.wc-ch.m{font-size:clamp(34px,10vw,56px);line-height:1.02}.wc-ch.s{font-size:clamp(26px,7.5vw,42px);line-height:1.05}
+.wc-grid.one .wc-ch.xl{font-size:clamp(110px,36vw,180px)}.wc-grid.one .wc-ch.l{font-size:clamp(90px,28vw,150px)}
+.wc-grid.one .wc-ch.m{font-size:clamp(52px,16vw,92px)}.wc-grid.one .wc-ch.s{font-size:clamp(40px,12vw,68px)}
+.wc-ch.tba,.wc-ch.past{color:#8e8e99}
+.wcard.warn .wc-ch{color:var(--warn)}
+.wc-app{display:block;font-family:var(--big);font-weight:400;font-size:clamp(28px,8.5vw,40px);line-height:1;margin-top:auto;text-transform:uppercase;overflow-wrap:anywhere}
+.wc-note{display:block;margin-top:6px;font-size:12px;color:var(--dim)}
+.wc-time{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:6px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.wc-time .big{font-family:var(--big);font-size:clamp(26px,8vw,34px);line-height:1}
+.wc-time .iowa{font-size:13px;color:var(--dim)}
+.wc-badge{align-self:center;font-size:12px}
+.wc-go{margin-left:auto;align-self:center;font-size:26px;line-height:1;color:var(--dim)}
+.wcard:hover .wc-go{color:var(--gold)}
+.hc.is-live .wc-k,.answer.is-live .wc-k{color:#ff6b5e}
+.hc.is-live .wc-time .big{color:#c9c9d2}
+body.game .answer .hc-head .h{margin:0}
