@@ -573,7 +573,7 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""
         tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
               f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}{go}</span>')
     inner = grid + tl
-    # Share sits over the card's top-right corner as a sibling, not inside it: a button can't live inside the tap target.
+    # Share lives in the title row (.hc-head), outside the card, so it can't be mis-tapped as the card.
     if open_tvs:
         el = (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
               f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
@@ -599,8 +599,8 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
 <p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
 <div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
-<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div></div>
-{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True), share=share_icon_btn(g, f"{BASE_URL}/{game_path(g)}"))}{primary}
+<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
+{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
 </article>"""
 
 def today_strip(games, root):
@@ -716,11 +716,11 @@ def build_game(g):
     os_ = st(g["outlet"])
     chnum = channel_card(g["outlet"].get("value"), root) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), share=share_icon_btn(g))
+    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done))
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
-<h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
-<div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div>
+<div class="hc-head"><div><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
+<div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div></div>{share_icon_btn(g)}</div>
 {card}{result}
 {f'<div class="actions">{watch}</div>' if watch else ''}
 </section>
