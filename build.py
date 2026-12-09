@@ -8,7 +8,7 @@ and appends an honest run-log line to data/run-log.jsonl.
   python3 build.py --preview    # links end in index.html, for file previews
   python3 build.py --now 2026-12-01T13:00:00Z   # pretend it's this time (tests)
 """
-import argparse, json, re, shutil, sys, hashlib
+import argparse, json, os, re, shutil, sys, hashlib
 from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -118,20 +118,28 @@ def clock(dt):
     m = f":{dt.minute:02d}" if dt.minute else ""
     return f"{h}{m} {'AM' if dt.hour < 12 else 'PM'}"
 
-def day_label(d, long=False):
-    if d is None: return "Date TBA"
-    if d == TODAY: return "Today"
-    if d == TODAY + timedelta(days=1): return "Tomorrow"
+# Day words ("Today", "Tonight", "Tomorrow") are NOT decided at build time: the nightly can start
+# hours late, so a baked "Today" goes stale overnight. The HTML holds the plain date (never wrong),
+# tagged with data-dw; app.js swaps in the day word from the visitor's clock (Iowa's date).
+def plain_date(d, long=False):
     return d.strftime("%a, %b %-d" + (", %Y" if long else ""))
 
+def dw(d, form="label", text=None, eve=False, long=False, tag="span", attrs=""):
+    """A date app.js can turn into a day word. form: label | status | cap | lower | note (see app.js)."""
+    return (f'<{tag}{attrs} data-dw="{d.isoformat()}" data-dw-form="{form}"{" data-dw-eve" if eve else ""}'
+            f'{" data-dw-long" if long else ""}>{text if text is not None else plain_date(d, long)}</{tag}>')
+
+def day_label(d, long=False):
+    """HTML: the plain date, which app.js turns into Today / Tomorrow."""
+    if d is None: return "Date TBA"
+    return dw(d, long=long)
+
 def day_range(g, long=False):
-    """'Sat, Mar 6' or 'Sat, Mar 6 – Sun, Mar 7' for multi-day events."""
+    """HTML: 'Sat, Mar 6' or 'Sat, Mar 6 – Sun, Mar 7' for multi-day events (app.js: 'Through tomorrow')."""
     a, b = game_date(g), game_end(g)
     if a is None or a == b: return day_label(a, long)
-    if a <= TODAY <= b:
-        end = day_label(b, long)
-        return "Through " + (end.lower() if end == "Tomorrow" else end)
-    return f"{day_label(a)} – {day_label(b, long)}"
+    return (f'<span data-dw-from="{a.isoformat()}" data-dw-to="{b.isoformat()}"{" data-dw-long" if long else ""}>'
+            f'{plain_date(a)} – {plain_date(b, long)}</span>')
 
 def time_html(g):
     k = kickoff(g)
@@ -508,17 +516,12 @@ def ch_size(text):
     n = len(text)
     return "xl" if n <= 3 else "l" if n <= 5 else "m" if n <= 9 else "s"
 
-def when_word(g):
+def status_attrs(g):
+    """The hero card's status line: the plain date, which app.js turns into Today / Tonight / Tomorrow."""
     d = game_date(g); k = kickoff(g)
-    if d == TODAY: return "tonight" if k and k.hour >= 17 else "today"
-    if d == TODAY + timedelta(days=1): return "tomorrow"
-    return d.strftime("%a, %b %-d") if d else "soon"
-
-def status_text(g):
-    d = game_date(g); k = kickoff(g)
-    if d == TODAY: return "Tonight" if k and k.hour >= 17 else "Today"
-    if d == TODAY + timedelta(days=1): return f"Tomorrow · {d.strftime('%a, %b %-d')}"
-    return d.strftime("%a, %b %-d") if d else "Date TBA"
+    if not d: return "", "Date TBA"
+    eve = " data-dw-eve" if k and k.hour >= 17 else ""
+    return f' data-dw="{d.isoformat()}" data-dw-form="status"{eve}', plain_date(d)
 
 TIME_LABEL = {"fb": "Kickoff", "mbb": "Tip-off", "wbb": "Tip-off", "wr": "Starts"}
 
@@ -649,8 +652,9 @@ def hero_card(g, root, first=False, compact=False, hidden=False):
         primary = (f'<div class="hc-actions"><a class="hc-btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g["id"])}">'
                    f'Watch on {e(o["value"])} <span aria-hidden="true">→</span></a></div>')
     verb = STATUS_VERB.get(g["sport"], "Starts")
+    s_attrs, s_text = status_attrs(g)
     return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
-<p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}>{e(status_text(g))}</p>
+<p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}{s_attrs}>{e(s_text)}</p>
 <div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
 <p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
 {watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
@@ -663,7 +667,7 @@ def today_strip(games, root):
         f'<span class="m">{e(SPORTS[g["sport"]]["short"])} {e(matchup(g))}</span>'
         f'<span class="o{" warn" if st(g["outlet"]) == "conflict" else ""}">{"Not settled" if st(g["outlet"]) == "conflict" else e(outlet(g))}</span></a>'
         for g in games)
-    return f'<div class="strip"><p class="strip-h">Today · {len(games)} games</p>{rows}</div>'
+    return f'<div class="strip"><p class="strip-h">{dw(game_date(games[0]), "cap")} · {len(games)} games</p>{rows}</div>'
 
 def result_lead(g):
     r = g["result"]; s = SPORTS[g["sport"]]
@@ -672,7 +676,7 @@ def result_lead(g):
         big = f'<p class="hc-score {wl.lower()}">{wl} {e(score_text(g))}</p>'
     else: big = f'<p class="hc-score">{e(score_text(g))}</p>'
     aired = f' · aired on {e(outlet(g))}' if g["outlet"].get("value") else ""
-    return (f'<div class="lead"><p class="hc-status">Final · today</p><h1 class="hc-match">{e(title_matchup(g))}</h1>'
+    return (f'<div class="lead"><p class="hc-status">Final · {dw(game_date(g), "lower")}</p><h1 class="hc-match">{e(title_matchup(g))}</h1>'
             f'<p class="hc-sub">{e(s["name"])}{aired}</p>{big}</div>')
 
 def home_desc(g):
@@ -698,15 +702,18 @@ def build_home():
         cards = "".join(hero_card(g, root, first=(i == 0), hidden=(i > 0)) for i, g in enumerate(left))
         if nxt: cards += hero_card(nxt, root, hidden=True)
         strip = today_strip(left, root) if len(left) > 1 else ""
-        hero = (f'<p class="lead-note" data-ended-note hidden>Today\'s game is over. Score coming soon.</p>'
+        hero = (f'<p class="lead-note" data-ended-note hidden>{dw(TODAY, "note", f"The {plain_date(TODAY)} game")} is over. Score coming soon.</p>'
                 f'{cards}{strip}')
         cls = " busy" if strip else ""
         later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
     else:
         done_today = [g for g in today if is_final(g)]
         lead = (result_lead(done_today[-1]) if done_today
-                else '<div class="lead"><p class="lead-big">No Iowa game today.</p></div>')
-        hero = lead + (f'<p class="next-h">Next up</p>' + hero_card(nxt, root, first=not done_today, compact=True) if nxt else "")
+                else f'<div class="lead"{f" data-no-game-before={chr(34)}{game_date(nxt).isoformat()}{chr(34)}" if nxt else ""}>'
+                     f'<p class="lead-big">No Iowa game today.</p></div>')
+        # data-no-game-before: app.js hides "No Iowa game today" + "Next up" once the next game's day arrives
+        # (the build can be a day old by morning).
+        hero = lead + (f'<p class="next-h" data-next-h>Next up</p>' + hero_card(nxt, root, first=not done_today, compact=True) if nxt else "")
         cls = " split"
         later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
     body = f"""<section class="hero-full{cls}" aria-label="Where to watch">{hero}
@@ -773,7 +780,7 @@ def build_game(g):
     body = f"""<section class="answer"{window_attrs(g)}>
 <div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
 <div class="hc-head"><div><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
-<div class="when">{e(when)}{'' if (k and not done) else ' · ' + time_html(g)}</div></div>{share_icon_btn(g)}</div>
+<div class="when">{when}{'' if (k and not done) else ' · ' + time_html(g)}</div></div>{share_icon_btn(g)}</div>
 {card}{result}
 {f'<div class="actions">{watch}</div>' if watch else ''}
 </section>
@@ -869,7 +876,7 @@ def build_about():
 <p>This site answers one question fast: <b>where can I watch the Iowa game?</b> Every game shows the channel or stream, the start time in your time zone, and <b>how sure we are</b>, with a link to the source.</p>
 <h2>How it works</h2><ul>
 <li>Football, men's and women's basketball and wrestling: every Iowa game that's on TV or a main streaming service. Each one is entered by hand from Iowa's schedules and TV releases, the networks' own listings and news reports, with a link to every source. Automatic checks are on the way.{(" " + api_credit) if api_credit else ""}</li>
-<li>The site rebuilds every night, so "Today" always means today.</li>
+<li>"Today" and "Tomorrow" come from your own device's clock, so they're right even before the nightly rebuild lands.</li>
 <li>Season schedules are a starting point. Closer to game time we look for the broadcaster's listing or Iowa's game-day notes before we call it Confirmed.</li>
 <li>If two current listings disagree, we show both instead of guessing.</li></ul>
 <h2 id="badges">What the badges mean</h2><ul class="key">
@@ -976,6 +983,12 @@ def checks():
         if end and end < NOW - timedelta(hours=2) and not g.get("event"):
             warnings.append(f"{g['id']}: game should be over, no result entered")
 
+def build_trigger():
+    """Who started this build: 'Nightly rebuild · schedule', 'Nightly rebuild · workflow_dispatch', 'netlify' or 'local'."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        return f'{os.environ.get("GITHUB_WORKFLOW", "github")} · {os.environ.get("GITHUB_EVENT_NAME", "?")}'
+    return "netlify" if os.environ.get("NETLIFY") else "local"
+
 def run_log(pages):
     snap_path = DATA / "last_build.json"
     prev = json.loads(snap_path.read_text()) if snap_path.exists() else {}
@@ -991,7 +1004,7 @@ def run_log(pages):
     snap_path.write_text(json.dumps(snap, indent=1))
     sts = [st(g["outlet"]) for g in GAMES if not is_final(g)]
     soon = [g for g in upcoming if (game_date(g) - TODAY).days <= 14]
-    entry = {"run_at": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    entry = {"run_at": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "trigger": build_trigger(),
              "result": "failed" if errors else ("partial" if warnings else "ok"),
              "pages": pages, "games": len(GAMES),
              "by_sport": {sid: sum(1 for g in GAMES if g["sport"] == sid) for sid in SPORTS},
@@ -1002,7 +1015,7 @@ def run_log(pages):
              "rule_flags": sum(w.startswith("RULE") for w in warnings),
              "stale": sum(w.startswith("STALE") for w in warnings),
              "changes": changes, "warnings": warnings, "errors": errors,
-             "needs_brent": [w for w in warnings if w.startswith(("CONFLICT", "TODAY"))]}
+             "needs_brent": [w for w in warnings if w.startswith(("CONFLICT", "TODAY", "STALE"))]}
     with open(DATA / "run-log.jsonl", "a") as fh: fh.write(json.dumps(entry) + "\n")
     return entry
 
