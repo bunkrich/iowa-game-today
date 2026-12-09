@@ -101,3 +101,23 @@ jobs:
           [ "$result" = "skipped" ] && exit 0
           suffix=""; if [ "$JOB_STATUS" != "success" ] || [ "$result" = "failed" ]; then suffix="/fail"; fi
           curl -fsS -m 10 --retry 3 --data-raw "$(tail -n 1 data/fetch-log.jsonl | cut -c1-9000)" "$HC$suffix" > /dev/null || echo "::warning::Healthchecks ping failed"
+
+      # Discord (added Dec 8, 2026): every run posts one card to #run-logs on the private Brent HQ Alerts server;
+      # a failed or "needs Brent" run also posts to #alerts. Secrets DISCORD_RUNLOGS_WEBHOOK and
+      # DISCORD_ALERTS_WEBHOOK; unset = skipped. Never fails the workflow.
+      - name: Post to Discord
+        if: always()
+        env:
+          DISCORD_RUNLOGS_WEBHOOK: ${{ secrets.DISCORD_RUNLOGS_WEBHOOK }}
+          DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          status=$(python3 -c "import json;print(json.load(open('fetch-output.json'))['result'])" 2>/dev/null || echo failed)
+          [ "$status" = "skipped" ] && exit 0
+          if [ "$JOB_STATUS" != "success" ]; then status=failed; fi
+          python3 .github/scripts/discord_notify.py --site "Iowa Game Today" --job "Schedule fetch ({mode})" \
+            --status "$status" --from-jsonl data/fetch-log.jsonl --summary "{errors}" \
+            --field "API games matched={matched} of {api_games}" \
+            --field "Filled (channel / time / score)={filled[outlet]} / {filled[time]} / {filled[result]}" \
+            --field "Would fill={would_fill[outlet]} / {would_fill[time]} / {would_fill[result]}" \
+            --attention-if needs_brent || true
