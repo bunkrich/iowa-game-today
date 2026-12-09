@@ -44,3 +44,7 @@ Built by Brent (@bunkrich).
 ## Form submissions → Discord
 
 Every verified Netlify Forms submission triggers `netlify/functions/submission-created.js`, which posts the fields to the private **Brent HQ Alerts** Discord server, `#forms` channel. The webhook URL lives only in the Netlify environment variable `DISCORD_FORMS_WEBHOOK` (secret, never in the repo). If it is missing or Discord fails, the function logs it and returns 200, so a submission is never affected. The function only runs on production deploys.
+
+## Run logs → Discord
+
+Every routine run posts one card to `#run-logs` on the private **Brent HQ Alerts** Discord server (the nightly rebuild and the schedule fetch). A run that failed or lists something under "needs Brent" also posts to `#alerts`. Healthchecks.io stays the alarm for a run that never happens and posts to `#health` itself. The cards come from `.github/scripts/discord_notify.py` (the same file in every project repo, so every message looks the same). The webhook URLs live only in the GitHub Actions secrets `DISCORD_RUNLOGS_WEBHOOK` and `DISCORD_ALERTS_WEBHOOK`; a missing secret skips that channel and never fails a workflow.
