@@ -356,7 +356,7 @@ Fix 1 is not part of the reskin. If you approve it, it goes out as its own small
 - **Search Console and Netlify settings.** Off-limits by your rules, and not needed for this audit.
 - **The `FETCH_MODE` repo variable.** Not readable from here. The fetch log shows one dry run and no writes.
 
-## Live checks (Dec 8, about 6:15 PM Iowa)
+## Live checks (Dec 8, about 6 PM Iowa)
 
 | Check | Result |
 |---|---|
