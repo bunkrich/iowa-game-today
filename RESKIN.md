@@ -155,6 +155,8 @@ The boards have a few lines that were written by hand. The build shows what the 
 | Short names in the desktop guide ("WIU", "Iowa St.") | Full opponent names, clipped to fit |
 | "vs Alabama · Des Moines" in schedule rows | Opponent + tag. No city (it isn't its own field) |
 | Wrestling "day 1 of 2" | "Through tomorrow", the day-word text the site already has |
+| Gold "Tournament" chip on the Soldier Salute | The chip shows a game's `tag` only. Soldier Salute has none, so no chip |
+| "Session times come from the meet…" | "App only, no TV channel." |
 
 ## 8. The three PRs
 
