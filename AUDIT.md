@@ -6,10 +6,10 @@ Audited commit: `8e9d6ba` (main, after the flip card and the Discord form alerts
 ## TLDR
 
 - 🟢 **The engine is sound and the reskin can stay in the template and CSS layer.** The rulebook, the data files, the nightly build and every URL can be left exactly as they are.
-- 🔴 **One real accuracy bug, and it lands on CFP morning.** GitHub starts the "nightly" rebuild 11 to 13 hours late (4 of 4 scheduled runs so far), so the first rebuild of the day arrives around noon Iowa time. The words "Today" and "Tomorrow" are baked in at build time, so every morning the site is a day behind. I replayed Sat Dec 19 at 9:30 AM Iowa: the home page says **"No Iowa game today"** and **"Tomorrow"** 90 minutes before kickoff at Tennessee. Channel and time stay right; the day words are wrong. Small fix, and it should ship before Dec 19, separate from the reskin.
+- 🔴 **One real accuracy bug, and it lands on CFP morning.** GitHub starts the "nightly" rebuild 11 to 13 hours late (4 of 4 scheduled runs so far), so the first rebuild of the day arrives around noon Iowa time. The words "Today" and "Tomorrow" are baked in at build time, so every morning the site is a day behind. I replayed Sat Dec 19 at 9:30 AM Iowa: the home page says **"No Iowa game today"** and **"Tomorrow"** 90 minutes before kickoff at Tennessee. The live site does the same for Wed Dec 9 (women's Cy-Hawk game) until a rebuild lands. Channel and time stay right; the day words are wrong. Small fix, separate from the reskin, and the sooner the better.
 - 🟡 **The canvas shows several things the site has no data for** (a check time of day, rankings, a dated signal log, a season calendar feed, per-game share images) and leaves out one thing the site has (the flip card). Each needs a decision before the build.
 - 🟡 **The signal meter needs one mapping decision.** In build.py, Changed and Stale are flags on top of a status, not statuses. The canvas draws them as if they replace it.
-- 🟢 Speed, SEO and accessibility are strong today (Lighthouse 95 to 100 on a local build). The job of the reskin is to not lose that.
+- 🟢 Speed, SEO and accessibility are strong today (Lighthouse 95 to 100, local and live). The job of the reskin is to not lose that.
 - 💜 **21 questions for you at the bottom**, each with my recommendation. Then I stop and wait.
 
 ## How I checked
@@ -22,7 +22,7 @@ Audited commit: `8e9d6ba` (main, after the flip card and the Discord form alerts
 - Read all 15 canvas artboards and all 5 comment threads, the rebuild brief, and the Notion project page, tasks and handoffs.
 - Pulled the Actions run history from GitHub for the nightly workflow.
 
-**Not checked yet:** the live site itself. This cloud workspace's network blocks `iowagametoday.com`. Everything below about the live server (compression, HSTS, the real 404 status, redirects, live Lighthouse) is marked as unverified. See "What I couldn't check".
+- Checked the live site last, after you approved network access to `iowagametoday.com`: served headers, redirects, the 404, live Lighthouse and screenshots at the three widths. Results are in "Live checks" near the end. The live CSS and JS are the same files as the audited commit.
 
 ## Scorecard
 
@@ -35,7 +35,7 @@ Audited commit: `8e9d6ba` (main, after the flip card and the Discord form alerts
 | 5 | Performance | 🟢 Green | 95 to 100. One layout shift on game pages. |
 | 6 | SEO | 🟢 Green | Clean titles, canonicals, sitemap and structured data. Small gaps only. |
 | 7 | Accessibility | 🟡 Yellow | Lighthouse 100, but some tap targets and text are too small, and the flip card's name is off. |
-| 8 | Security headers and forms | 🟡 Yellow | Good basics. No content security policy. Live headers unverified. |
+| 8 | Security headers and forms | 🟡 Yellow | Good basics, confirmed live (HSTS, compression). No content security policy. |
 | 9 | Dead code | 🟡 Yellow | About 5 KB of dead CSS, two unused functions, one dead script block. |
 
 ---
@@ -81,6 +81,10 @@ That is every scheduled run so far (4 of 4). All ran and all succeeded, just hal
 - Home: "No Iowa game today." then "NEXT UP · TOMORROW · KICKS OFF IN 1H 30M".
 - Football page: "Tomorrow · 11 AM CT".
 - ABC and the time are correct. The countdown is correct (the script computes it live). Only the day words are wrong.
+
+**Confirmed on the live site.** I loaded the live home page (built Dec 8, 5:46 PM Iowa) with the browser clock set to Wed Dec 9, 8:00 AM Iowa. It reads: "No Iowa game today. NEXT UP · TOMORROW · TIPS OFF IN 11H 00M · Iowa vs. Iowa State". That game is that night. The women's schedule row says "Tomorrow · 7 PM CT". Unless something redeploys the site first, that is what visitors see Wednesday morning until the late nightly lands around noon.
+
+**Stopgap that needs no code:** run the "Nightly rebuild" workflow by hand after midnight Iowa time (Actions tab, Run workflow). Any merge to main also redeploys.
 
 The About page says: "The site rebuilds every night, so "Today" always means today" (`build.py:872`). Right now that is not true.
 
@@ -225,11 +229,24 @@ Lighthouse 12, local build, simulated slow phone. Local numbers have no compress
 
 (The 96 on game pages is a local-only console error: `/api/where` needs Netlify.)
 
+Live site, same settings:
+
+| Page | Perf | A11y | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Home (mobile) | 99 | 100 | 96 | 100 | 1.1 s | 110 ms | 0 |
+| Game page (mobile) | 95 | 100 | 96 | 100 | 1.0 s | 20 ms | **0.137** |
+| Sport page (mobile) | 100 | 100 | 96 | 100 | 1.1 s | 80 ms | 0.01 |
+| Home (desktop) | 100 | 100 | 96 | 100 | 0.3 s | 0 ms | 0.001 |
+| Game page (desktop) | 100 | 100 | 96 | 100 | 0.3 s | 0 ms | 0.036 |
+
+(The live 96 is my workspace, not the site: its network blocks the two analytics scripts, and Lighthouse counts the failed loads. From a normal connection expect 100.)
+
 - **Page weight:** 87 to 98 KB uncompressed. HTML 12 to 16 KB, `styles.css` 33.7 KB, `app.js` 21 KB, `anton.woff` 16.4 KB.
+- **Live, compressed: 38 to 40 KB per page.** HTML 3.6 to 5.1 KB, CSS 8.5 KB, JS 6.5 KB, font 16.5 KB. The font is the biggest single piece, which matters when On Air adds two more families.
 - 🟡 **Layout shift on game pages (0.137, above the 0.1 "good" line).** When the script turns the flip card on, the front face grows to match the back and pushes The details down. Fix: size the card in CSS so nothing moves.
 - 🟡 CSS and JS are not minified, and 19 to 28 KB of the CSS is unused on any one page.
 - 🟡 The font ships as `.woff`, not the smaller `.woff2`.
-- 🟡 `netlify.toml` sets no long cache for `styles.css?v=…`, `app.js?v=…` or the font, though their URLs already change with every build.
+- 🟡 `netlify.toml` sets no long cache for `styles.css?v=…`, `app.js?v=…` or the font, though their URLs already change with every build. Live, they are served `max-age=0, must-revalidate`, so every page view re-asks the server about each one.
 - ⚠️ **Reskin risk:** On Air adds two font families (Inter Tight, JetBrains Mono), contour art and more motion. Budget for Phase 2: Lighthouse mobile 95 or better on all three page types, CLS under 0.05, fonts self-hosted as subsetted `.woff2` with no request to Google.
 
 ## 6. SEO 🟢
@@ -241,7 +258,7 @@ Lighthouse 12, local build, simulated slow phone. Local numbers have no compress
 - 🟡 `/report/` can be indexed but is not in the sitemap. Pick one (I'd add it to noindex: it is a form, not content).
 - 🟡 Some game titles run a little past 60 characters, and the home description is 171. Google may trim them. Not worth changing during a reskin.
 - 🟡 One share image for all 100 pages.
-- ❓ Unverified until I can reach the live site: the 404 page returns a real 404 status, `www` and `http` redirect to the main address, and what Search Console sees.
+- 🟢 Live: a missing page returns a real 404 status with the 404 page. `www.` redirects (301) to the main address. A URL without its closing slash redirects (301) to the one with it.
 
 **Reskin rule:** titles, descriptions, canonicals, structured data and the sitemap must come out byte-for-byte the same. I'll diff them before and after.
 
@@ -264,7 +281,8 @@ Lighthouse 12, local build, simulated slow phone. Local numbers have no compress
 - 🟡 **No content security policy.** The pages use small inline scripts (analytics loader `build.py:266`, structured data, the `/me/` script `build.py:907`), so a policy needs hashes or moving those into `app.js`. Worth doing after the reskin, in report-only mode first.
 - 🟡 **The form has a honeypot only** (`build.py:893`). Fine at this traffic. If spam starts, Netlify's own filter is the next step (a Netlify setting, so yours to change).
 - 🟡 **Discord forward** (`netlify/functions/submission-created.js`, merged today): the webhook is a Netlify secret, failures never block a submission, good. Long answers are cut at 1,000 characters in Discord; the full text stays in Netlify.
-- ❓ Unverified until I can reach the live site: HSTS, compression, and the headers actually served.
+- 🟢 Live: HSTS is on (`max-age=31536000`), Brotli compression is on, and all four headers from `netlify.toml` are served on pages and files.
+- 🟡 Small: the `/api/where` answer doesn't carry `X-Content-Type-Options` (edge function responses skip the `netlify.toml` headers). One line in `where.js` fixes it.
 
 ## 9. Dead code 🟡
 
@@ -281,7 +299,7 @@ The reskin replaces the stylesheet, so the dead CSS goes away on its own. The re
 
 | # | Fix | Impact | Effort | When |
 |---|---|---|---|---|
-| 1 | Day words ("Today", "Tomorrow", "No game today") from the visitor's clock, not the build clock. Fix the About line with it. | 🔴 High: the site is a day behind every morning, including CFP morning | Small | **Before Dec 19**, own PR |
+| 1 | Day words ("Today", "Tomorrow", "No game today") from the visitor's clock, not the build clock. Fix the About line with it. | 🔴 High: the site is a day behind every morning, including CFP morning | Small | **As soon as you OK it** (well before Dec 19), own PR |
 | 2 | Recheck the CFP game on Dec 17 or later (your existing task, but Dec 16 is one day too early to clear the stale flag) | High | Tiny | Dec 17 to 19 |
 | 3 | Make the "Checked" pill speak for its own page | High (trust) | Small | With the reskin |
 | 4 | Fixture build: `--data`, `--out`, `--no-log` flags and a sample data file with every state | High for a safe reskin | Small | First step of Phase 2 |
@@ -333,9 +351,27 @@ Fix 1 is not part of the reskin. If you approve it, it goes out as its own small
 
 ## What I couldn't check
 
-- **The live site.** This workspace's network blocks `iowagametoday.com`. Unverified: served headers (HSTS, compression, caching), the real 404 status, `www` and `http` redirects, live Lighthouse, live screenshots. I'm asking for access to that one host; if it's granted I'll add a "Live checks" section here.
+- **The plain `http://` redirect.** This workspace only makes HTTPS requests, so I couldn't watch `http://` bounce to `https://`. HSTS is on and Netlify forces HTTPS by default, so I expect it works.
+- **Lighthouse "best practices" from a normal connection.** Mine blocks the analytics hosts (see section 5).
 - **Search Console and Netlify settings.** Off-limits by your rules, and not needed for this audit.
 - **The `FETCH_MODE` repo variable.** Not readable from here. The fetch log shows one dry run and no writes.
+
+## Live checks (Dec 8, about 6:15 PM Iowa)
+
+| Check | Result |
+|---|---|
+| Home, CFP game page, men's basketball page at 430, 1180, 1920 | Match the local build of the audited commit. Same `styles.css` and `app.js` version. |
+| `https://www.iowagametoday.com/` | 301 to `https://iowagametoday.com/` |
+| `/football/2026-postseason` (no closing slash) | 301 to `/football/2026-postseason/` |
+| A made-up URL | 404 status, 404 page |
+| HSTS | `max-age=31536000` |
+| Compression | Brotli on HTML, CSS, JS, sitemap |
+| Security headers | All four from `netlify.toml` served |
+| Caching | HTML, CSS, JS, font: `max-age=0, must-revalidate`. `og.png`: 7 days. `/api/where`: `private, no-store`. |
+| `/cal/fb-2026-postseason.ics` | 200, `text/calendar` |
+| `robots.txt`, `sitemap.xml` | 200 |
+| Lighthouse | Table in section 5 |
+| Day words with the clock at Wed Dec 9, 8:00 AM Iowa | Wrong, as predicted (section 2) |
 
 ---
 
@@ -345,7 +381,7 @@ Each has my recommendation. "All as recommended" is a fine answer.
 
 **Before Dec 19**
 
-1. 💜 **Ship the day-words fix now, as its own small PR?** It makes "Today", "Tomorrow" and "No game today" come from the visitor's clock, so the late nightly can't make them wrong. No rule, data or URL changes. **Recommend: yes, this week**, so it's live well before Sat Dec 19.
+1. 💜 **Ship the day-words fix now, as its own small PR?** It makes "Today", "Tomorrow" and "No game today" come from the visitor's clock, so the late nightly can't make them wrong. No rule, data or URL changes. **Recommend: yes, right away.** It's wrong every morning now, and it must be live well before Sat Dec 19.
 2. 💜 **Add `trigger` to the run log and put STALE games into `needs_brent`, in the same PR?** **Recommend: yes.** Tiny, and it makes the log tell you about a stale game before game day.
 
 **Canvas, round 2**
