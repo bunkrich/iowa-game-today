@@ -50,6 +50,52 @@
     if (d === today) el.textContent = 'today'; else if (d === dayKey(y, viewer)) el.textContent = 'yesterday';
   });
 
+  // Day words from the visitor's clock, never the build's: the nightly can start hours late, so the
+  // HTML holds the plain date ("Wed, Dec 9") and this adds "Today" / "Tonight" / "Tomorrow".
+  // Game dates are Iowa dates, so "today" is Iowa's date right now.
+  (function () {
+    var now = window.__IGT_NOW ? new Date(window.__IGT_NOW) : new Date();
+    var today = dayKey(now, IOWA);
+    function shift(key, n) { var d = new Date(key + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+    var tomorrow = shift(today, 1), yesterday = shift(today, -1);
+    function rel(key) { return key === today ? 0 : key === tomorrow ? 1 : key === yesterday ? -1 : null; }
+    function fmt(key, long) {
+      return new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: long ? 'numeric' : undefined, timeZone: 'UTC' })
+        .format(new Date(key + 'T12:00:00Z'));
+    }
+    // Returns the new text, or null to keep the plain date.
+    var forms = {
+      label: function (r) { return r === 0 ? 'Today' : r === 1 ? 'Tomorrow' : null; },
+      status: function (r, key, el) {
+        if (r === 0) return el.hasAttribute('data-dw-eve') ? 'Tonight' : 'Today';
+        return r === 1 ? 'Tomorrow · ' + fmt(key) : null;
+      },
+      cap: function (r) { return r === 0 ? 'Today' : r === 1 ? 'Tomorrow' : r === -1 ? 'Yesterday' : null; },
+      lower: function (r) { return r === 0 ? 'today' : r === 1 ? 'tomorrow' : r === -1 ? 'yesterday' : null; },
+      note: function (r) { return r === 0 ? 'Today’s game' : r === -1 ? 'Yesterday’s game' : null; }
+    };
+    document.querySelectorAll('[data-dw]').forEach(function (el) {
+      var key = el.getAttribute('data-dw'), f = forms[el.getAttribute('data-dw-form')] || forms.label;
+      var t = f(rel(key), key, el);
+      if (t) el.textContent = t;
+    });
+    // Multi-day events: "Through tomorrow" while one is under way
+    document.querySelectorAll('[data-dw-from]').forEach(function (el) {
+      var a = el.getAttribute('data-dw-from'), b = el.getAttribute('data-dw-to'), long = el.hasAttribute('data-dw-long');
+      if (a <= today && today <= b) {
+        el.textContent = 'Through ' + (b === today ? 'today' : b === tomorrow ? 'tomorrow' : fmt(b, long));
+      } else if (rel(a) !== null || rel(b) !== null) {
+        el.textContent = (forms.label(rel(a)) || fmt(a)) + ' – ' + (forms.label(rel(b)) || fmt(b, long));
+      }
+    });
+    // Home, built on a day with no game: once the next game's day arrives, "No Iowa game today" is wrong.
+    var lead = document.querySelector('[data-no-game-before]');
+    if (lead && today >= lead.getAttribute('data-no-game-before')) {
+      lead.hidden = true;
+      var nh = document.querySelector('[data-next-h]'); if (nh) nh.hidden = true;
+    }
+  })();
+
   // Home hero: big time in the viewer's zone, Iowa time small (hidden when they match)
   var sameZone = function (d) { return tzShort(d, viewer) === tzShort(d, IOWA); };
   document.querySelectorAll('[data-big-time]').forEach(function (el) {

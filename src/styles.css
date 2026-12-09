@@ -151,7 +151,7 @@ body.home main{padding-top:0}
 .hero-full::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:16%;height:46%;
   background:radial-gradient(closest-side,rgba(255,205,0,.16),transparent);filter:blur(20px);pointer-events:none}
 .hc{display:flex;flex-direction:column}
-.hc[hidden],.lead-note[hidden]{display:none}
+.hc[hidden],.lead-note[hidden],.lead[hidden],.next-h[hidden]{display:none}
 .hc-status{margin:0;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
   display:flex;align-items:center;gap:8px}
 .hc-match{margin:4px 0 0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
