@@ -358,8 +358,8 @@
       io.observe(el);
     });
   })();
-  // "TV & stream" card: local FOX/CBS/NBC/ABC station from the visitor's approximate area
-  // (asked for only when the card is opened) or a ZIP they type, saved only in this browser.
+  // Game page, TV panel: the local FOX/CBS/NBC/ABC station from the visitor's approximate area or a ZIP
+  // they type (saved only in this browser). Without JS the box just says "Your local ABC station".
   (function () {
     var card = document.querySelector('[data-chnum][data-has-local]');
     var dataEl = document.getElementById('local-tv');
@@ -367,27 +367,42 @@
     var LT; try { LT = JSON.parse(dataEl.textContent); } catch (e) { return; }
     var KEY = 'igt.zip';
     var areaEl = card.querySelector('[data-area]');
+    var box = card.querySelector('[data-area-box]');
+    var zipOut = card.querySelector('[data-zip-out]');
+    var change = card.querySelector('[data-area-change]');
     var form = card.querySelector('[data-zip-form]');
     var input = form.querySelector('input');
     var asked = false;
     function saved() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
     function save(z) { try { localStorage.setItem(KEY, z); } catch (e) {} }
+    function showForm(on) { form.hidden = !on; change.setAttribute('aria-expanded', on ? 'true' : 'false'); }
     function fill(zip, how) {
       var mid = zip ? LT.z[zip.slice(0, 3)] : null, m = mid ? LT.m[mid] : null;
       card.querySelectorAll('[data-local]').forEach(function (el) {
-        var net = el.getAttribute('data-local'), out = el.querySelector('[data-local-out]');
-        if (m && m.s[net]) { out.textContent = m.s[net]; out.classList.remove('dim'); }
-        else { out.textContent = zip ? 'look for your local ' + net + ' station in your guide' : 'enter your ZIP below'; out.classList.add('dim'); }
+        var net = el.getAttribute('data-local'), out = el.querySelector('[data-local-out]'), k = el.querySelector('[data-local-k]');
+        var st = m && m.s[net];   // [call letters, over-the-air channel]
+        if (st) {
+          out.textContent = st[0] + ' ';
+          var w = document.createElement('span'); w.className = 'vh'; w.textContent = 'channel '; out.appendChild(w);
+          var n = document.createElement('b'); n.textContent = st[1]; out.appendChild(n);
+          out.className = 'lt-st' + ((st[0] + st[1]).length > 7 ? ' long' : '');
+          k.textContent = net + ' near ' + m.n;
+        } else {
+          out.textContent = 'Your local ' + net + ' station'; out.className = 'lt-st txt';
+          k.textContent = net + ' near you';
+        }
       });
-      if (!zip) { areaEl.textContent = 'We couldn’t tell your area.'; form.hidden = false; return; }
-      areaEl.textContent = (m ? m.n + ' area' : 'ZIP ' + zip + ': we don’t list stations there yet') + ' · ' + how + '.';
+      box.hidden = false; areaEl.hidden = false;
+      zipOut.textContent = zip || 'Set';
+      if (!zip) { areaEl.textContent = 'We couldn’t tell your area. Enter your ZIP to see your station.'; showForm(true); return; }
+      areaEl.textContent = (m ? '' : 'ZIP ' + zip + ': we don’t list stations there yet. ') + how.charAt(0).toUpperCase() + how.slice(1) + '.';
       input.value = zip;
     }
     function guess() {
       if (asked) return; asked = true;
       var z = saved();
       if (z) return fill(z, 'from the ZIP you saved');
-      areaEl.textContent = 'Finding your area…';
+      areaEl.hidden = false; areaEl.textContent = 'Finding your area…';
       fetch('/api/where', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
         .then(function (d) {
           if (d && /^\d{5}$/.test(d.zip || '')) fill(d.zip, 'best guess from your connection' + (d.city ? ' (' + d.city + (d.region ? ', ' + d.region : '') + ')' : ''));
@@ -395,17 +410,16 @@
         })
         .catch(function () { fill('', ''); });
     }
-    if (card.tagName !== 'DETAILS' || card.open) guess();
-    else card.addEventListener('toggle', function () { if (card.open) guess(); });
-    card.querySelector('[data-area-change]').addEventListener('click', function () {
-      form.hidden = !form.hidden; if (!form.hidden) input.focus();
+    guess();
+    change.addEventListener('click', function () {
+      showForm(form.hidden); if (!form.hidden) input.focus();
     });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var z = (input.value || '').replace(/\D/g, '').slice(0, 5);
       if (z.length !== 5) { input.setCustomValidity('Enter a 5-digit ZIP code'); input.reportValidity(); return; }
       input.setCustomValidity('');
-      save(z); fill(z, 'from your ZIP'); form.hidden = true;
+      save(z); fill(z, 'from your ZIP'); showForm(false);
     });
     input.addEventListener('input', function () { input.setCustomValidity(''); });
   })();
@@ -465,14 +479,14 @@
       }
     });
   })();
-  // Game page: tapping the answer card jumps to TV & stream in The details (opening it if closed).
+  // Game page: "Channel numbers" on the card (or the card itself, when it has no back) glides down to
+  // Every way to watch.
   (function () {
     var card = document.querySelector('[data-chnum]');
     if (!card) return;
     document.querySelectorAll('[data-open-tvs]').forEach(function (t) {
       t.addEventListener('click', function (ev) {
         ev.preventDefault();   // a link to #tv-stream without JS; with JS it glides there
-        card.open = true;
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200);
       });

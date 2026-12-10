@@ -469,83 +469,138 @@ def local_tv_json():
     z, m = {}, {}
     for mid, mk in LOCAL_TV.get("markets", {}).items():
         for p in mk["zip3"]: z[p] = mid
-        m[mid] = {"n": mk["name"], "s": {net: f'{v["call"]}, channel {v["ch"]}' for net, v in mk["stations"].items()}}
+        m[mid] = {"n": mk["name"], "s": {net: [v["call"], v["ch"]] for net, v in mk["stations"].items()}}
     return json.dumps({"z": z, "m": m}, separators=(",", ":"))
 
-def channel_card(o, root):
-    """Collapsed 'TV & stream' card under the answer, in two sections.
-    TV: DirecTV/DISH numbers (same everywhere), cable (varies), and for FOX/CBS/NBC/ABC the local
-    station found from the visitor's approximate area or a ZIP they type.
-    STREAM: live-TV apps (no channel numbers) and the network's or streaming service's own app.
-    Lists hide themselves when their data is stale."""
+ICON = {
+    "tv": '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="4" width="16" height="11" rx="2"/><path d="M7 18h6"/></svg>',
+    "stream": '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="2" width="10" height="16" rx="2.5"/><path d="M9 7.5l3 2-3 2z" fill="currentColor"/></svg>',
+    "radio": '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10a6 6 0 0 1 12 0M7 10a3 3 0 0 1 6 0"/><circle cx="10" cy="13" r="1.5" fill="currentColor"/></svg>'}
+
+def panel(kind, name, body, note=""):
+    """One 'Every way to watch' panel on a game page: icon + name in gold, a short note on the right."""
+    return (f'<section class="pn" aria-label="{e(name)}"><div class="pn-h"><h3>{ICON[kind]}{e(name)}</h3>'
+            + (f'<span class="pn-n">{e(note)}</span>' if note else "") + f'</div>{body}</section>')
+
+def app_parts(name):
+    """'FOX One (TV provider login or subscription)' -> (name, note, key, url). The link is the service's own
+    website: it opens the installed app on a phone and still works on desktop and TV browsers."""
+    urls = SERVICES.get("web", {}).get("urls", {})
+    base = name.split(" (")[0].strip()
+    note = name[len(base):].strip().strip("()")
+    key = base if base in urls else ("Sling" if base.startswith("Sling") else None)
+    return base, note[:1].upper() + note[1:], key, (urls[key] if key else "")
+
+def big_row(name, sub, href="", cue="Open", attrs="", rel="noopener"):
+    """The big tap row in a panel: the app's name, one short line under it, OPEN › on the right."""
+    inner = f'<span class="pb-t"><span class="pb-n">{e(name)}</span>' + (f'<span class="pb-s">{e(sub)}</span>' if sub else "") + '</span>'
+    if not href: return f'<div class="pn-big">{inner}</div>'
+    return (f'<a class="pn-big" href="{e(href)}" target="_blank" rel="{rel}"{attrs}>{inner}'
+            f'<span class="pb-go">{cue} <span aria-hidden="true">&rsaquo;</span></span></a>')
+
+def channel_card(o, root, direct=None):
+    """The TV and Stream panels of 'Every way to watch' on a game page.
+    TV: for FOX/CBS/NBC/ABC the local station, found from the visitor's approximate area or a ZIP they
+    type; DirecTV/DISH numbers (same everywhere) and cable (varies).
+    STREAM: the network's or streaming service's own app as the big row, then live-TV apps (no channel
+    numbers). `direct` = (url, game id): a checked link straight to this game, shown as the big row.
+    Lists hide themselves when their data is stale. Returns (panels, footnote, has_local)."""
     parts = outlet_parts(o)
     outs = SERVICES.get("outlets", {})
     parts = [p for p in parts if p in outs]
-    if not parts: return ""
+    if not parts: return "", "", False
     main = parts[0]
     cn = SERVICES.get("channel_numbers", {})
     nums_ok = _fresh_block(cn, "national")
     local_ok = _fresh_block(LOCAL_TV, "local") if LOCAL_TV.get("markets") else False
     tv_parts = [p for p in parts if outs[p].get("kind") == "tv"]
     multi = len(parts) > 1
-    tv, stream, has_local, any_nums = [], [], False, False
+    tv, stream, has_local, any_nums, used_direct = [], [], False, False, False
+    def app_row(x, first):
+        nonlocal used_direct
+        base, note, key, url = app_parts(x)
+        if direct and first and not used_direct:
+            used_direct = True
+            return big_row(base, f"{note} · opens the live page" if note else "Opens the live page", direct[0], "Watch",
+                           f' data-track="watch_click" data-game="{e(direct[1])}"', "nofollow noopener")
+        return big_row(base, note, url, attrs=f' data-track="service_link" data-app="{e(key)}"' if key else "")
+    def chip(x):
+        base, note, key, url = app_parts(x)
+        n = f'<span class="pc-n">{e(note)}</span>' if note else ""
+        if not url: return f'<span class="pn-chip">{e(base)}{n}</span>'
+        return (f'<a class="pn-chip" href="{e(url)}" target="_blank" rel="noopener" data-track="service_link" '
+                f'data-app="{e(key)}">{e(base)}{n}</a>')
+    def num_row(k, v):
+        num, _, rest = str(v).partition(" (")
+        return f'<div><dt>{e(k)}</dt><dd>{e(num)}{f"<span> · {e(rest.rstrip(")"))}</span>" if rest else ""}</dd></div>'
+    def group(p, rows, apps=()):
+        # With two ways to watch, each group says whose it is, unless its first row already does:
+        # a "Peacock" row needs no "Peacock" label, and a live-TV list names its channel itself.
+        label = (e(p) if p == main else f"Also on {e(p)}") if multi and apps else ""
+        if p == main and apps and app_parts(apps[0])[0] == p: label = ""
+        return f'<div class="pn-g">{f"<p class={chr(34)}pn-k{chr(34)}>{label}</p>" if label else ""}{"".join(rows)}</div>'
     for p in parts:
         sv = outs[p]; fresh = _fresh(sv, p)
-        head = (f'<h4>{e(p)}</h4>' if p == main else f'<h4><span class="dim">Also on</span> {e(p)}</h4>') if multi else ""
         if sv.get("kind") == "tv":
-            rows = []
             nums = cn.get("outlets", {}).get(p, {}) if nums_ok else {}
             if p in cfg["local_tv_outlets"] and local_ok:
+                # The ZIP control sits in the first local box; app.js fills the station and shows the control.
+                zbox = form = ""
+                if not has_local:
+                    zbox = ('<div class="lt-z" data-area-box hidden><span class="lt-zk" id="zip-k">Your ZIP</span>'
+                            '<button type="button" class="lt-zb" data-area-change aria-labelledby="zip-k zip-v" aria-expanded="false" '
+                            'aria-controls="zip-form"><span id="zip-v" data-zip-out>Set</span></button></div>')
+                    form = ('<p class="lt-how" data-area hidden></p>'
+                            '<form class="zip" id="zip-form" data-zip-form hidden><label for="zip-in">Your ZIP code</label>'
+                            '<input id="zip-in" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="50309">'
+                            '<button type="submit" class="btn ghost">Save</button></form>')
                 has_local = True
-                rows.append(f'<p class="local" data-local="{e(p)}"><span class="dim">Your local {e(p)} station:</span> '
-                            f'<b data-local-out>finding it&hellip;</b></p>')
-                if sv.get("antenna"): rows.append('<p class="small">Free with an antenna.</p>')
-                rows.append('<p class="dim small">Satellite and cable guides list it by the station\'s name. The number there can be different.</p>')
+                tv.append(f'<div class="lt" data-local="{e(p)}"><div class="lt-row"><div class="lt-a">'
+                          f'<p class="lt-k" data-local-k>{e(p)} near you</p>'
+                          f'<p class="lt-st txt" data-local-out>Your local {e(p)} station</p>'
+                          f'<p class="lt-n">{"Free with an antenna. " if sv.get("antenna") else ""}'
+                          f'Guides list it by name; the number can differ.</p></div>{zbox}</div>{form}</div>')
+            elif p in cfg["local_tv_outlets"]:
+                tv.append(f'<p class="pn-p">{e(p)} is over the air. The local {e(p)} station carries it in your area'
+                          f'{", free with an antenna" if sv.get("antenna") else ""}.</p>')
             elif nums:
                 any_nums = True
-                trs = "".join(f'<tr><th scope="row">{e(k)}</th><td>{e(v)}</td></tr>' for k, v in nums.items())
+                rows = "".join(num_row(k, v) for k, v in nums.items())
                 cable = [c for c in cn.get("cable", []) if c not in nums]
-                if cable: trs += f'<tr><th scope="row">Cable</th><td class="dim">{e(", ".join(cable))}: varies by area. Check your guide.</td></tr>'
-                same = '<p class="dim small">Same number everywhere on DirecTV and DISH.</p>' if {"DirecTV", "DISH"} & set(nums) else ""
-                rows.append(same + f'<table class="nums">{trs}</table>')
-            if rows: tv.append(f'<div class="cn-part">{head}{"".join(rows)}</div>')
+                if cable: rows += f'<div><dt>Cable</dt><dd>varies<span> · {e(", ".join(cable))}</span></dd></div>'
+                tv.append(f'<div class="pn-g"><p class="pn-k">{f"Also on {e(p)}" if p != main else f"{e(p)} channel numbers"}</p>'
+                          f'<dl class="nums">{rows}</dl></div>')
             srows = []
             if fresh:
                 nums_names = set(nums)
                 apps_live = [x for x in sv.get("live_tv", []) if x not in nums_names]
+                srows += [app_row(x, p == main and i == 0) for i, x in enumerate(sv.get("apps", []))]
                 if apps_live:
-                    srows.append(f'<p class="small"><span class="dim">Live TV:</span> {" · ".join(app_link(x) for x in apps_live)}</p>'
-                                 f'<p class="dim small">No channel numbers in these apps. Search &ldquo;{e(p)}&rdquo;.</p>')
-                if sv.get("apps"):
-                    srows.append(f'<p class="small"><span class="dim">{"App" if len(sv["apps"]) == 1 else "Apps"}:</span> {" · ".join(app_link(x) for x in sv["apps"])}</p>')
-            if srows: stream.append(f'<div class="cn-part">{head}{"".join(srows)}</div>')
+                    also = f"Also on {e(p)} · live-TV apps" if multi and p != main and not sv.get("apps") else "Live-TV apps"
+                    srows.append(f'<div class="pn-live"><p class="pn-k">{also} · search &ldquo;{e(p)}&rdquo;</p>'
+                                 f'<div class="pn-chips">{"".join(chip(x) for x in apps_live)}</div></div>')
+            if srows: stream.append(group(p, srows, sv.get("apps", []) if fresh else ()))
         else:
             if fresh and sv.get("apps"):
-                stream.append(f'<div class="cn-part">{head}<p class="small"><span class="dim">Only in the app:</span> '
-                              f'{" · ".join(app_link(x) for x in sv["apps"])}</p>'
-                              + (f'<p class="dim small">Streaming only, so there\'s no TV channel number.</p>' if not tv_parts else "") + '</div>')
+                stream.append(group(p, [app_row(x, p == main and i == 0) for i, x in enumerate(sv["apps"])], sv["apps"]))
+    if direct and not used_direct:
+        stream.insert(0, big_row(main, "Opens the live page", direct[0], "Watch",
+                                 f' data-track="watch_click" data-game="{e(direct[1])}"', "nofollow noopener"))
     if not tv_parts and stream:
-        tv.append('<div class="cn-part"><p class="small dim">Not on a TV channel. This game is streaming only.</p></div>')
-    if not tv and not stream: return ""
-    area = ""
-    if has_local:
-        area = ('<div class="area" data-area-box><p class="small"><span data-area>Finding your area&hellip;</span> '
-                '<button type="button" class="linkish" data-area-change>Change</button></p>'
-                '<form class="zip" data-zip-form hidden><label for="zip-in">Your ZIP code</label>'
-                '<input id="zip-in" name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="postal-code" placeholder="50309">'
-                '<button type="submit" class="btn ghost">Save</button></form></div>'
-                f'<script type="application/json" id="local-tv">{local_tv_json()}</script>')
-    tv_sec = f'<section class="cn-sec" aria-label="TV"><h3>TV</h3>{area}{"".join(tv)}</section>' if tv else ""
-    st_sec = f'<section class="cn-sec" aria-label="Stream"><h3>Stream</h3>{"".join(stream)}</section>' if stream else ""
+        tv.append('<p class="pn-p">Not on a TV channel. This game is streaming only.</p>')
+    if not tv and not stream: return "", "", False
+    tv_note = ("Antenna, cable, satellite" if any(outs[p].get("antenna") for p in tv_parts) else "Cable and satellite") if tv_parts else "No TV channel"
+    tv_sec = panel("tv", "TV", "".join(tv), tv_note) if tv else ""
+    st_sec = panel("stream", "Stream", "".join(stream)) if stream else ""
     # The main way to watch leads: a Peacock game shows Stream first, then "Also on NBCSN" under TV.
     secs = st_sec + tv_sec if outs[main].get("kind") == "streaming" else tv_sec + st_sec
     chk = d_(cn.get("checked")) if (any_nums or has_local) else None
     tv_src = (f'TV numbers from provider lineups and local station listings, checked {chk.strftime("%b %-d")}. ' if chk else "")
-    foot = (f'<p class="dim small cn-foot">{tv_src}Streaming lists from published channel lineups. '
+    foot = (f'<p class="pn-foot">{tv_src}Streaming lists from published channel lineups. '
             f'Lineups change, so your guide or app is the final word. '
-            f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>')
-    return (f'<div class="chnum" id="tv-stream" data-chnum{" data-has-local" if has_local else ""}>'
-            f'<div class="cn-body">{secs}{foot}</div></div>')
+            f'<a href="{link(root, "about/")}#channel-numbers">How this works</a></p>'
+            + (f'<script type="application/json" id="local-tv">{local_tv_json()}</script>' if has_local else ""))
+    return secs, foot, has_local
 
 def ch_size(text):
     n = len(text)
@@ -623,8 +678,7 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2
         alts = [a for a in o.get("alternatives", []) if a.get("value")]
         boxes = alt_box(val, o.get("sources"), o.get("checked")) + "".join(alt_box(a["value"], a.get("sources"), a.get("checked")) for a in alts[:1])
         cells.append(f'<span class="wc-cell">{K("Not settled yet", "warn")}<span class="wc-alts">{boxes}</span></span>')
-        strips.append(f'Check both channels near {BEFORE.get(g["sport"], "the start")}, or tell us what you see with <b>Report a correction</b> '
-                      f'{"below" if game_page else "on the game page"}.')
+        strips.append(f'Check both channels near {BEFORE.get(g["sport"], "the start")}, or tell us what you see with <b>{"Report a fix</b> below" if game_page else "Report a fix</b> on the game page"}.')
     elif os_ == "tba" or not val:
         cells.append(f'<span class="wc-cell">{K("Channel", "dim")}<span class="wc-ch tba xl"{fit("TBA")}>TBA</span>'
                      f'<span class="wc-note lg">We never guess a channel. It shows here once Iowa or the network names it.</span></span>')
@@ -694,8 +748,8 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2
     else: right = ""
     title = e(title_matchup(g)) + (f'<span class="vh">: {"result and TV channel" if done else "where to watch"}</span>' if game_page else "")
     date_line = card_date(g, long=game_page, done=done)
-    if game_page and done: date_line += " · " + time_html(g)
-    elif g.get("venue"): date_line += " · " + e(g["venue"])
+    if game_page and done: date_line += " · " + time_html(g)   # a finished game's page keeps its start time and place
+    if g.get("venue"): date_line += " · " + e(g["venue"])
     head = (f'<div class="wc-head"><div class="wc-top{" tagged" if tag else ""}"><span class="wc-sport">{e(s["name"])}</span>{tag}{right}</div>'
             f'<{htag} class="hc-match">{title}</{htag}><p class="wc-date">{date_line}</p></div>')
     inner = f'<span class="wc-grid{" one" if len(cells) == 1 else ""}">{"".join(cells)}</span>{foot}{strips_html}'
@@ -887,53 +941,54 @@ def build_sport(sid):
 
 # ---------- game pages ----------
 def build_game(g):
+    """Game page (On Air look): breadcrumb + share, the answer card, then 'Every way to watch' (TV, Stream
+    and Radio panels), the game note, the signal log (every source with its check date, the meter and the
+    plain reason) and the two buttons. A finished game keeps the card, the note and the signal log."""
     s = SPORTS[g["sport"]]; path = game_path(g); root = root_for(path)
     d = game_date(g); k = kickoff(g)
     o = outlet(g)
-    watch = (f'<a class="btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g['id'])}">Watch on {e(o)}</a>'
-             if g.get("watch_url") and st(g["outlet"]) == "confirmed" and not (is_final(g) or is_past(g)) else "")
-    cal = f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{g['id']}">Add to calendar</a>' if k and not is_final(g) and not is_past(g) else ""
-    local = ""
-    if o in cfg["local_tv_outlets"] and not (is_final(g) or is_past(g)):
-        local = f'<div class="fact"><div class="k">Local TV</div><div class="v">{e(o)} is over the air. The local {e(o)} station carries it in your area. A city-by-city list is coming.</div></div>'
-    radio = cfg["radio"]
-    r_url = radio.get("url", "") + radio.get("anchors", {}).get(g["sport"], "")
-    radio_v = ((f'<a href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">{e(radio["name"])}</a>'
-                f'<span class="radio-note">{e(radio["note"][:1].upper() + radio["note"][1:])}</span>' if radio.get("note") else
-                f'<a href="{e(r_url)}" target="_blank" rel="noopener">{e(radio["name"])}</a>') if radio.get("url") else e(radio["name"]))
-    result = ""
-    if is_final(g):
-        r = g["result"]; wl = "Win" if r["iowa"] > r["opp"] else "Loss"
-        ot = f', {e(r["ot"])}' if r.get("ot") else ""
-        result = (f'<div class="final">Final: Iowa {r["iowa"]}, {e(g["opponent"])} {r["opp"]} ({wl}{ot})</div>'
-                  f'<div class="src">Score source: {source_links(r.get("sources", []))}</div>')
-    elif is_past(g):
-        result = '<div class="final pending">Final score coming. We add it after we check it.</div>'
     done = is_final(g) or is_past(g)
     h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
     os_ = st(g["outlet"])
-    chnum = channel_card(g["outlet"].get("value"), root) if not done and os_ in ("confirmed", "listed") else ""
-    if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), htag="h1", game_page=True)
-    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(s["name"])}</a>'
+    # A checked link straight to this game: the big row in the Stream panel, only while Confirmed.
+    direct = (g["watch_url"], g["id"]) if g.get("watch_url") and os_ == "confirmed" and not done else None
+    panels, foot, has_local = channel_card(g["outlet"].get("value"), root, direct) if not done and os_ in ("confirmed", "listed") else ("", "", False)
+    card = watch_card(g, open_tvs=bool(panels), done=done, badge_html=badge(g["outlet"], short=True, past=done), htag="h1", game_page=True)
+    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(nav_label(s))}</a>'
              f'<span aria-hidden="true">›</span><span>{e(g["tag"]) if g.get("tag") else (d.strftime("%b %-d") if d else "Date TBA")}</span></nav>')
+    ways = ""
+    if not done:
+        hook = ' id="tv-stream" data-chnum' + (" data-has-local" if has_local else "") if panels else ""
+        if not panels:
+            # Nothing to list yet: one slim panel says why, in plain words.
+            val = g["outlet"].get("value") or ""
+            if os_ == "conflict": msg = "Not settled yet. Both listings and where they came from are in the signal log below."
+            elif os_ == "tba" or not val: msg = "Not announced yet. We never guess a channel. It shows here once Iowa or the network names it."
+            elif " or " in val: msg = f"{e(val)}: one of these two. Channel numbers and apps show here once it&#39;s announced."
+            else: msg = f"{e(val)}. No channel numbers or apps to list for it right now."
+            if o in cfg["local_tv_outlets"]: msg += f" {e(o)} is over the air: the local {e(o)} station carries it in your area."
+            panels = panel("tv", "TV & stream", f'<p class="pn-p">{msg}</p>')
+        radio = cfg["radio"]
+        r_url = radio.get("url", "") + radio.get("anchors", {}).get(g["sport"], "")
+        r_note = radio.get("note", "")
+        r_in = (f'<span class="pb-t"><span class="pr-n">{e(radio["name"])}</span>'
+                + (f'<span class="pb-s">{e(r_note[:1].upper() + r_note[1:])}</span>' if r_note else "") + '</span>')
+        r_row = (f'<a class="pn-radio" href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">'
+                 f'{r_in}<span class="pb-go">Listen <span aria-hidden="true">&rsaquo;</span></span></a>' if radio.get("url") else f'<div class="pn-radio">{r_in}</div>')
+        ways = f'<section class="ways"{hook}><h2>Every way to watch</h2>{panels}{panel("radio", "Radio", r_row)}{foot}</section>'
+    note = f'<aside class="gnote" aria-label="Game note"><span class="gn-m" aria-hidden="true">i</span><p>{e(g["note"])}</p></aside>' if g.get("note") else ""
+    cal = (f'<a class="btn ghost" href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{e(g["id"])}">Add to calendar</a>'
+           if k and not done else "")
+    fix = (f'<a class="btn ghost" href="{link(root, "report/")}?game={quote(s["name"] + " " + matchup(g) + ", " + (d.strftime("%b %-d") if d else "date TBA"))}">'
+           f'Report a fix</a>')
     body = f"""<section class="answer"{window_attrs(g)} data-status-verb="{STATUS_VERB.get(g['sport'], 'Starts')}">
 <div class="gp-bar">{crumb}{share_icon_btn(g)}</div>
-{card}{result}
-{f'<div class="actions">{watch}</div>' if watch else ''}
+{card}
 </section>
 <div class="sheet">
-<section class="glass facts"><h2>The details</h2>
-<div class="fact"><div class="k">TV / stream</div><div class="v">{e(o)} {badge(g['outlet'], past=done)}
-{fact_meta(g['outlet'])}</div></div>{chnum}
-<div class="fact"><div class="k">Start time</div><div class="v">{time_html(g)} {'' if g['time'].get('display') else badge(g['time'], past=done)}
-{fact_meta(g['time'])}</div></div>
-<div class="fact"><div class="k">Where</div><div class="v">{e(g['venue'])}</div></div>
-<div class="fact"><div class="k">Radio</div><div class="v">{radio_v}</div></div>{local}
-{f'<div class="fact"><div class="k">Calendar</div><div class="v"><a href="{root}cal/{g["id"]}.ics" data-track="calendar_add" data-game="{e(g["id"])}">Add to calendar</a></div></div>' if cal else ''}
-{f'<p class="note">{e(g["note"])}</p>' if g.get('note') else ''}
-<p class="dim">Something wrong? <a href="{link(root, 'report/')}?game={quote(s['name'] + ' ' + matchup(g) + ', ' + (d.strftime('%b %-d') if d else 'date TBA'))}">Report a correction</a> and we'll check it.</p>
-</section>
+{ways}{note}
+{signal_log(g, done)}
+<div class="gp-btns{'' if cal else ' one'}">{cal}{fix}</div>
 <p class="back"><a href="{link(root, s['slug'] + '/')}">‹ Full {e(s['name'].lower())} schedule</a></p>
 </div>"""
     fixed_when = (d.strftime("%a, %b %-d, %Y") if game_end(g) == d else f"{d.strftime('%b %-d')}–{game_end(g).strftime('%b %-d, %Y')}") if d else "date TBA"
@@ -955,26 +1010,67 @@ def build_game(g):
                   "description": desc,
                   "eventStatus": "https://schema.org/EventScheduled",  # schema has no "completed" status
                   "url": f"{BASE_URL}/{path}"}
-    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b], body_class="game", pill_games=[g])
+    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b], body_class="game", top_nav=False, pill_games=[g])
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
 
-def fact_meta(f):
-    """Source links and why it has its badge, folded behind a small 'Sources' toggle (the last-check date
-    stays on the toggle). Conflicting listings and notes always show."""
-    srcs = f.get("sources", [])
-    bits = []
-    if f.get("_why"): bits.append(f["_why"][:1].upper() + f["_why"][1:])
-    chk = d_(f.get("checked"))
-    if chk: bits.append(f"last checked {chk.strftime('%b %-d')}")
-    out = ""
-    if srcs or bits:
-        label = "Sources" + (f" · checked {chk.strftime('%b %-d')}" if chk else "")
-        inner = (f'<div class="src">Source: {source_links(srcs)}</div>' if srcs else "") + (f'<div class="src">{e(" · ".join(bits))}</div>' if bits else "")
-        out += f'<details class="src-more"><summary>{label}</summary>{inner}</details>'
+def source_rows(ids, chk=None):
+    """Signal-log lines: each source's own label as the link, with the date we last checked it."""
+    rows = []
+    for sid in ids:
+        src = SOURCES.get(sid)
+        if not src: errors.append(f"unknown source id {sid}"); continue
+        when = f'<span class="sl-d">Checked {chk.strftime("%b %-d")}</span>' if chk else ""
+        rows.append(f'<li>{when}<a href="{e(src["url"])}" rel="nofollow noopener" target="_blank">{e(src["label"])}</a></li>')
+    return "".join(rows)
+
+def why_line(f, past=False):
+    """The plain reason a fact has its status, in one sentence (the wording follows the rulebook)."""
+    status = st(f); why = f.get("_why")
+    if status == "tba" and past: return "We never had a listing for this one."
+    if status == "confirmed": return f"Confirmed: {why}, checked within {CONFIRM_WINDOW} days of the game."
+    if status == "conflict": return "Sources disagree: two current listings don't match. Both show until one changes."
+    if status == "tba": return "Not announced yet. We never guess."
+    return "Listed: " + (f"{why}." if why else "it has a source, but not enough yet to call it Confirmed.")
+
+def log_group(label, value, f, past=False, meter=True):
+    """One fact in the signal log: its sources, any other listing, then the meter and the reason."""
+    rows = source_rows(f.get("sources", []), d_(f.get("checked")))
     for a in f.get("alternatives", []) if f.get("_status") == "conflict" else []:
-        out += f'<div class="note">Also listed: {e(a["value"])} ({source_links(a.get("sources", []))})</div>'
-    if f.get("note"): out += f'<div class="note">{e(f["note"])}</div>'
-    return out
+        chk = d_(a.get("checked"))
+        rows += (f'<li class="alt"><span class="sl-d">Also listed: {e(a["value"])}{" · checked " + chk.strftime("%b %-d") if chk else ""}</span>'
+                 f'{source_links(a.get("sources", []))}</li>')
+    out = f'<div class="sl-g"><h3 class="sl-k">{label}{f"<span>{value}</span>" if value else ""}</h3>'
+    if rows: out += f'<ul class="sl-l">{rows}</ul>'
+    if meter: out += f'<div class="sl-v"><div class="sl-m">{badge(f, past=past)}</div><p>{e(why_line(f, past))}</p></div>'
+    if f.get("note"): out += f'<p class="sl-note">{e(f["note"])}</p>'
+    return out + '</div>'
+
+def signal_log(g, done=False):
+    """Where every fact on the page came from. A finished game leads with the score and its source."""
+    groups = ""
+    if is_final(g):
+        r = g["result"]
+        if scored(g):
+            wl = "Win" if r["iowa"] > r["opp"] else "Loss"
+            final = f'Iowa {r["iowa"]}, {e(g["opponent"])} {r["opp"]} ({wl}{", " + e(r["ot"]) if r.get("ot") else ""})'
+        else: final = e(score_text(g))
+        rows = source_rows(r.get("sources", []))
+        groups += (f'<div class="sl-g"><h3 class="sl-k">Final<span>{final}</span></h3>'
+                   + (f'<ul class="sl-l">{rows}</ul>' if rows else '<p class="sl-note">Score source: none yet</p>') + '</div>')
+    elif is_past(g):
+        groups += '<div class="sl-g"><h3 class="sl-k">Final</h3><p class="sl-note">Final score coming. We add it after we check it.</p></div>'
+    o, t = g["outlet"], g["time"]
+    same = lambda key: o.get(key) == t.get(key)
+    if (o.get("sources") and set(o["sources"]) == set(t.get("sources", [])) and same("checked") and same("_status") and same("_why")
+            and same("_stale") and not (o.get("alternatives") or t.get("alternatives") or is_changed(o) or is_changed(t) or t.get("display"))):
+        # Same sources, same check, same answer: one list covers the channel and the start time.
+        both = dict(o, note=" ".join(x for x in (o.get("note"), t.get("note")) if x))
+        groups += log_group("Channel and start time", f'{e(o.get("value") or "TBA")} · {time_html(g)}', both, past=done)
+    else:
+        groups += log_group("Channel", e(o.get("value") or "TBA"), o, past=done)
+        # A whole-day event shows its own words ("Sessions all day") and no meter.
+        groups += log_group("Start time", time_html(g), t, past=done, meter=not t.get("display"))
+    return f'<section class="slog" aria-label="Signal log"><h2 class="quiet">Signal log</h2>{groups}</section>'
 
 def game_title(g, s, d, done):
     """Under ~60 characters so Google shows all of it. Google adds the site name itself."""
