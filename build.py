@@ -1236,7 +1236,7 @@ def build_about():
 def build_report():
     body = """<section class="glass prose"><h1 class="h">Report a correction</h1>
 <p>See a wrong channel or time? Tell us and we'll check it against the broadcaster.</p>
-<form name="correction" method="POST" data-netlify="true" netlify-honeypot="company" class="form">
+<form name="correction" method="POST" action="/report/thanks/" data-netlify="true" netlify-honeypot="company" class="form">
 <input type="hidden" name="form-name" value="correction"><p class="hp" aria-hidden="true"><label>Leave empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
 <label>Which game?<input name="game" id="game" placeholder="e.g. Women's basketball at Drake, Dec 1" required></label>
 <label>What's wrong?<textarea name="issue" rows="3" placeholder="e.g. It's on BTN, not FS1" required></textarea></label>
@@ -1244,6 +1244,12 @@ def build_report():
 <label>Email (optional, only if you want a reply)<input type="email" name="email" autocomplete="email"></label>
 <button class="btn" type="submit">Send</button></form></section>"""
     page("report/", f"Report a correction | {SITE}", "See a wrong channel or start time for an Iowa game? Tell us and we'll check it against the broadcaster.", body)
+    # Our own thank-you page after the form sends (action="/report/thanks/"), in place of Netlify's
+    # generic "Thank you! Your form submission has been received" page (Brent, Dec 10, 2026).
+    thanks = """<section class="glass prose"><h1 class="h">🏈 Got it, thank you!</h1>
+<p>Your fix is in. We check every report against the broadcaster before anything on the site changes, so it can take a day or two.</p>
+<p><a class="btn" href="/">Back to today</a></p></section>"""
+    page("report/thanks/", f"Thanks | {SITE}", "Your correction was sent.", thanks, noindex=True)
 
 def build_me():
     body = """<section class="glass prose me"><h1 class="h">Is this me?</h1>
