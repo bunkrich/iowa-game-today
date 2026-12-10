@@ -106,18 +106,17 @@
         el.textContent = (forms.label(rel(a)) || fmt(a)) + ' – ' + (forms.label(rel(b)) || fmt(b, long));
       }
     });
+    // Desktop week guide: today's column, from the visitor's clock (a multi-day event marks its whole run)
+    document.querySelectorAll('[data-gday]').forEach(function (el) {
+      var a = el.getAttribute('data-gday'), b = el.getAttribute('data-gto') || a;
+      if (a <= today && today <= b) el.classList.add('is-today');
+    });
     // Home, built after today's last game went final: once the next game's day arrives, the result card
     // steps aside for that game's card (the build can be a day old by then).
     var fin = document.querySelector('[data-final-before]'), nx = document.querySelector('.hc[data-hc]');
     if (fin && nx && today >= fin.getAttribute('data-final-before')) {
       fin.hidden = true; nx.hidden = false;
       var hint = document.querySelector('[data-hint]'); if (hint) hint.textContent = 'This week';
-    }
-    // Home, built on a day with no game: once the next game's day arrives, "No Iowa game today" is wrong.
-    var lead = document.querySelector('[data-no-game-before]');
-    if (lead && today >= lead.getAttribute('data-no-game-before')) {
-      lead.hidden = true;
-      var nh = document.querySelector('[data-next-h]'); if (nh) nh.hidden = true;
     }
   })();
 
@@ -168,8 +167,6 @@
   // Game-state look: "Starts in 25 min" → "On now" → "Likely final".
   // Based on the scheduled start + a typical game length (no live data),
   // so the label says "On now", not a score. Re-checks every 30 seconds.
-  var subEl = document.querySelector('[data-hero-sub]');
-  var subOrig = subEl ? subEl.textContent : '';
   function ago(ms) {
     var m = Math.max(0, Math.round(ms / 60000));
     return m < 60 ? m + ' min ago' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm ago';
@@ -177,11 +174,9 @@
   function pillFor(el) {
     var p = el.querySelector('.state');
     if (!p) {
+      var line = document.createElement('div'); line.className = 'state-line';
       p = document.createElement('span'); p.className = 'state';
-      if (el.classList.contains('row')) {
-        var line = document.createElement('div'); line.className = 'state-line';
-        line.appendChild(p); el.insertBefore(line, el.firstChild);
-      } else el.insertBefore(p, el.firstChild);
+      line.appendChild(p); el.insertBefore(line, el.firstChild);
     }
     return p;
   }
@@ -238,7 +233,7 @@
       var n = info.filter(function (x) { return x.s !== 'ended' && x.el.getAttribute('data-game-day') === today; }).length;
       hint.textContent = n > 1 ? n + ' games today' : hint.getAttribute('data-orig');
     }
-    document.querySelectorAll('.hrow[data-live-start]').forEach(function (r) {
+    document.querySelectorAll('.hrow[data-live-start], .g-c[data-live-start]').forEach(function (r) {
       var st = new Date(r.getAttribute('data-live-start')).getTime(), en = new Date(r.getAttribute('data-live-end')).getTime();
       r.classList.toggle('is-live', now >= st && now < en);
       r.classList.toggle('is-ended', now >= en);
@@ -274,45 +269,32 @@
   }
 
   function tick() {
-    var now = (window.__IGT_NOW ? new Date(window.__IGT_NOW).getTime() : Date.now()), liveRows = [];
+    var now = (window.__IGT_NOW ? new Date(window.__IGT_NOW).getTime() : Date.now());
     heroTick(now);
     document.querySelectorAll('.row[data-live-start], .answer[data-live-start]').forEach(function (el) {
       var st = new Date(el.getAttribute('data-live-start')).getTime();
       var en = new Date(el.getAttribute('data-live-end')).getTime();
-      if (isNaN(st) || isNaN(en) || el.querySelector('.score.pending, .final.pending')) return;   // already in Results
+      if (isNaN(st) || isNaN(en)) return;
       var state = now >= en ? 'ended' : now >= st ? 'live' : (st - now) <= 3600000 ? 'soon' : '';
       el.classList.toggle('is-live', state === 'live');
       el.classList.toggle('is-soon', state === 'soon');
       el.classList.toggle('is-ended', state === 'ended');
       if (el.classList.contains('answer')) {   // game page: the card shows the state itself (countdown slot, ON AIR)
         look(el, state === 'soon' ? '' : state);
-        el.classList.toggle('is-live-answer', state === 'live');
         return;
       }
-      if (!state) { var old = el.querySelector('.state-line') || el.querySelector('.state'); if (old) old.remove(); var k0 = el.querySelector('[data-label][data-orig]'); if (k0) k0.textContent = k0.getAttribute('data-orig'); return; }
+      // a schedule row (sport pages, the 404's next game): a small line above it
+      if (!state) { var old = el.querySelector('.state-line'); if (old) old.remove(); return; }
       var p = pillFor(el), verb = el.getAttribute('data-verb') || 'Started';
       if (state === 'live') {
         p.innerHTML = '<i class="dot" aria-hidden="true"></i>On now <span class="since">· ' + verb + ' ' + ago(now - st) + '</span>';
-        if (el.classList.contains('row') && el.classList.contains('big')) liveRows.push(el);
       } else if (state === 'soon') {
         var m = Math.max(1, Math.round((st - now) / 60000));
         p.textContent = 'Starts in ' + m + ' min';
       } else {
         p.textContent = 'Likely final · score coming';
       }
-      var k = el.querySelector('[data-label]');
-      if (k && !k.classList.contains('warn')) { if (!k.hasAttribute('data-orig')) k.setAttribute('data-orig', k.textContent); k.textContent = state === 'live' ? 'On now' : state === 'ended' ? 'Aired on' : k.getAttribute('data-orig'); }
-      el.classList.toggle('is-live-answer', state === 'live');
     });
-    // Live games float to the top of Today, and the subtitle says so
-    liveRows.slice().reverse().forEach(function (r) {
-      var first = r.parentNode.querySelector('.row.big');
-      if (first && first !== r) r.parentNode.insertBefore(r, first);
-    });
-    if (subEl) {
-      var n = liveRows.length;
-      subEl.textContent = n ? (n === 1 ? '1 Iowa game on now.' : n + ' Iowa games on now.') + ' Tap one for the watch link, radio and sources.' : subOrig;
-    }
   }
   tick();
   setInterval(tick, 30000);
@@ -321,6 +303,22 @@
     setInterval(function () { if (!document.hidden && countTick()) tick(); }, 1000);   // a game just started or ended: update the look now
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); countTick(); } });
+
+  // Sport pages: a long list of upcoming games opens on its first 10, with "Show all N upcoming games"
+  // under them. Without JS the button stays hidden and every row shows.
+  (function () {
+    var btn = document.querySelector('[data-show-all]');
+    if (!btn) return;
+    var more = [].slice.call(document.querySelectorAll('[data-more]'));
+    more.forEach(function (el) { el.hidden = true; });
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      more.forEach(function (el) { el.hidden = false; });
+      btn.hidden = true;
+      var first = more.filter(function (el) { return el.tagName === 'A'; })[0];
+      if (first) first.focus({ preventScroll: true });   // keyboard and screen readers carry on from the first new row
+    });
+  })();
 
   // Prefill the correction form from ?game=
   var g = document.getElementById('game');
@@ -337,7 +335,7 @@
 
     if (!('IntersectionObserver' in window)) return;
     if (calm) return;
-    var items = sheet.querySelectorAll('section > h2, .hrow, nav.sports');
+    var items = sheet.querySelectorAll('section > h2, .hrow, nav.sports, .g-grid, .g-foot');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
