@@ -25,7 +25,8 @@ exports.handler = async (event) => {
         return { name: k.slice(0, 256), value: (text || "—").slice(0, 1000), inline: false };
       });
     const body = {
-      username: "Site Forms",
+      username: "Iowa Game Today",  // each site posts as its own bot (Brent, Dec 10, 2026)
+      avatar_url: "https://iowagametoday.com/icon-512.png",
       embeds: [{
         title: `${TITLE_EMOJI} New ${p.form_name || "form"} submission — ${SITE}`,
         color: COLOR,
