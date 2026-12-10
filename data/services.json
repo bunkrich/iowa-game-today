@@ -9,7 +9,7 @@
     "Hulu + Live TV",
     "Fubo",
     "Sling Blue",
-    "DirecTV"
+    "DirecTV Stream"
    ],
    "apps": [
     "FOX One (TV provider login or subscription)"
@@ -28,7 +28,7 @@
     "YouTube TV",
     "Hulu + Live TV",
     "Fubo",
-    "DirecTV",
+    "DirecTV Stream",
     "Sling (Sports Extra)"
    ],
    "apps": [
@@ -85,7 +85,7 @@
     "Hulu + Live TV",
     "Fubo",
     "Sling Orange",
-    "DirecTV"
+    "DirecTV Stream"
    ],
    "apps": [
     "ESPN app (ESPN Unlimited subscription)"
@@ -169,6 +169,7 @@
    "Fubo": "https://www.fubo.tv/",
    "Sling": "https://www.sling.com/",
    "DirecTV": "https://www.directv.com/",
+   "DirecTV Stream": "https://www.directv.com/",
    "Xfinity": "https://www.xfinity.com/"
   }
  },
