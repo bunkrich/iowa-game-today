@@ -368,7 +368,7 @@ section.rows h2{margin:0 0 4px}
 body.game main{padding-top:12px}
 section.answer{position:relative;margin:0}
 .gp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 16px}
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;font:600 12px var(--mono);color:var(--dim)}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--dim)}
 .crumb a:hover{color:var(--ink);text-decoration:none}
 .gp-bar .share-ic{border:1px solid var(--line);background:var(--glass);color:var(--ink)}
