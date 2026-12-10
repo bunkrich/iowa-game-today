@@ -1,6 +1,6 @@
 # RESKIN.md: the On Air reskin plan
 
-Written Dec 9, 2026. **Status: OK'd by Brent on Dec 9 (his answers are in section 10). PR ① is being built.**
+Written Dec 9, 2026. **Status: OK'd by Brent on Dec 9 (his answers are in section 10). All three PRs are open (Dec 10): ① [#30](https://github.com/bunkrich/iowa-game-today/pull/30), ② [#31](https://github.com/bunkrich/iowa-game-today/pull/31), ③ [#32](https://github.com/bunkrich/iowa-game-today/pull/32). Nothing merges before Sat Dec 19.**
 
 Target design: the approved canvas, [Iowa Game Today · On Air redesign](https://claude.ai/artifact/5RnXV6vmPd6tbcKeZdEu93) (round 2, approved Dec 9, 22 boards, all 5 comment threads answered).
 
@@ -160,7 +160,9 @@ The boards have a few lines that were written by hand. The build shows what the 
 
 ## 8. The three PRs
 
-Stacked, so each preview shows everything up to that point. Merge in order.
+Stacked, so each preview shows everything up to that point. Merge in order: #30, then #31, then #32.
+
+All three PRs point at `main`, because Netlify only builds a preview for a PR into `main`. So until the earlier ones merge, #31's diff also shows ①, and #32's shows ① and ②. Each PR's own work is its last commits (listed at the top of its description).
 
 | PR | What's in it | The site after it |
 |---|---|---|
