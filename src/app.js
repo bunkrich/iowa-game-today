@@ -480,31 +480,46 @@
     });
   })();
   // Game page: "All the details" on the card (or the card itself, when it has no back) glides down to
-  // Every way to watch: the card moves up and the details rise in from the bottom.
+  // Every way to watch: the card eases up the screen, then the details float up from below, one block
+  // after another. Our own easing, not the browser's smooth scroll, which is quick and differs by browser.
   (function () {
     var card = document.querySelector('[data-chnum]');
     if (!card) return;
+    var T = { scroll: 1100, riseAt: 380, rise: 1000, gap: 160, lift: 70 };   // ms, ms, ms, ms, px
+    var inOut = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    function glide(to) {
+      var from = window.pageYOffset, dist = to - from, t0 = null, stop = false;
+      if (Math.abs(dist) < 2) return;
+      var halt = function () { stop = true; };   // a swipe or wheel takes over at once
+      ['wheel', 'touchstart', 'keydown'].forEach(function (n) { window.addEventListener(n, halt, { passive: true, once: true }); });
+      (function step(ts) {
+        if (stop) return;
+        if (t0 === null) t0 = ts;
+        var p = Math.min(1, (ts - t0) / T.scroll);
+        window.scrollTo({ top: from + dist * inOut(p), behavior: 'instant' });
+        if (p < 1) requestAnimationFrame(step);
+      })(performance.now());
+    }
     document.querySelectorAll('[data-open-tvs]').forEach(function (t) {
       t.addEventListener('click', function (ev) {
         ev.preventDefault();   // a link to #tv-stream without JS; with JS it glides there
         var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // The card slides up (the page scrolls) while the details rise in from below, one block after another.
         var sheet = card.closest('.sheet');
         // Where to stop, measured before the details are lowered (scroll-margin keeps it clear of the header).
-        var top = card.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(card).scrollMarginTop) || 0);
-        if (sheet && !calm) {
-          var kids = Array.prototype.filter.call(sheet.children, function (k) { return k.offsetParent !== null; });
-          kids.forEach(function (k) { k.style.transition = 'none'; k.style.transform = 'translateY(120px)'; k.style.opacity = '0'; });
-          void sheet.offsetHeight;   // start from the lowered spot
-          kids.forEach(function (k, i) {
-            var d = (120 + i * 90) + 'ms';
-            k.style.transition = 'transform .75s cubic-bezier(.2,.9,.25,1) ' + d + ', opacity .5s ease ' + d;
-            k.style.transform = ''; k.style.opacity = '';
-          });
-          setTimeout(function () { kids.forEach(function (k) { k.style.transition = ''; }); }, 1600);
-        }
-        window.scrollTo({ top: Math.max(0, top), behavior: calm ? 'auto' : 'smooth' });
-        card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200);
+        var top = Math.max(0, card.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(card).scrollMarginTop) || 0));
+        if (calm || !sheet) { window.scrollTo({ top: top, behavior: 'instant' }); return; }
+        var kids = Array.prototype.filter.call(sheet.children, function (k) { return k.offsetParent !== null; });
+        kids.forEach(function (k) { k.style.transition = 'none'; k.style.transform = 'translateY(' + T.lift + 'px)'; k.style.opacity = '0'; });
+        void sheet.offsetHeight;   // start from the lowered spot
+        kids.forEach(function (k, i) {
+          var d = (T.riseAt + i * T.gap) + 'ms';
+          k.style.transition = 'transform ' + T.rise + 'ms cubic-bezier(.16,.84,.3,1) ' + d + ', opacity ' + Math.round(T.rise * .8) + 'ms ease-out ' + d;
+          k.style.transform = ''; k.style.opacity = '';
+        });
+        var end = T.riseAt + (kids.length - 1) * T.gap + T.rise;
+        setTimeout(function () { kids.forEach(function (k) { k.style.transition = ''; }); }, end + 50);
+        glide(top);
+        setTimeout(function () { card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200); }, T.riseAt);
       });
     });
   })();
