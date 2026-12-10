@@ -631,3 +631,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .blink,.tally,.state .dot,.is-live .wcard,.is-live .wc-ch{animation:none!important}
   .reveal{opacity:1;transform:none;transition:none}
 }
+/* Phones: the four sport pills sit in a tidy 2 × 2 grid (full names like "Women's basketball" wrap badly in a row). */
+@media (max-width:699px){
+  nav.sports{display:grid;grid-template-columns:1fr 1fr}
+  nav.sports a{justify-content:center;padding:0 8px;white-space:nowrap}
+}

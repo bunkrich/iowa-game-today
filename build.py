@@ -285,8 +285,8 @@ def updated_pill(games=None, keep=False):
             f'<span data-day="{last.isoformat() if last else ""}">{last.strftime("%b %-d") if last else ""}</span></span>')
 
 def nav_label(s):
-    """Short names for the menus: Men's, Women's, Football, Wrestling."""
-    return s["name"].replace(" basketball", "")
+    """Menu names: the full sport name (Men's basketball), as Brent asked on Dec 10."""
+    return s["name"]
 
 def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True, pill_games=None):
     UPDATED_PILL = updated_pill(pill_games, keep=(body_class == "home"))
