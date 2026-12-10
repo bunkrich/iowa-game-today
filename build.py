@@ -31,8 +31,17 @@ db = json.loads((DATA / "games.json").read_text())
 SOURCES, GAMES = db["sources"], db["games"]
 SERVICES = json.loads((DATA / "services.json").read_text()) if (DATA / "services.json").exists() else {"outlets": {}}
 LOCAL_TV = json.loads((DATA / "local_tv.json").read_text()) if (DATA / "local_tv.json").exists() else {"markets": {}}
-TV_MARK = ('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 4.5v15a1 1 0 0 0 1.5.86l11.5-7.5a1 1 0 0 0 0-1.72'
-           'L9.5 3.64A1 1 0 0 0 8 4.5z" fill="#070707"/></svg>')
+PLAY_MARK = '<svg viewBox="0 0 10 10" width="12" height="12"><path d="M2 1 L9 5 L2 9 Z" fill="#07070A"/></svg>'
+# Anton's letter widths (in em), so the card can size the big channel, score and app name to fit its cell
+# at any screen width (styles.css divides the cell's width by this number). Look only: no data in here.
+ANTON_EM = {' ': 0.234, '&': 0.52, "'": 0.214, '(': 0.291, ')': 0.291, '+': 0.355, ',': 0.236, '-': 0.311, '.': 0.229, '/': 0.405,
+            '0': 0.494, '1': 0.331, '2': 0.494, '3': 0.494, '4': 0.494, '5': 0.494, '6': 0.494, '7': 0.494, '8': 0.494, '9': 0.494,
+            ':': 0.242, '?': 0.492, 'A': 0.485, 'B': 0.479, 'C': 0.474, 'D': 0.493, 'E': 0.412, 'F': 0.399, 'G': 0.485, 'H': 0.499,
+            'I': 0.227, 'J': 0.466, 'K': 0.472, 'L': 0.397, 'M': 0.746, 'N': 0.498, 'O': 0.486, 'P': 0.472, 'Q': 0.494, 'R': 0.477,
+            'S': 0.461, 'T': 0.396, 'U': 0.474, 'V': 0.469, 'W': 0.712, 'X': 0.484, 'Y': 0.446, 'Z': 0.41, 'a': 0.483, 'b': 0.501,
+            'c': 0.491, 'd': 0.498, 'e': 0.488, 'f': 0.28, 'g': 0.504, 'h': 0.505, 'i': 0.243, 'j': 0.263, 'k': 0.491, 'l': 0.248,
+            'm': 0.758, 'n': 0.499, 'o': 0.497, 'p': 0.501, 'q': 0.498, 'r': 0.347, 's': 0.475, 't': 0.305, 'u': 0.499, 'v': 0.461,
+            'w': 0.696, 'x': 0.459, 'y': 0.461, 'z': 0.386, '·': 0.234, '–': 0.311, '’': 0.232}
 HOME = ZoneInfo(cfg["home_tz"])
 VIEW = ZoneInfo(cfg["default_viewer_tz"])
 NOW = (datetime.fromisoformat(args.now.replace("Z", "+00:00")) if args.now
@@ -169,16 +178,24 @@ def title_matchup(g):
 BADGE = {"confirmed": ("Confirmed", "ok"), "listed": ("Listed · not yet confirmed", "listed"),
          "tba": ("TBA", "tba"), "conflict": ("Sources disagree", "warn")}
 
-def badge(fact, short=False, past=False):
+def is_changed(fact):
+    """A changed channel or time is flagged for 2 days."""
+    chg_on = d_(fact.get("changed_on"))
+    return bool(fact.get("changed_from")) and (chg_on is None or (TODAY - chg_on).days <= 2)
+
+def badge(fact, short=False, past=False, bars_only=False):
+    """The signal meter: four bars and the status word (styles.css lights the bars from the class:
+    confirmed 4 gold, listed 2 gold, TBA none, sources disagree 4 red). The word always shows, so color
+    is never the only signal; bars_only keeps the word for screen readers. Then the gray / blue chips."""
     label, cls = BADGE.get(fact.get("_status", fact.get("status", "tba")), BADGE["tba"])
     if short and cls == "listed": label = "Listed"
     if past and cls == "listed": label = "As listed before the game"
     if past and cls == "ok": label = "Confirmed before the game"
-    out = f'<span class="badge {cls}">{e(label)}</span>'
-    if fact.get("_stale"): out += ' <span class="badge warn">Needs a fresh check</span>'
-    chg_on = d_(fact.get("changed_on"))
-    if fact.get("changed_from") and (chg_on is None or (TODAY - chg_on).days <= 2):
-        out += f' <span class="badge chg">Changed from {e(fact["changed_from"])}</span>'
+    out = (f'<span class="sig {cls}"><span class="sig-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'
+           f'<span class="{"vh" if bars_only else "sig-w"}">{e(label)}</span></span>')
+    if bars_only: return out
+    if fact.get("_stale"): out += ' <span class="chip stale">Needs a fresh check</span>'
+    if is_changed(fact): out += f' <span class="chip chg">Changed from {e(fact["changed_from"])}</span>'
     return out
 
 def main_outlet(v):
@@ -252,18 +269,32 @@ def source_links(ids):
 # ---------- page shell ----------
 CSS_V = hashlib.md5((SRC / "styles.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]
 
-def updated_pill():
-    """Green 'Updated Dec 7' in the header: the newest date any game's channel or time was checked.
-    The not-affiliated line stays in the footer."""
-    dates = [d_(g.get(k, {}).get("checked")) for g in GAMES for k in ("outlet", "time")]
+def check_day(g):
+    """The newest date this game's channel or start time was checked (never a date in the future)."""
+    dates = [d_(g.get(k, {}).get("checked")) for k in ("outlet", "time")]
     dates = [d for d in dates if d and d <= TODAY]
-    if not dates: return '<span class="indie">Independent fan guide</span>'
-    last = max(dates)
-    return (f'<span class="updated" title="Newest check of a channel or start time"><i aria-hidden="true"></i>'
-            f'Checked <span data-day="{last.isoformat()}">{last.strftime("%b %-d")}</span></span>')
+    return max(dates) if dates else None
 
-def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True):
-    UPDATED_PILL = updated_pill()
+def updated_pill(games=None, keep=False):
+    """'Checked Dec 7' in the header: when this page's own game was last checked (a schedule page: the
+    newest check of its games). It never borrows another game's date: with no check date the pill is
+    hidden. On home app.js keeps it in step with the card on screen, so the hidden pill stays in the page
+    (keep). The dot goes gray when that game needs a fresh check."""
+    games = games or []
+    dates = [d for d in (check_day(g) for g in games) if d]
+    stale = len(games) == 1 and games[0]["outlet"].get("_stale")
+    if not dates and not keep: return ""
+    last = max(dates) if dates else None
+    return (f'<span class="updated{" stale" if stale else ""}" data-pill title="When we last checked this game&#39;s channel or start time"'
+            f'{"" if last else " hidden"}><i aria-hidden="true"></i><span class="u-w">Checked </span>'
+            f'<span data-day="{last.isoformat() if last else ""}">{last.strftime("%b %-d") if last else ""}</span></span>')
+
+def nav_label(s):
+    """Short names for the menus: Men's, Women's, Football, Wrestling."""
+    return s["name"].replace(" basketball", "")
+
+def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top_nav=True, pill_games=None):
+    UPDATED_PILL = updated_pill(pill_games, keep=(body_class == "home"))
     depth = path.count("/")
     root = "/" if path == "404.html" else "../" * depth  # a 404 can be served at any depth
     canon = f"{BASE_URL}/{path}"
@@ -283,13 +314,15 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
     blocks = jsonld if isinstance(jsonld, list) else ([jsonld] if jsonld else [])
     ld = "".join(f'<script type="application/ld+json">{json.dumps(b)}</script>' for b in blocks)
     nav = "".join(f'<a href="{link(root, s["slug"] + "/")}"'
-                  f'{' aria-current="page"' if path.startswith(s["slug"] + "/") else ""}>{e(s["short"])}</a>' for s in cfg["sports"])
+                  f'{' aria-current="page"' if path.startswith(s["slug"] + "/") else ""}>{e(nav_label(s))}</a>' for s in cfg["sports"])
+    # iPad and desktop: the same links sit in the header, plus About (styles.css swaps the two menus)
+    top_links = nav + f'<a href="{link(root, "about/")}"{' aria-current="page"' if path == "about/" else ""}>About</a>'
     robots = '<meta name="robots" content="noindex,nofollow">' if noindex else ""
     html = f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">{robots}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#070707">
+<link rel="canonical" href="{e(canon)}"><meta name="theme-color" content="#07070A">
 <meta name="google-site-verification" content="cJL3qqfIbMGr_6oLvdKYVmOojydIpRhFA3YKxfK2aZ4">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canon)}"><meta property="og:type" content="website">
@@ -297,17 +330,19 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <meta property="og:image:alt" content="{e(SITE)}: where to watch every Iowa game"><meta property="og:site_name" content="{e(SITE)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="{root}icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
 <link rel="preload" href="{root}anton.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="{root}inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
 </head><body{f' class="{body_class}"' if body_class else ''}>
 <a class="skip" href="#main">Skip to the games</a>
-<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true">{TV_MARK}</span>{e(SITE)}</a>
+<header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true">{PLAY_MARK}</span>{e(SITE)}</a>
+<nav class="topnav" aria-label="Site">{top_links}</nav>
 {UPDATED_PILL}</header>
 {f'<nav class="sports" aria-label="Sports">{nav}</nav>' if top_nav else ''}
 <main id="main">{body.replace("<!--NAV-->", f'<nav class="sports" aria-label="Sports">{nav}</nav>')}</main>
 <footer><p>Page built <span data-checked="{NOW.strftime('%Y-%m-%dT%H:%M:%SZ')}">{NOW.astimezone(VIEW).strftime('%b %-d')} at {clock(NOW.astimezone(VIEW))} {cfg['default_viewer_tz_label']}</span>.
 Channels can change, so every game shows how sure we are and where it came from.</p>
 <p><a href="{link(root, 'report/')}">Report a correction</a> · <a href="{link(root, 'about/')}#badges">What the badges mean</a> · <a href="{link(root, 'about/')}">About</a></p>
-<p class="dim">Not affiliated with the University of Iowa, the Big Ten or any network. We link to where to watch and never host streams.</p></footer>
+<p>Independent fan guide. Not affiliated with the University of Iowa, the Big Ten or any network. We link to where to watch and never host streams.</p></footer>
 <script src="{root}app.js?v={CSS_V}" defer></script>
 </body></html>"""
     out = DIST / path / "index.html" if path.endswith("/") or path == "" else DIST / path
@@ -516,14 +551,23 @@ def ch_size(text):
     n = len(text)
     return "xl" if n <= 3 else "l" if n <= 5 else "m" if n <= 9 else "s"
 
-def status_attrs(g):
-    """The hero card's status line: the plain date, which app.js turns into Today / Tonight / Tomorrow."""
+def em_w(text):
+    """How wide `text` sets in Anton, in em (a touch generous). styles.css divides the cell's width by it."""
+    return round(sum(ANTON_EM.get(ch, 0.5) for ch in text) * 1.03 + 0.02, 3)
+
+def fit(text): return f' style="--em:{em_w(text)}"'
+
+def card_date(g, long=False, done=False):
+    """The card's date line: the plain date, which app.js turns into Today / Tonight / Tomorrow
+    (Yesterday for a result). Never a baked day word."""
     d = game_date(g); k = kickoff(g)
-    if not d: return "", "Date TBA"
-    eve = " data-dw-eve" if k and k.hour >= 17 else ""
-    return f' data-dw="{d.isoformat()}" data-dw-form="status"{eve}', plain_date(d)
+    if d is None: return "Date TBA"
+    if game_end(g) != d: return day_range(g, long)
+    if done: return dw(d, "cap", long=long)
+    return dw(d, "status", eve=bool(k and k.hour >= 17), long=long)
 
 TIME_LABEL = {"fb": "Kickoff", "mbb": "Tip-off", "wbb": "Tip-off", "wr": "Starts"}
+BEFORE = {"fb": "kickoff", "mbb": "tip-off", "wbb": "tip-off"}
 
 def first_app(part):
     """The network's own app for a TV channel (e.g. FS1 -> Fox One), only while freshly checked."""
@@ -531,111 +575,216 @@ def first_app(part):
     app = (sv.get("apps") or [None])[0] if _fresh(sv, part) else None
     return app.split(" (")[0] if app else None
 
-def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", share=""):
-    """The answer card: ON TV | STREAM side by side, the start time along the bottom.
-    The whole card is one tap target: a link to the game page (home) or the TV & stream pop-up (game page)."""
-    o = g["outlet"]; val = o.get("value") or ""; os_ = st(o); k = kickoff(g)
+def live_names(sv):
+    """'YouTube TV, Hulu, Fubo, Sling' for the card's Stream note: short names, four at most."""
+    out = []
+    for x in sv.get("live_tv", []):
+        n = x.split(" (")[0].split(" + ")[0].strip()
+        if n.startswith("Sling"): n = "Sling"
+        if n not in out: out.append(n)
+    return ", ".join(out[:4])
+
+def vtime(k):
+    """A start time app.js rewrites in the visitor's own zone ('7 PM ET')."""
+    return f'<span data-vtime="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
+
+def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2", game_page=False, strip=""):
+    """The answer card (On Air look).
+    Head: sport + tag chip, the countdown slot (app.js fills it: T-02:14:09, ON AIR), the matchup, the date line.
+    Answer: ON TV | STREAM side by side; one wide cell for app-only, 'FOX or FS1', TBA, not settled and final.
+    Foot: start time and the signal meter. Then a short plain strip for anything worth a sentence.
+    The whole card is one tap target: the link is stretched over the card (styles.css), so the matchup stays
+    a real heading outside the link. Home: the game page. Game page: jumps down to TV & stream."""
+    s = SPORTS[g["sport"]]; o = g["outlet"]; val = o.get("value") or ""; os_ = st(o); k = kickoff(g); d = game_date(g)
     outs = SERVICES.get("outlets", {})
-    def cell(label, text, cls="", note="", warn=False, big=True):
-        size = ("m" if warn else ch_size(text)) if big else ""
-        return (f'<span class="wc-cell"><span class="wc-k{" warn" if warn else ""}" data-label>{e(label)}</span>'
-                f'<span class="{"wc-ch " + size if big else "wc-app"}{" " + cls if cls else ""}">{e(text)}</span>'
-                f'{f"<span class={chr(34)}wc-note{chr(34)}>{e(note)}</span>" if note else ""}</span>')
-    cells = []
-    if os_ == "conflict":
-        alts = [a["value"] for a in o.get("alternatives", []) if a.get("value")]
-        cells.append(cell("Not settled yet", f"{val} or {alts[0]}?" if alts else val, warn=True))
+    def K(label, cls="", hook=True):
+        return f'<span class="wc-k{" " + cls if cls else ""}"{" data-label" if hook else ""}>{e(label)}</span>'
+    cells, strips = [], []
+    changed = is_changed(o) and not done
+    was = f'<span class="wc-was">Was <s>{e(o["changed_from"])}</s></span>' if changed else ""
+    if done and is_final(g):
+        r = g["result"]
+        if scored(g):
+            wl = "w" if r["iowa"] > r["opp"] else "l"
+            big = (f'<span class="wc-score"{fit(wl.upper() + " " + score_text(g))}><span class="wl {wl}">{wl.upper()}</span> '
+                   f'{e(score_text(g))}</span>')
+        else: big = f'<span class="wc-score txt">{e(score_text(g))}</span>'
+        aired = f'<span class="wc-note lg">Aired on <b>{e(main_outlet(val))}</b></span>' if val else ""
+        cells.append(f'<span class="wc-cell">{K("Final", "dim")}{big}{aired}</span>')
+    elif done and val:
+        main = main_outlet(val)
+        cells.append(f'<span class="wc-cell">{K("Scheduled on", "dim")}<span class="wc-ch past {ch_size(main)}"{fit(main)}>{e(main)}</span></span>')
+    elif os_ == "conflict":
+        def alt_box(value, srcs, chk):
+            label = SOURCES.get((srcs or [None])[0], {}).get("label", ""); c = d_(chk)
+            return (f'<span class="wc-alt"><b{fit(value)}>{e(value)}</b>'
+                    + (f'<span class="s">{e(label)}</span>' if label else "")
+                    + (f'<span class="c">checked {c.strftime("%b %-d")}</span>' if c else "") + '</span>')
+        alts = [a for a in o.get("alternatives", []) if a.get("value")]
+        boxes = alt_box(val, o.get("sources"), o.get("checked")) + "".join(alt_box(a["value"], a.get("sources"), a.get("checked")) for a in alts[:1])
+        cells.append(f'<span class="wc-cell">{K("Not settled yet", "warn")}<span class="wc-alts">{boxes}</span></span>')
+        strips.append(f'Check both channels near {BEFORE.get(g["sport"], "the start")}, or tell us what you see with <b>Report a correction</b> '
+                      f'{"below" if game_page else "on the game page"}.')
     elif os_ == "tba" or not val:
-        cells.append(cell("Channel", "TBA", cls="tba"))
+        cells.append(f'<span class="wc-cell">{K("Channel", "dim")}<span class="wc-ch tba xl"{fit("TBA")}>TBA</span>'
+                     f'<span class="wc-note lg">We never guess a channel. It shows here once Iowa or the network names it.</span></span>')
+    elif " or " in val:
+        # Not decided yet ("FOX or FS1"): both names side by side, never Confirmed.
+        x, y = [v.strip() for v in val.split(" or ", 1)]
+        cells.append(f'<span class="wc-cell">{K("On TV")}<span class="wc-or" style="--em:{em_w(x + y)}"><b>{e(x)}</b><i>or</i><b>{e(y)}</b></span>'
+                     f'<span class="wc-note lg">One of these two. It locks in once it&#39;s announced.</span></span>')
+        strips.append(f'Listed as &ldquo;{e(val)}&rdquo;, so it stays Listed until one is picked.')
     else:
         # Highlight the MAIN way only (the first listed). Other ways live in The details as "Also on".
         main = main_outlet(val); extra = also_on(val)
-        if done:
-            cells.append(cell("Aired on" if is_final(g) else "Scheduled on", main, cls="past"))
-        elif outs.get(main, {}).get("kind") == "streaming":
-            note = f"Also on {' · '.join(extra)}" if extra else "Streaming only, not on a TV channel"
-            cells.append(cell("Stream on", main, note=note))
+        def stream(text, note=""):
+            return (f'<span class="wc-cell">{K("Stream", hook=False)}<span class="wc-s"><span class="wc-app"{fit(text.upper())}>{e(text)}</span>'
+                    + (f'<span class="wc-note">{e(note)}</span>' if note else "") + '</span></span>')
+        if outs.get(main, {}).get("kind") == "streaming":
+            note = "App only, no TV channel." + (f" Also on {' · '.join(extra)}." if extra else "")
+            cells.append(f'<span class="wc-cell">{K("Stream on")}<span class="wc-ch {ch_size(main)}"{fit(main)}>{e(main)}</span>{was}'
+                         f'<span class="wc-note lg">{e(note)}</span></span>')
         else:
-            cells.append(cell("On TV", main))
+            cells.append(f'<span class="wc-cell">{K("On TV")}<span class="wc-ch {ch_size(main)}"{fit(main)}>{e(main)}</span>{was}</span>')
+            sv = outs.get(main, {})
             app = first_app(main)
-            live = bool(outs.get(main, {}).get("live_tv")) and _fresh(outs.get(main, {}), main)
-            if app: cells.append(cell("Stream", app, big=False, note="or a live-TV app" if live else ""))
-            elif live: cells.append(cell("Stream", "Live-TV apps", big=False))
+            live = bool(sv.get("live_tv")) and _fresh(sv, main)
+            if app:
+                cells.append(stream(app, f"or {live_names(sv)}" if live else (f"or your local {main} station" if sv.get("antenna") else "")))
+            elif live: cells.append(stream("Live-TV apps", live_names(sv)))
             else:
                 # Main way has no app (e.g. ABC): stream the simulcast ('ABC and ESPN' -> ESPN app)
                 for x in extra:
                     xa = first_app(x) if outs.get(x, {}).get("kind") == "tv" else None
                     if xa:
                         xl = bool(outs.get(x, {}).get("live_tv")) and _fresh(outs.get(x, {}), x)
-                        cells.append(cell("Stream", xa, big=False, note=f"on {x}" + (", or a live-TV app" if xl else "")))
+                        cells.append(stream(xa, f"Same broadcast on {x}" + (", or a live-TV app" if xl else "")))
                         break
-    go = ('<span class="wc-go" aria-hidden="true">&rsaquo;</span>' if href
-          else '<span class="wc-go down" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>' if open_tvs
-          else "")
-    grid = f'<span class="wc-grid{" one" if len(cells) == 1 else ""}">{"".join(cells)}</span>'
-    bh = f'<span class="wc-badge">{badge_html}</span>' if badge_html else ""
-    if done: tl = f'<span class="wc-time">{bh}</span>' if bh else ""
-    elif k:
-        tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
-              f'<span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
-              f'<span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} in {cfg["home_tz_label"]}</span>'
-              f'{bh}{go}</span>')
+    # ---- foot: start time + signal meter
+    sig = f'<span class="wc-sig{" wide" if "chip" in badge_html else ""}">{badge_html}</span>' if badge_html else ""
+    if done: foot = f'<span class="wc-foot">{sig}</span>' if sig else ""
     else:
-        tl = (f'<span class="wc-time"><span class="wc-k">{TIME_LABEL.get(g["sport"], "Starts")}</span>'
-              f'<span class="big">{e(g["time"].get("display") or "Time TBA")}</span>{bh}{go}</span>')
-    inner = grid + tl
+        if k:
+            when = (f'<span class="big" data-big-time="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>'
+                    f'<span class="iowa" data-iowa-time="{iso(k)}">{clock(k)} {cfg["home_tz_label"]}</span>')
+        else:
+            disp = g["time"].get("display"); a_, b_ = d, game_end(g)
+            sub = "We never guess a time" if not disp else "" if (not a_ or a_ == b_) else f'{a_:%a} {"and" if (b_ - a_).days == 1 else "to"} {b_:%a}'
+            when = f'<span class="big">{e(disp or "TBA")}</span>' + (f'<span class="iowa">{e(sub)}</span>' if sub else "")
+        foot = (f'<span class="wc-foot"><span class="wc-when"><span class="wc-k dim" data-time-label>{TIME_LABEL.get(g["sport"], "Starts")}</span>'
+                f'<span class="wc-t">{when}</span></span>{sig}</span>')
+    # ---- strips: one plain sentence each
+    if not done:
+        if k: strips.insert(0, ("live-note", "No live scores here. &ldquo;On air&rdquo; comes from the start time, not a feed."))
+        if changed:
+            on = d_(o.get("changed_on")); why = o.get("_why")
+            strips.append(f'This moved from {e(o["changed_from"])}{" on " + on.strftime("%b %-d") if on else ""}.'
+                          + (f' {e(why[:1].upper() + why[1:])}.' if why else ""))
+        if o.get("_stale"):
+            chk = d_(o.get("checked"))
+            strips.append((f'Our last good check was {chk.strftime("%b %-d")}.' if chk else "We haven&#39;t checked this one yet.")
+                          + f' Give your app a quick look before {BEFORE.get(g["sport"], "it starts")}.')
+    if strip: strips.append(strip)
+    strips_html = "".join(f'<span class="wc-strip {x[0]}">{x[1]}</span>' if isinstance(x, tuple) else f'<span class="wc-strip">{x}</span>' for x in strips)
+    # ---- head (outside the link): sport + tag, countdown slot, matchup, date line
+    tag = f'<span class="wc-tag">{e(g["tag"])}</span>' if g.get("tag") else ""
+    if done: right = f'<span class="wc-top-r">{"Final" if is_final(g) else "Results coming" if g.get("event") else "Score coming"}</span>'
+    elif d and game_end(g) != d: right = f'<span class="wc-top-r">{(game_end(g) - d).days + 1} days</span>'
+    elif k: right = f'<span class="wc-count" data-count="{iso(k)}" role="timer"></span>'
+    else: right = ""
+    title = e(title_matchup(g)) + (f'<span class="vh">: {"result and TV channel" if done else "where to watch"}</span>' if game_page else "")
+    date_line = card_date(g, long=game_page, done=done)
+    if game_page and done: date_line += " · " + time_html(g)
+    elif g.get("venue"): date_line += " · " + e(g["venue"])
+    head = (f'<div class="wc-head"><div class="wc-top{" tagged" if tag else ""}"><span class="wc-sport">{e(s["name"])}</span>{tag}{right}</div>'
+            f'<{htag} class="hc-match">{title}</{htag}><p class="wc-date">{date_line}</p></div>')
+    inner = f'<span class="wc-grid{" one" if len(cells) == 1 else ""}">{"".join(cells)}</span>{foot}{strips_html}'
+    cls = "wcard" + (" warn" if os_ == "conflict" and not done else "") + (" chg" if changed else "")
     back = "" if (done or os_ in ("conflict", "tba") or not val) else card_back(g, href, open_tvs)
-    # Share lives in the title row (.hc-head), outside the card, so it can't be mis-tapped as the card.
     if open_tvs:
-        el = (f'<button type="button" class="wcard{" warn" if os_ == "conflict" else ""}" data-open-tvs aria-controls="tv-stream" '
-              f'data-track="card_tap" aria-label="Show channel numbers and apps">{inner}</button>')
-    elif href:
-        el = f'<a class="wcard{" warn" if os_ == "conflict" else ""}" href="{href}" data-track="card_tap">{inner}</a>'
-    else:
-        el = f'<div class="wcard static">{inner}</div>'
+        hit = (f'<a class="wc-hit" href="#tv-stream" data-open-tvs aria-controls="tv-stream" data-track="card_tap" '
+               f'aria-label="Show channel numbers and apps">{inner}</a>')
+    elif href: hit = f'<a class="wc-hit" href="{href}" data-track="card_tap">{inner}</a>'
+    else: hit = f'<div class="wc-hit">{inner}</div>'; cls += " static"
+    el = f'<div class="{cls}">{head}{hit}</div>'
     if back:
         # Flip card: app.js turns the tap into a 3D flip to the back (ways to watch) and adds tilt + shine.
         # Without JS the back stays hidden and the front keeps its link.
         el = f'<div class="wflip" data-flip><div class="wflip-tilt"><div class="wflip-in">{el}{back}</div></div></div>'
-    return f'<div class="wcard-wrap">{el}{share}</div>' if share else el
+    return el
 
 def card_back(g, href=None, open_tvs=False):
-    """Back of the flip card: every way to watch the main outlet (antenna, live-TV apps, the network's app,
-    then any 'also on' way), plus radio. Uses the same freshness rule as TV & stream. '' if nothing to show."""
+    """Back of the flip card, in the fan's own words: ON TV (the channel, with its DirecTV/DISH numbers or
+    'free with an antenna'), STREAM IT (the network's own app, then live-TV apps that carry it), LISTEN FREE.
+    Same freshness rules as TV & stream on the game page. '' if there's nothing to show."""
+    outs = SERVICES.get("outlets", {})
     urls = SERVICES.get("web", {}).get("urls", {})
-    def chip(name, note=""):
-        base = name.split(" (")[0].strip()
+    def app_parts(name):   # 'FOX One (TV provider login or subscription)' -> (name, note, key, url)
+        base = name.split(" (")[0].strip(); note = name[len(base):].strip().strip("()")
         key = base if base in urls else ("Sling" if base.startswith("Sling") else None)
-        n = f'<span class="wb-n">{e(note)}</span>' if note else ""
-        if not key: return f'<span class="wb-chip">{e(base)}{n}</span>'
-        return (f'<a class="wb-chip" href="{e(urls[key])}" target="_blank" rel="noopener" '
-                f'data-track="service_link" data-app="{e(key)}">{e(base)}{n}</a>')
+        return base, note[:1].upper() + note[1:], key, (urls[key] if key else "")
     val = g["outlet"].get("value") or ""
-    parts = outlet_parts(val)
+    parts = [p for p in outlet_parts(val) if p in outs]
+    if not parts: return ""
+    cn = SERVICES.get("channel_numbers", {})
+    nums_ok = _fresh_block(cn, "national")
+    def how_tv(p):
+        sv = outs[p]
+        if p in cfg["local_tv_outlets"]:
+            return f"Your local {e(p)} station" + (" · free with an antenna" if sv.get("antenna") else "")
+        nums = cn.get("outlets", {}).get(p, {}) if nums_ok else {}
+        if not nums: return ""
+        bits = [f"{e(k)} <b>{e(str(v).split(' (')[0])}</b>" + (f" ({e(str(v).split(' (',1)[1])}" if " (" in str(v) else "") for k, v in nums.items()]
+        if any(c not in nums for c in cn.get("cable", [])): bits.append("Cable: varies")
+        return " · ".join(bits)
+    def app_row(x, sub_default=""):
+        base, note, key, url = app_parts(x)
+        sub = note or sub_default
+        inner = f'<span class="wb-an">{e(base)}</span>' + (f'<span class="wb-as">{e(sub)}</span>' if sub else "")
+        if not url: return f'<div class="wb-app"><span>{inner}</span></div>'
+        return (f'<a class="wb-app" href="{e(url)}" target="_blank" rel="noopener" data-track="service_link" data-app="{e(key)}">'
+                f'<span>{inner}</span><span class="wb-go" aria-hidden="true">&rsaquo;</span></a>')
+    def chip(x):
+        base, _, key, url = app_parts(x)
+        if not url: return f'<span class="wb-chip">{e(base)}</span>'
+        return (f'<a class="wb-chip" href="{e(url)}" target="_blank" rel="noopener" '
+                f'data-track="service_link" data-app="{e(key)}">{e(base)}</a>')
+    main = parts[0]; msv = outs[main]
+    tv_main = msv.get("kind") == "tv"
+    # Head: what you'd look for on the TV, or the app for a streaming-only game.
+    any_tv = any(outs[p].get("kind") == "tv" for p in parts)
+    head_k = "On TV" if tv_main else ("Stream on" if any_tv else "Stream only")
+    head_sub = how_tv(main) if tv_main else ("" if any_tv else "No TV channel")
+    also_tv = [f'<p class="wb-also">Also on <b>{e(p)}</b>{" · " + how_tv(p) if how_tv(p) else ""}</p>'
+               for p in parts[1:] if outs[p].get("kind") == "tv"]
+    head = (f'<div class="wb-head"><p class="wb-h">{head_k}</p><p class="wb-ch">{e(main)}</p>'
+            + (f'<p class="wb-sub">{head_sub}</p>' if head_sub else "") + "".join(also_tv) + '</div>')
+    # Stream it: each way's own app first, then the live-TV apps that carry its channel.
+    apps, live = [], []
+    for p in parts:
+        sv = outs[p]
+        if not _fresh(sv, p): continue
+        apps += [app_row(x, "Subscription" if sv.get("kind") == "streaming" else "") for x in sv.get("apps", [])]
+        lt = [x for x in sv.get("live_tv", []) if x not in live]
+        live += lt
     rows = []
-    for i, p in enumerate(parts):
-        sv = SERVICES.get("outlets", {}).get(p)
-        if not sv: continue
-        chips = []
-        if sv.get("antenna"): chips.append(f'<span class="wb-chip">Antenna<span class="wb-n">free</span></span>')
-        if _fresh(sv, p):
-            chips += [chip(x) for x in sv.get("apps", [])]
-            chips += [chip(x) for x in sv.get("live_tv", [])]
-        if chips:
-            kind = "app only" if sv.get("kind") == "streaming" else "TV"
-            rows.append(f'<div class="wb-row"><p class="wb-k">{"" if i == 0 else "Also on "}{e(p)} <span>· {kind}</span></p>'
-                        f'<div class="wb-chips">{"".join(chips)}</div></div>')
-    if not rows: return ""
+    if apps or live:
+        ch = " or ".join(p for p in parts if outs[p].get("kind") == "tv" and outs[p].get("live_tv"))
+        lt_html = (f'<p class="wb-or">Or a live-TV app with {e(ch)} · search &ldquo;{e(ch.split(" or ")[0])}&rdquo;</p><div class="wb-chips">{"".join(chip(x) for x in live)}</div>'
+                   if live else "")
+        rows.append(f'<div class="wb-row"><p class="wb-k">Stream it</p>{"".join(apps)}{lt_html}</div>')
     radio = cfg.get("radio", {})
-    r_url = radio.get("url", "") + radio.get("anchors", {}).get(g["sport"], "")
-    radio_html = (f'<div class="wb-row"><p class="wb-k">Listen <span>· free</span></p><div class="wb-chips">'
-                  f'<a class="wb-chip" href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">{e(radio["name"])}</a></div></div>'
-                  if radio.get("url") else "")
+    if radio.get("url"):
+        r_url = radio["url"] + radio.get("anchors", {}).get(g["sport"], "")
+        rows.append(f'<div class="wb-row"><p class="wb-k">Listen free</p>'
+                    f'<a class="wb-app" href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">'
+                    f'<span><span class="wb-an">{e(radio["name"])}</span><span class="wb-as">Free · Varsity app, TuneIn or a local station</span></span>'
+                    f'<span class="wb-go" aria-hidden="true">&rsaquo;</span></a></div>')
     if href: more = f'<a class="wb-more" href="{href}" data-track="card_back_more">All the details <span aria-hidden="true">&rsaquo;</span></a>'
-    elif open_tvs: more = '<button type="button" class="wb-more" data-open-tvs data-track="card_back_more">Channel numbers <span aria-hidden="true">&darr;</span></button>'
+    elif open_tvs: more = '<a class="wb-more" href="#tv-stream" data-open-tvs data-track="card_back_more">All the details <span aria-hidden="true">&darr;</span></a>'
     else: more = ""
-    return (f'<div class="wback" aria-label="Ways to watch">'
-            f'<p class="wb-h">Ways to watch <b>{e(main_outlet(val))}</b></p>{"".join(rows)}{radio_html}'
+    return (f'<div class="wback" aria-label="Ways to watch">{head}'
+            f'<div class="wb-body">{"".join(rows)}</div>'
             f'<div class="wb-foot"><button type="button" class="wb-flip" data-flip-back>'
             f'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3"/></svg>Flip back</button>{more}</div></div>')
 
@@ -643,41 +792,51 @@ def share_icon_btn(g, url=None):
     return (f'<button class="share share-ic" type="button"{f" data-share-url={chr(34)}{url}{chr(34)}" if url else ""} data-track="share" '
             f'data-game="{e(g["id"])}" aria-label="Share this game" title="Share">{SHARE_ICON}</button>')
 
-def hero_card(g, root, first=False, compact=False, hidden=False):
-    s = SPORTS[g["sport"]]; k = kickoff(g); o = g["outlet"]; os_ = st(o)
-    tag = "h1" if first else "h2"
-    gp = link(root, game_path(g))
-    primary = ""
-    if g.get("watch_url") and os_ == "confirmed":
-        primary = (f'<div class="hc-actions"><a class="hc-btn" href="{e(g["watch_url"])}" rel="nofollow noopener" target="_blank" data-track="watch_click" data-game="{e(g["id"])}">'
-                   f'Watch on {e(o["value"])} <span aria-hidden="true">→</span></a></div>')
+def hero_card(g, root, first=False, hidden=False, done=False, strip="", attrs=""):
+    """One home card. app.js shows one at a time (on now, then next up) and keeps the header's Checked pill
+    in step with it (data-checked-day, data-stale)."""
+    o = g["outlet"]; cd = check_day(g)
     verb = STATUS_VERB.get(g["sport"], "Starts")
-    s_attrs, s_text = status_attrs(g)
-    return f"""<article class="hc{' compact' if compact else ''}" data-hc{window_attrs(g)} data-status-verb="{verb}"{' hidden' if hidden else ''}>
-<p class="hc-status" data-status{f' data-start-at="{iso(k)}"' if k else ''}{s_attrs}>{e(s_text)}</p>
-<div class="hc-head"><div><{tag} class="hc-match">{e(title_matchup(g))}</{tag}>
-<p class="hc-sub">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</p></div>{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</div>
-{watch_card(g, href=gp, badge_html="" if os_ == "tba" else badge(o, short=True))}{primary}
-</article>"""
+    card = watch_card(g, href=link(root, game_path(g)), done=done, htag="h1" if first else "h2", strip=strip,
+                      badge_html="" if done else badge(o, short=True))
+    return (f'<article class="hc{" final" if done else ""}"{"" if done else " data-hc"}{window_attrs(g)} data-status-verb="{verb}"'
+            f' data-game-day="{g.get("date") or ""}" data-checked-day="{cd.isoformat() if cd else ""}"{" data-stale" if o.get("_stale") else ""}'
+            f'{attrs}{" hidden" if hidden else ""}>{card}{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</article>')
 
-def today_strip(games, root):
-    rows = "".join(
-        f'<a class="strip-row" href="{link(root, game_path(g))}"{window_attrs(g)}>'
-        f'<span class="t"{f" data-short-time=\"{iso(kickoff(g))}\"" if kickoff(g) else ""}>{clock(kickoff(g).astimezone(VIEW)) if kickoff(g) else "TBA"}</span>'
-        f'<span class="m">{e(SPORTS[g["sport"]]["short"])} {e(matchup(g))}</span>'
-        f'<span class="o{" warn" if st(g["outlet"]) == "conflict" else ""}">{"Not settled" if st(g["outlet"]) == "conflict" else e(outlet(g))}</span></a>'
-        for g in games)
-    return f'<div class="strip"><p class="strip-h">{dw(game_date(games[0]), "cap")} · {len(games)} games</p>{rows}</div>'
+def home_row(g, root, left=None, day=True):
+    """A row under the fold on home: time | sport and opponent | channel (score for a result)."""
+    s = SPORTS[g["sport"]]; k = kickoff(g); o = g["outlet"]; os_ = st(o); d = game_date(g)
+    done = is_final(g) or is_past(g)
+    if left is None:
+        left = "Final" if done else (f'<span data-vtime="{iso(k)}">{clock(k.astimezone(VIEW))} {cfg["default_viewer_tz_label"]}</span>' if k
+                                     else e(g["time"].get("display") or "Time TBA"))
+    when = dayline = ""   # the day sits above the time; a multi-day event's range stays beside the sport
+    if d and (day or done or game_end(g) != d):
+        if game_end(g) == d: dayline = f'<span class="hr-d">{dw(d, "cap") if done else day_range(g)}</span>'
+        else: when = " · " + day_range(g)
+    tag = f' <span class="hr-tag">{e(g["tag"])}</span>' if g.get("tag") else ""
+    if is_final(g):
+        if scored(g):
+            wl = "w" if g["result"]["iowa"] > g["result"]["opp"] else "l"
+            right = f'<span class="hr-c score {wl}">{wl.upper()} {e(score_text(g))}</span>'
+        else: right = f'<span class="hr-c txt">{e(score_text(g))}</span>'
+    elif is_past(g): right = f'<span class="hr-c txt">{"Results coming" if g.get("event") else "Score coming"}</span>'
+    elif os_ == "conflict": right = f'<span class="hr-c txt warn">{badge(o, bars_only=True)} Not settled</span>'
+    elif os_ == "tba": right = '<span class="hr-c tba">TBA</span>'
+    else:
+        ao = '<span class="ao">App only</span>' if outlet_kind(o.get("value")) == "streaming" else ""
+        right = (f'<span class="hr-c{" long" if len(outlet(g)) >= 10 else ""}"><span class="hr-ch">{badge(o, bars_only=True)}'
+                 f'{e(outlet(g))}</span>{ao}</span>')
+    return (f'<a class="hrow"{window_attrs(g)} href="{link(root, game_path(g))}"><span class="hr-t">{dayline}<span class="hr-tt">{left}</span></span>'
+            f'<span class="hr-m"><span class="hr-s">{e(s["name"])}{when}</span><span class="hr-o">{e(matchup(g))}{tag}</span></span>{right}</a>')
 
-def result_lead(g):
-    r = g["result"]; s = SPORTS[g["sport"]]
-    if scored(g):
-        wl = "W" if r["iowa"] > r["opp"] else "L"
-        big = f'<p class="hc-score {wl.lower()}">{wl} {e(score_text(g))}</p>'
-    else: big = f'<p class="hc-score">{e(score_text(g))}</p>'
-    aired = f' · aired on {e(outlet(g))}' if g["outlet"].get("value") else ""
-    return (f'<div class="lead"><p class="hc-status">Final · {dw(game_date(g), "lower")}</p><h1 class="hc-match">{e(title_matchup(g))}</h1>'
-            f'<p class="hc-sub">{e(s["name"])}{aired}</p>{big}</div>')
+def next_up(g):
+    """One plain line for the result card: 'Next up: Thu, Dec 10 · Iowa vs. Iowa State (Cy-Hawk) · FS1 · 7 PM ET'."""
+    k = kickoff(g); os_ = st(g["outlet"])
+    ch = "channel not settled" if os_ == "conflict" else "channel TBA" if os_ == "tba" else e(outlet(g))
+    t = vtime(k) if k else e(g["time"].get("display") or "time TBA")
+    name = e(title_matchup(g)) + (f' ({e(g["tag"])})' if g.get("tag") else "")
+    return f'<b>Next up:</b> {day_range(g)} · {name} · {ch} · {t}'
 
 def home_desc(g):
     """Plain one-sentence answer for search snippets, e.g. 'Iowa vs. Indiana (men's basketball) is on FS1 Mon, Dec 7 at 7 PM ET.'"""
@@ -696,37 +855,45 @@ def build_home():
     left = [g for g in today if not is_final(g) and not g.get("event")] or [g for g in today if not is_final(g)]
     after = [g for g in upcoming if not on_day(g, TODAY)]
     nxt = after[0] if after else None
+    done_today = [g for g in today if is_final(g)]
+    shown = None   # the game whose card the page opens on (app.js may move to another one)
     if left:
-        # Busy day: a card per game still to come today (app.js shows on-now first, then next up),
-        # plus tomorrow's card for after the last one ends.
-        cards = "".join(hero_card(g, root, first=(i == 0), hidden=(i > 0)) for i, g in enumerate(left))
-        if nxt: cards += hero_card(nxt, root, hidden=True)
-        strip = today_strip(left, root) if len(left) > 1 else ""
-        hero = (f'<p class="lead-note" data-ended-note hidden>{dw(TODAY, "note", f"The {plain_date(TODAY)} game")} is over. Score coming soon.</p>'
-                f'{cards}{strip}')
-        cls = " busy" if strip else ""
-        later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
+        # One card on screen. There is a card per game still to come today (app.js shows the one on now,
+        # else the next up), plus the next game's card for after today's last one ends.
+        hero = "".join(hero_card(g, root, first=(i == 0), hidden=(i > 0)) for i, g in enumerate(left))
+        if nxt: hero += hero_card(nxt, root, hidden=True)
+        hero += (f'<p class="lead-note" data-ended-note hidden>{dw(TODAY, "note", f"The {plain_date(TODAY)} game")} is over. Score coming soon.</p>')
+        hint = "This week"; shown = left[0]
+    elif done_today:
+        # Today's last game has a score: the result card, with the next game in its strip. Once the next
+        # game's day arrives (the build can be a day old by then), app.js swaps in that game's card.
+        fin = done_today[-1]
+        hero = hero_card(fin, root, first=True, done=True, strip=next_up(nxt) if nxt else "",
+                         attrs=f' data-final-before="{game_date(nxt).isoformat()}"' if nxt else "")
+        if nxt: hero += hero_card(nxt, root, hidden=True)
+        hint = "Up next"; shown = fin
     else:
-        done_today = [g for g in today if is_final(g)]
-        lead = (result_lead(done_today[-1]) if done_today
-                else f'<div class="lead"{f" data-no-game-before={chr(34)}{game_date(nxt).isoformat()}{chr(34)}" if nxt else ""}>'
-                     f'<p class="lead-big">No Iowa game today.</p></div>')
-        # data-no-game-before: app.js hides "No Iowa game today" + "Next up" once the next game's day arrives
-        # (the build can be a day old by morning).
-        hero = lead + (f'<p class="next-h" data-next-h>Next up</p>' + hero_card(nxt, root, first=not done_today, compact=True) if nxt else "")
-        cls = " split"
-        later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
-    body = f"""<section class="hero-full{cls}" aria-label="Where to watch">{hero}
-<a class="scroll-cue" href="#more">{'Coming up' if not left else 'This week'}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></a></section>
+        # No game today: the next game's card with its countdown.
+        hero = hero_card(nxt, root, first=True) if nxt else '<h1 class="lead-big">No Iowa games on the schedule right now.</h1>'
+        hint = "Coming up"; shown = nxt
+    later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
+    if nxt and (left or done_today): later = [nxt] + later   # another card holds the screen, so the next game leads the rows
+    today_rows = (f'<section class="rows"><h2>{dw(TODAY, "cap")} · {len(left)} games</h2>'
+                  f'{"".join(home_row(g, root, day=False) for g in left)}</section>') if len(left) > 1 else ""
+    last = [f for f in finals if not on_day(f, TODAY)][:1]
+    week = 'Coming up' if not left else 'This week'
+    body = f"""<section class="hero-full" aria-label="Where to watch"><div class="hero-mid">{hero}</div>
+<div class="hero-foot"><a class="scroll-cue" href="#more"><span data-hint>{hint}</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"></path></svg></a></div></section>
 <div id="more" class="sheet">
 <section class="sport-nav" aria-label="Every sport"><!--NAV--></section>
-<section><h2>{'Coming up' if not left else 'This week'}</h2>{''.join(row(g, root) for g in later) or '<p class="dim">Nothing else scheduled this week.</p>'}</section>
-{''.join(f'<section><h2>Postseason</h2>{row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
-<section><h2>Recent results</h2>{''.join(row(g, root) for g in [f for f in finals if not on_day(f, TODAY)][:3])}</section>
+{today_rows}
+<section class="rows"><h2>{week}</h2>{''.join(home_row(g, root) for g in later) or '<p class="dim">Nothing else scheduled this week.</p>'}</section>
+{''.join(f'<section class="rows"><h2>Postseason</h2>{home_row(g, root)}<p class="note">{e(g.get("note",""))}</p></section>' for g in undated)}
+{f'<section class="rows"><h2 class="quiet">Last game</h2>{"".join(home_row(g, root) for g in last)}</section>' if last else ''}
 </div>"""
     page("", f"{SITE}: where to watch the Iowa game today", home_desc(left[0] if left else nxt), body,
          {"@context": "https://schema.org", "@type": "WebSite", "name": SITE, "url": f"{BASE_URL}/",
-          "description": cfg["tagline"]}, body_class="home", top_nav=False)
+          "description": cfg["tagline"]}, body_class="home", top_nav=False, pill_games=[shown] if shown else None)
 
 # ---------- sport pages ----------
 def build_sport(sid):
@@ -744,7 +911,7 @@ def build_sport(sid):
     # short enough that Google shows the whole title (~60 characters)
     page(path, f"Iowa {caps(s['name'])} TV Schedule {s['season']} | {SITE}",
          f"Where to watch Iowa Hawkeyes {s['name'].lower()}: the TV channel, stream and start time for every {s['season']} game, with sources.", body,
-         crumbs(path, s, ""))
+         crumbs(path, s, ""), pill_games=up + fin + und)
 
 # ---------- game pages ----------
 def build_game(g):
@@ -770,17 +937,16 @@ def build_game(g):
                   f'<div class="src">Score source: {source_links(r.get("sources", []))}</div>')
     elif is_past(g):
         result = '<div class="final pending">Final score coming. We add it after we check it.</div>'
-    when = day_range(g, long=True) if d else "Date TBA"
     done = is_final(g) or is_past(g)
     h1 = f"{title_matchup(g)}: " + ("result and TV channel" if done else "where to watch")
     os_ = st(g["outlet"])
     chnum = channel_card(g["outlet"].get("value"), root) if not done and os_ in ("confirmed", "listed") else ""
     if "data-has-local" in chnum: local = ""  # the TV & stream row now names the local station
-    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done))
-    body = f"""<section class="answer"{window_attrs(g)}>
-<div class="sport">{e(s['name'])}{(' · ' + e(g['tag'])) if g.get('tag') else ''}</div>
-<div class="hc-head"><div><h1 class="h">{e(title_matchup(g))}<span class="vh">: {e(h1.split(": ", 1)[1])}</span></h1>
-<div class="when">{when}{'' if (k and not done) else ' · ' + time_html(g)}</div></div>{share_icon_btn(g)}</div>
+    card = watch_card(g, open_tvs=bool(chnum), done=done, badge_html=badge(g["outlet"], short=True, past=done), htag="h1", game_page=True)
+    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(s["name"])}</a>'
+             f'<span aria-hidden="true">›</span><span>{e(g["tag"]) if g.get("tag") else (d.strftime("%b %-d") if d else "Date TBA")}</span></nav>')
+    body = f"""<section class="answer"{window_attrs(g)} data-status-verb="{STATUS_VERB.get(g['sport'], 'Starts')}">
+<div class="gp-bar">{crumb}{share_icon_btn(g)}</div>
 {card}{result}
 {f'<div class="actions">{watch}</div>' if watch else ''}
 </section>
@@ -817,7 +983,7 @@ def build_game(g):
                   "description": desc,
                   "eventStatus": "https://schema.org/EventScheduled",  # schema has no "completed" status
                   "url": f"{BASE_URL}/{path}"}
-    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b], body_class="game")
+    page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b], body_class="game", pill_games=[g])
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
 
 def fact_meta(f):
@@ -884,7 +1050,7 @@ def build_about():
 <li>{badge({'status':'listed'})} It's on a season schedule or TV release. We confirm it closer to game time.</li>
 <li>{badge({'status':'tba'})} Not announced yet. We still show what we know.</li>
 <li>{badge({'status':'conflict'})} Two current listings disagree. We show both.</li>
-<li><span class="badge warn">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul>
+<li><span class="chip stale">Needs a fresh check</span> The game is today or tomorrow and our last check is more than two days old. We'll recheck before it starts.</li></ul>
 <h2 id="tv-or-app">TV channel or streaming only?</h2>
 <p><b>TV channel</b> (FS1, BTN, FOX, ESPN…) means it's on cable and satellite, on live-TV services like YouTube TV, and usually in the network's own app. <b>Streaming only</b> (Peacock, B1G+, ESPN+, FloWrestling) means there is no TV channel: you need that app. The lists of services come from published channel lineups and are rechecked at least every 45 days. Carriage can change, so check your service's own lineup.</p>
 <h2 id="channel-numbers">TV &amp; stream card</h2>
@@ -929,9 +1095,10 @@ def build_extras():
     sm = "".join(f"<url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n")
-    for f in ("styles.css", "app.js", "anton.woff", "anton-OFL.txt", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png", "favicon.ico"): shutil.copy(SRC / f, DIST / f)
+    for f in ("styles.css", "app.js", "anton.woff", "anton-OFL.txt", "inter-tight.woff2", "inter-tight-OFL.txt",
+              "jetbrains-mono.woff2", "jetbrains-mono-OFL.txt", "contour-phone.svg", "contour-wide.svg", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "og.png", "favicon.ico"): shutil.copy(SRC / f, DIST / f)
     (DIST / "site.webmanifest").write_text(json.dumps({"name": SITE, "short_name": SITE, "start_url": "/", "display": "standalone",
-        "background_color": "#070707", "theme_color": "#070707",
+        "background_color": "#07070A", "theme_color": "#07070A",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 
 # ---------- checks + run log ----------

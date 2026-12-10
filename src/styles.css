@@ -1,323 +1,419 @@
+/* Iowa Game Today · On Air look (Dec 2026). Tokens first, then the page shell, the answer card, home,
+   and the older game / schedule / text pages in the same colors. All three fonts are self-hosted. */
+@font-face{font-family:"Anton";src:url("anton.woff") format("woff");font-display:swap;font-weight:400}
+@font-face{font-family:"Inter Tight";src:url("inter-tight.woff2") format("woff2");font-display:swap;font-weight:400 800}
+@font-face{font-family:"JetBrains Mono";src:url("jetbrains-mono.woff2") format("woff2");font-display:swap;font-weight:600 700}
 :root{
-  --bg:#070707; --ink:#f5f2ea; --dim:#a39e93; --gold:#ffcd00; --gold-soft:rgba(255,205,0,.14);
-  --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
-  --ok:#7ee2a8; --ok-bg:rgba(126,226,168,.12); --warn:#ffb86b; --warn-bg:rgba(255,184,107,.13);
-  --r:18px;
+  --bg:#07070A; --ink:#F5F2EA; --dim:#A9A598; --gold:#FFCD00; --gold-hi:#FFE066;
+  --air:#FF5544; --chg:#7FCBFF; --ok:#7DDB9A; --chip:#D8D4C8;
+  --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.04); --panel:rgba(255,255,255,.03);
+  --frost:rgba(14,14,18,.24); --blur:blur(3px) saturate(160%) brightness(1.25); --off:rgba(255,255,255,.18);
+  --card:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  --big:"Anton",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;
+  --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --pad:20px; --hdr:64px; --col:640px;
   color-scheme:dark;
 }
+@media (min-width:700px){:root{--pad:40px;--hdr:92px}}
+@media (min-width:1200px){:root{--pad:56px;--hdr:100px}}
+
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+/* the page colour runs edge to edge on iPhone, including the overscroll bounce */
+html{background:var(--bg);-webkit-text-size-adjust:100%}
 /* nothing may push the page sideways (iPhone side-to-side wobble) */
 html,body{overflow-x:clip;max-width:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background-image:radial-gradient(900px 500px at 85% -10%,rgba(255,205,0,.13),transparent 60%),
-                   radial-gradient(700px 500px at -10% 30%,rgba(255,205,0,.06),transparent 60%);
-  background-attachment:fixed;
+body{margin:0;position:relative;color:var(--ink);font:16px/1.45 var(--sans);
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+/* gold contour lines behind the first screen */
+body::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:100lvh;max-height:1100px;pointer-events:none;
+  background:url("contour-phone.svg") center top/cover no-repeat}
+@media (min-width:700px){body::before{background-image:url("contour-wide.svg")}}
 a{color:var(--gold);text-decoration:none}
-a:hover{text-decoration:underline}
-main,header.top,nav.sports,footer{max-width:680px;margin:0 auto;padding:0 16px}
-
-header.top{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:6px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:19px;letter-spacing:-.01em}
-.brand:hover{text-decoration:none}
-.mark{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--gold),#c79a00);
-  box-shadow:0 0 18px rgba(255,205,0,.35)}
-.indie{font-size:11px;color:var(--dim);border:1px solid var(--line);padding:3px 8px;border-radius:99px}
-
-nav.sports{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:6px;scrollbar-width:none}
-nav.sports a{flex:none;color:var(--ink);font-size:14px;font-weight:600;padding:9px 14px;border-radius:99px;
-  background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-nav.sports a:hover{text-decoration:none;border-color:var(--gold-soft)}
-
-.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
-  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
-  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 20px 40px rgba(0,0,0,.35)}
-section{margin:18px 0}
-section.glass{padding:18px}
-h1.h{font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em;font-weight:800}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0 0 10px;font-weight:700}
-.sub{color:var(--dim);margin:0 0 14px}
+a:hover{color:var(--gold-hi);text-decoration:underline}
+button{font:inherit}
+[hidden]{display:none!important}
 .dim{color:var(--dim)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mono,.wc-k,.wc-sport,.wc-tag,.wc-count,.wc-top-r,.sig-w,.chip,.updated,.scroll-cue,.hr-t,h2,.wb-h,.wb-k,.crumb{font-variant-ligatures:none}
+
+main,nav.sports,footer{max-width:calc(var(--col) + 2 * var(--pad));margin:0 auto;padding:0 var(--pad)}
+
+/* ---------- header ---------- */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--hdr);padding:18px var(--pad) 0}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-weight:800;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand:hover{color:var(--ink);text-decoration:none}
+.mark{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;
+  background:var(--gold);box-shadow:0 0 24px rgba(255,205,0,.35)}
+.updated{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--glass);
+  font:600 12px var(--mono);letter-spacing:.02em;color:var(--dim);white-space:nowrap}
+.updated i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.updated.stale i{background:var(--dim)}
+@media (max-width:359px){.updated .u-w{display:none}}
+.topnav{display:none}
+@media (min-width:700px){
+  header.top{padding:24px var(--pad)}
+  .brand{gap:12px;font-size:19px}
+  .mark{width:32px;height:32px;border-radius:10px}
+  .mark svg{width:14px;height:14px}
+  .updated{gap:8px;padding:8px 14px;background:none}
+}
+/* iPad landscape and desktop: the sport links move into the header */
+@media (min-width:860px){
+  .topnav{display:flex;gap:28px}
+  .topnav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:15px;font-weight:600}
+  .topnav a:hover{color:var(--gold-hi);text-decoration:none}
+  .topnav a[aria-current="page"]{color:var(--gold)}
+  body nav.sports,.sheet > section.sport-nav{display:none}
+}
+@media (min-width:1200px){
+  header.top{padding:28px var(--pad)}
+  .brand{font-size:20px}
+  .mark{width:34px;height:34px}
+}
+
+/* sport pills (phone and small tablets) */
+nav.sports{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;padding-bottom:6px}
+nav.sports a{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
+  color:var(--ink);font-size:13px;font-weight:700}
+nav.sports a:hover{text-decoration:none;border-color:rgba(255,205,0,.4);color:var(--ink)}
+nav.sports a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+
+/* ---------- shared bits ---------- */
+section{margin:18px 0}
+h1.h{margin:0 0 6px;font-size:26px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+h2{margin:0 0 10px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h2.quiet{color:var(--dim)}
+.sub{color:var(--dim);margin:0 0 14px}
 .note{color:var(--dim);font-size:13px;margin:6px 2px 0}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+section.glass{padding:18px}
 
-/* one compact row per game */
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink);
-  padding:13px 14px;margin:8px 0;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
-.row:hover{text-decoration:none;background:var(--glass-2);border-color:var(--gold-soft)}
-.row.big{padding:16px;background:rgba(255,205,0,.06);border-color:rgba(255,205,0,.22)}
-.row .l{min-width:0}
-.row .sport{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
-.row .opp{font-size:18px;font-weight:700;margin:1px 0}
-.row.big .opp{font-size:22px}
-.row .meta{font-size:14px;color:var(--ink)}
-.row .r{display:flex;align-items:center;gap:8px;flex:none}
-.outlet{font-weight:800;font-size:15px;color:var(--bg);background:var(--gold);padding:7px 11px;border-radius:10px;white-space:nowrap}
-.outlet.tba{background:var(--glass-2);color:var(--dim)}
-.svc{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55)}
-.row.big .outlet{font-size:17px;padding:9px 13px}
-.score{font-weight:800;font-size:15px;padding:7px 10px;border-radius:10px;background:var(--glass-2)}
-.score.w{color:var(--gold)}
-.go{color:var(--dim);font-size:22px;line-height:1}
-.tag{font-size:10px;color:var(--bg);background:var(--ink);padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:1px}
-.badges{margin-top:6px}
-.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.badge.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}
-.badge.listed{color:var(--ink);background:var(--glass-2)}
-.badge.tba{color:var(--dim)}
-.badge.warn,.badge.chg{color:var(--warn);background:var(--warn-bg);border-color:transparent}
-.time .dim{font-weight:400}
+/* signal meter: four bars + the word (the word always shows, so color is never the only signal) */
+.sig{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;vertical-align:middle}
+.sig-bars{display:inline-flex;align-items:flex-end;gap:2px;height:15px}
+.sig-bars i{width:4px;border-radius:1px;background:var(--off)}
+.sig-bars i:nth-child(1){height:6px}.sig-bars i:nth-child(2){height:9px}.sig-bars i:nth-child(3){height:12px}.sig-bars i:nth-child(4){height:15px}
+.sig.ok .sig-bars i,.sig.listed .sig-bars i:nth-child(-n+2){background:var(--gold)}
+.sig.warn .sig-bars i{background:var(--air)}
+.sig-w{font:700 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+.sig.tba .sig-w{color:var(--dim)}
+.sig.warn .sig-w{color:var(--air)}
+.chip{display:inline-block;font:700 12px var(--mono);letter-spacing:.02em;padding:3px 8px;border-radius:6px;white-space:nowrap;vertical-align:middle}
+.chip.chg{color:var(--chg);background:rgba(127,203,255,.12);border:1px solid rgba(127,203,255,.35)}
+.chip.stale{color:var(--chip);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2)}
 
-/* game page */
-.answer .sport{font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.answer .when{color:var(--ink);margin-bottom:14px}
-.final{margin-top:12px;font-weight:700}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;
-  background:var(--gold);color:var(--bg);font-weight:800;font-size:15px;border:0;cursor:pointer;font-family:inherit}
-.btn:hover{text-decoration:none;filter:brightness(1.05)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.facts .fact{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.facts .fact:first-of-type{border-top:0}
-.facts .k{color:var(--dim);font-size:14px}
-.facts .v{font-weight:600}
-.src{font-weight:400;font-size:13px;color:var(--dim);margin-top:4px}
-.back{margin:8px 2px 24px}
-.key ul{list-style:none;padding:0;margin:0}
-.key li{padding:7px 0;color:var(--dim);font-size:14px}
-.key li .badge{margin-right:6px}
-
-.prose p,.prose li{color:#ddd8cc}
-.form label{display:block;margin:12px 0;font-size:14px;color:var(--dim)}
-.form input,.form textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);
-  background:rgba(0,0,0,.35);color:var(--ink);font:inherit}
-.hp{position:absolute;left:-9999px}
-
-footer{padding-top:10px;padding-bottom:40px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);margin-top:24px}
-
-/* game state: soon / on now / likely final (set by app.js) */
-:root{--live:#ff4d4f;--live-bg:rgba(255,77,79,.14)}
-.state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;
-  text-transform:uppercase;padding:4px 9px;border-radius:99px;margin-bottom:8px;color:var(--gold);background:var(--gold-soft)}
-.state .since{font-weight:600;text-transform:none;letter-spacing:0;opacity:.85}
-.answer > .state{margin-bottom:10px}
-.row.is-live,.row.is-soon,.row.is-ended{flex-wrap:wrap;row-gap:0}
-.state-line{flex-basis:100%}
-.row.is-live > .l,.row.is-soon > .l,.row.is-ended > .l{flex:1 1 0}
-.state{white-space:nowrap}
-.state .dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,77,79,.7);animation:pulse 1.6s infinite}
-.is-live .state{color:#fff;background:var(--live-bg);border:1px solid rgba(255,77,79,.45)}
-.row.is-live{background:linear-gradient(180deg,rgba(255,77,79,.10),rgba(255,205,0,.05));border-color:rgba(255,77,79,.55);
-  box-shadow:0 0 0 1px rgba(255,77,79,.18),0 10px 30px rgba(255,77,79,.12)}
-.row.is-live .outlet{box-shadow:0 0 18px rgba(255,205,0,.45)}
-.answer.is-live{border-color:rgba(255,77,79,.5);box-shadow:0 0 0 1px rgba(255,77,79,.18),0 20px 40px rgba(0,0,0,.35)}
-.row.is-soon{border-color:rgba(255,205,0,.4)}
-.row.is-ended{opacity:.6}
-.row.is-ended .outlet,.is-ended .state{background:var(--glass-2);color:var(--dim)}
-.row.is-ended.big{background:var(--glass);border-color:var(--line)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,79,.7)}70%{box-shadow:0 0 0 7px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
-@media (prefers-reduced-motion:reduce){.state .dot{animation:none}}
-
-@media (max-width:420px){
-  h1.h{font-size:23px}
-  .facts .fact{grid-template-columns:1fr;gap:2px}
-  .row .opp{font-size:17px}
+/* ---------- the answer card ---------- */
+@keyframes air{0%,100%{text-shadow:0 0 20px rgba(255,205,0,.30),0 0 2px rgba(255,205,0,.6)}50%{text-shadow:0 0 56px rgba(255,205,0,.80),0 0 10px rgba(255,205,0,.95)}}
+@keyframes tally{0%,100%{box-shadow:0 0 0 0 rgba(255,85,68,.75)}70%{box-shadow:0 0 0 14px rgba(255,85,68,0)}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 1px rgba(255,85,68,.35),0 0 40px rgba(255,85,68,.10)}50%{box-shadow:0 0 0 1px rgba(255,85,68,.7),0 0 70px rgba(255,85,68,.28)}}
+@keyframes blink{50%{opacity:.2}}
+.wcard{position:relative;display:block;container-type:inline-size;overflow:hidden;color:var(--ink);text-align:left;
+  border:1px solid var(--line);border-radius:22px;background:var(--card),var(--frost);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:border-color .15s;
+  --cap:108px;--cap1:96px;--cap-s:84px}
+@media (min-width:700px){.wcard{--cap:128px;--cap1:128px;--cap-s:96px}}
+@media (min-width:1200px){.wcard{--cap:150px;--cap1:150px;--cap-s:108px}}
+.wcard:not(.static):hover{border-color:rgba(255,205,0,.32)}
+.wcard.warn{border-color:rgba(255,85,68,.4)}
+.wcard.chg{border-color:rgba(127,203,255,.45)}
+/* one tap target: the link inside is stretched over the whole card */
+.wc-hit{display:block;color:inherit;-webkit-tap-highlight-color:transparent}
+a.wc-hit:hover{color:inherit;text-decoration:none}
+a.wc-hit::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+a.wc-hit:focus-visible{outline:none}
+a.wc-hit:focus-visible::after{outline:2px solid var(--gold);outline-offset:-2px;border-radius:22px}
+.wc-head{display:flex;flex-direction:column;gap:6px;padding:16px 18px 14px;border-bottom:1px solid var(--line)}
+.wc-top{display:flex;align-items:center;gap:8px;min-height:20px}
+.wc-sport{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.wc-tag{flex:none;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bg);background:var(--gold);padding:3px 7px;border-radius:4px;white-space:nowrap}
+.wc-count,.wc-top-r{flex:none;margin-left:auto;white-space:nowrap}
+/* sport + tag + countdown on one line at phone width */
+@media (max-width:429px){.wc-top.tagged{gap:6px}.wc-top.tagged .wc-sport,.wc-top.tagged .wc-tag{letter-spacing:.04em}.wc-top.tagged .wc-tag{padding:3px 5px}}
+@media (max-width:389px){.wc-top.tagged .wc-count{font-size:13px}}
+.wc-count{font:700 14px var(--mono);letter-spacing:.02em;color:var(--ink)}
+.wc-count .blink{color:var(--gold);animation:blink 1.2s steps(1) infinite}
+.wc-top-r,.wc-count.word{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.wc-count.on-air{display:inline-flex;align-items:center;gap:8px;color:var(--air)}
+.tally{flex:none;width:9px;height:9px;border-radius:50%;background:var(--air);animation:tally 1.6s ease-out infinite}
+.hc-match{margin:0;font:800 25px/1.1 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.wc-date{margin:0;font-size:13px;color:var(--dim)}
+.wc-date .time .dim{color:inherit}
+.wc-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.wc-grid.one{grid-template-columns:minmax(0,1fr)}
+.wc-cell{display:flex;flex-direction:column;min-width:0;padding:18px 18px 14px}
+.wc-grid.one .wc-cell{padding-bottom:16px}
+.wc-cell + .wc-cell{justify-content:space-between;gap:10px;padding-bottom:16px;border-left:1px solid var(--line)}
+.wc-k{display:block;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.wc-k.dim{color:var(--dim)}
+.wc-k.warn{color:var(--air)}
+/* The big channel. Older browsers size it by its length class; newer ones fit it to the cell exactly
+   (cell width divided by the text's width in em, which build.py works out from Anton's letter widths). */
+.wc-ch{display:block;margin-top:10px;font:400 clamp(64px,27vw,108px)/.86 var(--big);letter-spacing:-.01em;color:var(--gold);overflow-wrap:anywhere}
+.wc-ch.l{font-size:clamp(50px,19vw,84px)}
+.wc-ch.m{font-size:clamp(40px,14vw,64px);line-height:.95}
+.wc-ch.s{font-size:clamp(28px,9vw,44px);line-height:1}
+.wc-ch.tba{color:rgba(245,242,234,.35)}
+.wc-ch.past{color:var(--dim)}
+.wc-score{display:block;margin-top:10px;font:400 clamp(52px,19vw,84px)/.9 var(--big);color:var(--ink);white-space:nowrap}
+.wc-score.txt{font-size:34px;line-height:1;white-space:normal}
+.wc-score .wl.w{color:var(--gold)}
+.wc-score .wl.l{color:var(--dim)}
+.wc-app{display:block;font:400 clamp(24px,8vw,34px)/.95 var(--big);letter-spacing:.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.wc-note{display:block;margin-top:6px;font-size:12px;line-height:1.35;color:var(--dim)}
+.wc-note.lg{margin-top:10px;font-size:13px;line-height:1.4}
+.wc-note b{color:var(--ink)}
+.wc-was{display:block;margin-top:8px;font-size:12px;color:var(--chg)}
+.wc-or{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:10px}
+.wc-or b{font:400 clamp(52px,19vw,84px)/.86 var(--big);letter-spacing:-.01em;color:var(--gold)}
+.wc-or i{font:700 14px var(--mono);font-style:normal;color:var(--dim)}
+.wc-alts{display:flex;gap:10px;margin-top:12px}
+.wc-alt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:16px;border:1px solid rgba(255,85,68,.4);background:rgba(255,85,68,.06)}
+.wc-alt b{font:400 clamp(34px,12vw,52px)/.9 var(--big);color:var(--ink);overflow-wrap:anywhere}
+.wc-alt .s{margin-top:4px;font-size:12px;line-height:1.3;color:var(--dim)}
+.wc-alt .c{font:600 12px var(--mono);color:var(--dim)}
+@supports (width:1cqi){
+  .wc-grid .wc-ch{white-space:nowrap;line-height:.86;font-size:min(var(--cap),calc((55.55cqi - 37px) / var(--em,1.5)))}
+  .wc-grid.one .wc-ch{font-size:min(var(--cap1),calc((100cqi - 37px) / var(--em,3)))}
+  .wc-grid .wc-score{font-size:min(var(--cap-s),calc((100cqi - 37px) / var(--em,3)))}
+  .wc-grid .wc-score.txt{font-size:34px}
+  .wc-grid .wc-app{font-size:max(20px,min(34px,calc((44.44cqi - 37px) / var(--em,3))))}
+  .wc-grid .wc-or b{font-size:min(var(--cap-s),calc((100cqi - 96px) / var(--em,3)))}
+  .wc-grid .wc-alt b{white-space:nowrap;font-size:min(52px,calc((50cqi - 54px) / var(--em,1.5)))}
 }
-@media (prefers-reduced-transparency:reduce){.glass,nav.sports a{backdrop-filter:none;-webkit-backdrop-filter:none;background:#141414}}
-.score.pending{color:var(--dim);font-weight:600;font-size:13px}
-.final.pending{color:var(--dim);font-weight:600}
-.sub.next{margin:16px 0 8px}
-.sub.rec{margin:-6px 0 0}
-.sub.rec b{color:var(--gold)}
+.wc-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px 18px 16px;border-top:1px solid var(--line)}
+.wc-when{display:flex;flex-direction:column;min-width:0}
+.wc-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-top:4px}
+.wc-t .big{font:400 34px/1 var(--big);white-space:nowrap}
+.wc-t .iowa{font-size:13px;color:var(--dim);white-space:nowrap}
+.wc-sig{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-bottom:4px}
+.wc-sig.wide{width:100%}
+.wc-strip{display:block;padding:12px 18px 14px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--dim)}
+.wc-strip b{color:var(--ink);font-weight:700}
+.live-note{display:none}
+/* on now (app.js adds .is-live from the start time; there is no live feed) */
+.is-live .wcard{border-color:rgba(255,85,68,.45);animation:ring 2.4s ease-in-out infinite}
+.is-live .wc-ch{animation:air 2.4s ease-in-out infinite}
+.is-live .wc-k[data-label]:not(.warn){color:var(--gold)}
+.is-live .live-note{display:block}
 
-/* accessibility: skip link, visible keyboard focus, current page in the nav */
-.skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--gold);color:var(--bg);font-weight:800;padding:10px 14px;border-radius:10px}
-.skip:focus{top:12px;text-decoration:none}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.row:focus-visible{outline-offset:0}
-nav.sports a[aria-current="page"]{background:var(--gold-soft);border-color:rgba(255,205,0,.45);color:var(--gold)}
+/* Flip card: app.js adds .flip-on. Tap = 3D flip to every way to watch; a mouse tilts it with a soft gold shine;
+   a slow gold light circles the edge. Without JS the back stays hidden and the card is a plain link.
+   The back can be taller than the front: it sits over it, and app.js grows the card while it is flipped. */
+@property --wc-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes wc-ring{to{--wc-a:360deg}}
+@keyframes wc-deal{from{opacity:0;transform:translateY(36px) rotateX(22deg) scale(.95)}to{opacity:1;transform:none}}
+.wflip{perspective:1200px;--rx:0deg;--ry:0deg;--mx:50%;--my:30%}
+.wflip-tilt{transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s ease-out}
+.wflip-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d;transform:rotateY(calc(var(--flips,0) * 180deg));
+  transition:transform .9s cubic-bezier(.25,1.3,.4,1),min-height .45s ease}
+.wflip-in > .wcard,.wflip-in > .wback{grid-area:1 / 1;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* the turning box itself never takes the click: under a mouse tilt it could sit in front of the face showing */
+.flip-on .wflip-in{pointer-events:none}
+.flip-on .wflip-in > .wcard,.flip-on .wflip-in > .wback{pointer-events:auto}
+/* Only the face you see takes taps. The tilt wrapper and the face turned away let them through: in 3D half
+   of a tilted card dips behind their plane, and they would swallow taps on that half. */
+.flip-on .wflip-tilt,.flip-on.flipped .wflip-in > .wcard,.flip-on:not(.flipped) .wflip-in > .wback{pointer-events:none}
+.wback{display:none}
+.flip-on .wback{cursor:pointer}
+.wflip.flip-on{animation:wc-deal .65s cubic-bezier(.2,.9,.3,1.1) both}
+.flip-on .wcard{display:flex;flex-direction:column}
+.flip-on .wcard > .wc-hit{flex:1 1 auto;display:flex;flex-direction:column}
+.flip-on .wcard .wc-grid{flex:1 1 auto}
+.flip-on .wback{position:absolute;left:0;right:0;top:0;min-height:100%;display:flex;flex-direction:column;min-width:0;transform:rotateY(180deg);
+  border:1px solid rgba(255,205,0,.35);border-radius:22px;background:linear-gradient(180deg,rgba(255,205,0,.07),rgba(255,255,255,.02)),var(--frost);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);overflow:hidden}
+.flip-on .wcard,.flip-on .wback{isolation:isolate}
+.flip-on .wcard::before,.flip-on .wback::before{content:"";position:absolute;inset:-1px;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--wc-a),rgba(255,205,0,.4),rgba(255,255,255,.06) 28%,rgba(255,255,255,.06) 72%,rgba(255,205,0,.4));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:wc-ring 14s linear infinite}
+.flip-on .wcard::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .35s;
+  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,226,140,.1),rgba(255,205,0,.03) 35%,transparent 60%)}
+.wflip.lit .wcard::after{opacity:1}
+.wb-head{padding:18px 18px 16px;border-bottom:1px solid var(--line)}
+.wb-h{margin:0;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.wb-ch{margin:8px 0 0;font:400 44px/1 var(--big);color:var(--gold)}
+.wb-sub{margin:10px 0 0;font:500 13px/1.4 var(--mono);color:var(--ink)}
+.wb-sub b,.wb-also b{color:var(--gold);font-weight:700}
+.wb-also{margin:6px 0 0;font:500 13px/1.4 var(--mono);color:var(--dim)}
+.wb-app{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink)}
+a.wb-app:hover,a.wb-app:focus-visible{text-decoration:none;border-color:rgba(255,205,0,.4)}
+.wb-app > span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wb-an{font-size:16px;font-weight:700}
+.wb-as{font-size:12.5px;color:var(--dim)}
+.wb-go{font-size:22px;color:var(--gold);flex:none}
+.wb-or{margin:4px 0 0;font-size:13px;color:var(--dim)}
+a.wb-app:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wb-body{flex:1 1 auto;display:flex;flex-direction:column;gap:18px;padding:16px 18px}
+.wb-row{display:flex;flex-direction:column;gap:10px}
+.wb-k{margin:0;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.wb-k span{color:var(--gold)}
+.wb-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wb-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);
+  color:var(--ink);font-size:14px;font-weight:700}
+a.wb-chip:hover,a.wb-chip:focus-visible{text-decoration:none;color:var(--gold);border-color:rgba(255,205,0,.4)}
+.wb-n{font-size:12px;font-weight:500;color:var(--dim)}
+.wb-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.wb-flip,.wb-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;font-size:14px;font-weight:700;cursor:pointer}
+.wb-flip{color:var(--ink)}
+.wb-flip:hover{color:var(--gold-hi)}
+.wb-more{color:var(--gold)}
+.wb-more:hover{text-decoration:none;color:var(--gold-hi)}
+a.wb-chip:focus-visible,.wb-flip:focus-visible,.wb-more:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-/* ---------- home: one full-screen answer, then scroll (Round 4 design) ---------- */
-@font-face{font-family:"Anton";src:url("anton.woff") format("woff");font-display:swap;font-weight:400}
-:root{--big:"Anton",Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif}
-body.home main{padding-top:0}
-/* Fill the whole first screen so nothing below peeks in, even when Safari's toolbar shrinks or floats.
-   Height = the largest viewport minus the header (52px) and the notch; the extra over the smallest viewport
-   goes to bottom padding, so the answer stays centered in the area that's always visible. */
-.hero-full{position:relative;min-height:calc(100lvh - 52px - env(safe-area-inset-top));margin:0 0 8px;
-  padding:6px 2px calc(100lvh - 100svh + 4px);
-  display:flex;flex-direction:column;justify-content:center;gap:0}
-.hero-full::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:16%;height:46%;
-  background:radial-gradient(closest-side,rgba(255,205,0,.16),transparent);filter:blur(20px);pointer-events:none}
-.hc{display:flex;flex-direction:column}
-.hc[hidden],.lead-note[hidden],.lead[hidden],.next-h[hidden]{display:none}
-.hc-status{margin:0;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
-  display:flex;align-items:center;gap:8px}
-.hc-match{margin:4px 0 0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
-.hc-sub{margin:0;font-size:13px;color:var(--dim)}
-.hc-label{margin:18px 0 0;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-.hc-label.warn{color:var(--warn)}
-.hc-time{margin:4px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.hc-time .big{font-family:var(--big);font-size:clamp(40px,13vw,56px);line-height:1}
-.hc-time .iowa{font-size:14px;color:var(--dim)}
-.hc-stream{margin:12px 0 0;font-size:13px;line-height:1.45;color:#e4e4ea}
-.hc-badge{margin:10px 0 0;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.hc-actions{display:flex;flex-direction:column;gap:10px;margin-top:22px}
-.hc-btn{display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:0 20px;border-radius:16px;
-  background:var(--gold);color:var(--bg);font-family:var(--big);font-size:24px;letter-spacing:.01em;text-transform:uppercase}
-.hc-btn:hover{text-decoration:none;filter:brightness(1.05)}
-.hc-btn.ghost{background:transparent;color:var(--warn);border:2px solid var(--warn)}
-.scroll-cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;padding:6px 0;font-size:12px;font-weight:600;color:var(--dim)}
+/* ---------- home: one card on the first screen, then scroll ---------- */
+body.home main{max-width:none;padding:0}
+/* Fill the whole first screen even when Safari's toolbar shrinks: height = the largest viewport minus the
+   header and the notch; the extra over the smallest viewport is bottom padding, so the card stays centered
+   in the part that is always visible. */
+.hero-full{position:relative;display:flex;flex-direction:column;margin:0;
+  min-height:calc(100lvh - var(--hdr) - env(safe-area-inset-top));padding:0 var(--pad) calc(100lvh - 100svh)}
+.hero-mid{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:520px;margin:0 auto;padding:6px 0}
+@media (min-width:1200px){.hero-mid{max-width:620px}}
+.hc{display:block}
+.lead-big{margin:0;font:800 25px/1.15 var(--sans);letter-spacing:-.02em;text-align:center}
+.lead-note{margin:10px 2px 0;font-size:12px;line-height:1.45;color:var(--dim)}
+.hero-foot{flex:none;display:flex;align-items:flex-end;justify-content:center;height:100px;padding-bottom:40px}
+@media (min-width:700px){.hero-foot{height:110px;padding-bottom:30px}}
+.scroll-cue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;
+  color:var(--dim);font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.scroll-cue svg{color:var(--gold)}
 .scroll-cue:hover{text-decoration:none;color:var(--ink)}
+/* Share: a soft plain icon, clear of the card's tap area (home: bottom right of the first screen) */
+.share-ic{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;
+  color:rgba(245,242,234,.5);cursor:pointer;transition:color .15s}
+.share-ic svg{width:18px;height:18px}
+.share-ic:hover,.share-ic:focus-visible{color:var(--ink)}
+.share.copied{color:var(--ok)}
+.hc > .share-ic{position:absolute;right:calc(var(--pad) - 12px);bottom:calc(100lvh - 100svh + 40px)}
+@media (min-width:700px){.hc > .share-ic{bottom:calc(100lvh - 100svh + 30px)}}
 
-/* states set by app.js */
-.hc.is-live .hc-status,.hc.is-live .hc-label{color:#ff6b5e}
-.hc-status .dot{width:9px;height:9px;border-radius:50%;background:var(--live);animation:pulse 1.6s ease-out infinite}
-.hc.is-live .hc-time .big{font-size:clamp(28px,9vw,34px);color:#c9c9d2}
-@keyframes liveglow{0%,100%{text-shadow:0 0 18px rgba(255,205,0,.35)}50%{text-shadow:0 0 34px rgba(255,205,0,.8),0 0 60px rgba(255,120,80,.3)}}
-@media (prefers-reduced-motion:reduce){.hc-status .dot{animation:none}}
-
-/* busy day: more than one game left today */
-.hero-full.busy .hc-label{margin-top:12px}
-.hero-full.busy .hc-actions{margin-top:16px}
-.strip{margin-top:12px;border-radius:16px;background:var(--glass-2);border:1px solid rgba(255,255,255,.12);padding:6px 0}
-.strip-h{margin:2px 14px 2px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.strip-row{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;padding:6px 14px;color:var(--ink)}
-.strip-row:hover{text-decoration:none;background:var(--glass)}
-.strip-row .t{font-family:var(--big);font-size:18px}
-.strip-row .m{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.strip-row .o{font-family:var(--big);font-size:18px;color:var(--gold)}
-.strip-row .o.warn{font-family:inherit;font-size:10px;font-weight:800;color:var(--bg);background:var(--warn);padding:3px 8px;border-radius:99px}
-.strip-row.is-live .t{color:#ff6b5e}
-.strip-row.is-ended{opacity:.5}
-
-/* no game today / final today: a lead line, then next up */
-.lead{margin-bottom:6px}
-.lead-big{margin:4px 0 0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
-.lead-note{margin:0 0 14px;font-size:13px;color:var(--dim)}
-.hc-score{margin:10px 0 0;font-family:var(--big);font-size:clamp(64px,23vw,96px);line-height:.95;white-space:nowrap}
-.hc-score.w{color:var(--ok)}
-.next-h{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-.next-h + .hc .hc-status{color:var(--dim);font-size:11px}
-.hc.compact .hc-match{font-size:21px}
-.hc.compact .hc-label{margin-top:10px}
-.hc.compact .hc-time .big{font-size:clamp(34px,11vw,46px)}
-
-/* short phones (or Safari with its bars open): tighten so the first screen still fits */
-@media (max-height:720px){
-  .hc-label{margin-top:12px}
-  .hc-actions{margin-top:14px}
+.sheet{position:relative}
+body.home .sheet{max-width:calc(var(--col) + 2 * var(--pad));margin:0 auto;padding:16px var(--pad) 8px}
+#more{scroll-margin-top:12px}
+.sheet > section.sport-nav{margin:0 0 22px}
+.sheet > section.sport-nav nav.sports{padding:0;max-width:none}
+section.rows{display:flex;flex-direction:column;gap:10px;margin:0 0 26px}
+section.rows h2{margin:0 0 4px}
+.hrow{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 14px;
+  border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:border-color .15s}
+.hrow:hover{color:var(--ink);text-decoration:none;border-color:rgba(255,205,0,.32)}
+.hr-t{display:flex;flex-direction:column;gap:2px;font:700 13px/1.3 var(--mono);text-transform:uppercase;white-space:nowrap}
+.hr-d{font-size:11px;font-weight:600;color:var(--dim)}
+/* small phones: day and time sit above the game so the opponent and the channel keep their room */
+@media (max-width:389px){
+  .hrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t t" "m c";gap:2px 10px}
+  .hr-t{grid-area:t;flex-direction:row;gap:0;font-size:12px}
+  .hr-d{font-size:12px}
+  .hr-d::after{content:" · ";white-space:pre}
+  .hr-m{grid-area:m}
+  .hr-c{grid-area:c}
 }
-/* split screen (no game / final today): lead + next game must share one screen */
-.hero-full.split .lead-big{font-size:26px}
-.hero-full.split .next-h{margin-top:16px;padding-top:14px}
-.hero-full.split .hc-score{font-size:clamp(56px,18vw,84px)}
-.hero-full.split .hc.compact .hc-time .big{font-size:clamp(32px,10vw,44px)}
-.hero-full.split .hc-actions{margin-top:14px}
-.hero-full.split .hc-stream{margin-top:8px}
-@media (max-height:720px){
-  .hero-full.split .hc-sub{display:none}
-}
-body.home #more nav.sports{padding:0;max-width:none}
-
-/* ---------- whole site in the same look (Round 4) ---------- */
-h2{font-family:var(--big);font-weight:400;font-size:24px;letter-spacing:.01em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
-.glass h2{font-size:20px}
-.outlet{font-family:var(--big);font-weight:400;font-size:18px;letter-spacing:.02em;padding:6px 11px}
-.row.big .outlet{font-size:20px}
-.score{font-family:var(--big);font-weight:400;font-size:18px;letter-spacing:.02em}
-.score.w{color:var(--ok)}
-.score.pending{font-family:inherit}
-.btn{font-family:var(--big);font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;min-height:52px;border-radius:14px}
-.btn.ghost{font-family:inherit;font-weight:600;font-size:14px;text-transform:none;letter-spacing:0}
-.row{border-radius:16px}
-.row .sport{font-size:11px;letter-spacing:.12em}
-
-/* game page: the same big answer as the home page */
-section.answer{position:relative;padding:8px 2px 4px;margin-top:10px}
-section.answer::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:20%;height:60%;
-  background:radial-gradient(closest-side,rgba(255,205,0,.14),transparent);filter:blur(20px);pointer-events:none}
-.answer .sport{font-size:12px;letter-spacing:.16em;font-weight:800}
-.answer h1.h{font-size:24px}
-.answer .when{color:var(--dim);font-size:14px;margin-bottom:0}
-.answer .hc-label{margin-top:16px}
-.answer .badges{margin-top:12px}
-.answer .actions{margin-top:18px}
-.answer .actions .btn:not(.ghost){flex:1 1 100%}
-.answer.is-live-answer .hc-label{color:#ff6b5e}
-.answer > .state{margin-bottom:8px}
-.final{font-family:var(--big);font-weight:400;font-size:28px;letter-spacing:.01em;margin-top:12px}
-.final.pending{font-family:inherit;font-size:15px}
-.prose h2{margin-top:22px}
-section.answer.is-live{border:0;box-shadow:none}
-
-/* TV channel vs streaming only */
-.ways{margin-top:12px;font-size:13px;line-height:1.5;color:#e4e4ea}
-.ways ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
-.kind{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
-.kind.tv{color:var(--ink);background:var(--glass-2);border:1px solid rgba(255,255,255,.18)}
-.kind.streaming{color:#0a0a0c;background:#9cc8ff}
-.kind.both{color:#0a0a0c;background:#c9dcff}
-.outlet-wrap{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px}
-.app-only{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9cc8ff}
-.hero-full.split .ways ul{gap:2px}
-@media (max-height:720px){.hero-full.busy .ways ul{display:none}}
-/* Scroll: the big answer stays put and fades back while the rest slides up over it as a glass sheet,
-   so there's never an empty dark band between them. Home and game pages. app.js sets --p (0 at top, 1 when
-   covered) and --above (how far down the page the answer starts: header, nav, notch). */
-body.game section.answer{margin-bottom:0;min-height:calc(100lvh - var(--above,calc(110px + env(safe-area-inset-top))));margin-top:0;
-  padding:6px 2px calc(100lvh - 100svh + 16px);display:flex;flex-direction:column;justify-content:center}
-body.home .hero-full{margin-bottom:0;min-height:calc(100lvh - var(--above,calc(52px + env(safe-area-inset-top))))}
-body.home .hero-full,body.game section.answer{position:sticky;top:0;z-index:0;will-change:transform,opacity;
-  opacity:calc(1 - var(--p,0) * .75);transform:scale(calc(1 - var(--p,0) * .06));transform-origin:50% 30%}
-.sheet{position:relative;z-index:1;margin:0 calc(50% - 50vw);padding:6px calc(50vw - 50%) 1px;
-  background:linear-gradient(rgba(18,17,12,.97),rgba(10,10,10,.98) 240px);
-  border-radius:28px 28px 0 0;border-top:1px solid rgba(255,205,0,.18);box-shadow:0 -24px 48px rgba(0,0,0,.55)}
-.sheet::before{content:"";display:block;width:40px;height:5px;margin:4px auto 0;border-radius:99px;background:rgba(255,255,255,.18)}
-.sheet > section,.sheet > .back{max-width:648px;margin-left:auto;margin-right:auto}
-body.game .sheet > section.facts{margin-top:18px}
-body.game .sheet > .back{padding:0 2px 8px;margin-bottom:0}
-body.home footer,body.game footer{position:relative;z-index:1;background:rgba(10,10,10,.98);margin-top:0;max-width:none;
-  padding-left:calc(50vw - 324px);padding-right:calc(50vw - 324px)}
-@media (max-width:680px){body.home footer,body.game footer{padding-left:16px;padding-right:16px}}
-@media (prefers-reduced-motion:reduce){body.home .hero-full,body.game section.answer{transform:none}}
-/* the page colour runs edge to edge on iPhone, including the overscroll bounce at the top and bottom */
-html{background:#070707}
-/* icon-only Share */
-.btn.icon svg{display:block}
-.btn.icon{width:52px;padding:0;flex:0 0 52px}
-.share.copied{color:var(--ok);border-color:var(--ok)}
+.hr-m{min-width:0}
+.hr-s{display:block;font-size:12px;color:var(--dim)}
+.hr-o{display:block;font-weight:700;font-size:15px}
+.hr-tag{margin-left:4px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.hr-c{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:400 24px/1 var(--big);color:var(--gold);white-space:nowrap;text-align:right}
+.hr-ch{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:699px){.hr-c.long{font-size:18px}}
+.hr-ch .sig-bars{height:12px}
+.hr-ch .sig-bars i{width:3px}
+.hr-ch .sig-bars i:nth-child(1){height:5px}.hr-ch .sig-bars i:nth-child(2){height:7px}.hr-ch .sig-bars i:nth-child(3){height:9px}.hr-ch .sig-bars i:nth-child(4){height:12px}
+.hr-c .ao{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.hr-c.tba,.hr-c.score.l{color:var(--dim)}
+.hr-c.txt{flex-direction:row;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.hr-c.txt.warn{color:var(--air)}
+.hrow.is-live{border-color:rgba(255,85,68,.45)}
+.hrow.is-live .hr-t{color:var(--air)}
+.hrow.is-ended{opacity:.55}
 /* scroll reveal (app.js adds .reveal, then .in when it scrolls into view) */
 .reveal{opacity:0;transform:translate3d(0,26px,0) scale(.985);
   transition:opacity .55s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
 .reveal.in{opacity:1;transform:none}
-#more{scroll-margin-top:12px}
-/* app / service names link to their App Store page: quiet underline, not gold buttons */
-.ways a.app{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
-.ways a.app:hover{text-decoration-color:var(--gold)}
 
-/* TV & stream row inside The details (game pages), and its pop-up from the TV channel tag */
-.chnum{border-top:1px solid var(--line)}
-.chnum summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;padding:12px 0}
-.chnum summary::-webkit-details-marker{display:none}
-.chnum summary .k{color:var(--dim);font-size:14px}
-.chnum summary .v{font-weight:600;color:var(--gold)}
-.chnum summary::after{content:"+";font-size:20px;line-height:1;color:var(--dim)}
-.chnum[open] summary::after{content:"\2212"}
-@media (max-width:600px){.chnum summary{grid-template-columns:1fr auto}.chnum summary .k{grid-column:1}.chnum summary .v{grid-column:1}.chnum summary::after{grid-row:1 / span 2;grid-column:2}}
-.kind.tap{cursor:pointer;font:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
-.kind.tap:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tvs-x{position:sticky;top:6px;float:right;z-index:2;width:36px;height:36px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+/* ---------- schedule rows (sport pages, 404) ---------- */
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--ink);
+  padding:12px 14px;margin:8px 0;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:border-color .15s}
+.row:hover{color:var(--ink);text-decoration:none;border-color:rgba(255,205,0,.32)}
+.row.big{border-color:rgba(255,205,0,.3)}
+.row .l{min-width:0}
+.row .sport{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.row .opp{font-size:16px;font-weight:700;margin:2px 0}
+.row .meta{font-size:13px;color:var(--dim)}
+.row .meta .time .dim{color:inherit}
+.row .r{display:flex;align-items:center;gap:8px;flex:none}
+.outlet-wrap{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px}
+.outlet{font:400 22px/1 var(--big);color:var(--gold);white-space:nowrap}
+.outlet.tba{color:var(--dim)}
+.svc{display:none}
+.app-only{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.score{font:400 20px/1 var(--big);color:var(--dim);white-space:nowrap}
+.score.w{color:var(--gold)}
+.score.pending{font:600 13px var(--sans);color:var(--dim)}
+.go{color:var(--dim);font-size:20px;line-height:1}
+.tag{margin-left:6px;font:700 12px var(--mono);letter-spacing:.06em;color:var(--bg);background:var(--gold);padding:1px 6px;border-radius:4px}
+.badges{margin-top:6px}
+/* game state on rows: soon / on now / likely final (set by app.js) */
+.state{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.state .since{font-weight:600;text-transform:none;letter-spacing:0;color:var(--dim)}
+.state .dot{width:9px;height:9px;border-radius:50%;background:var(--air);animation:tally 1.6s ease-out infinite}
+.state-line{flex-basis:100%}
+.row.is-live,.row.is-soon,.row.is-ended{flex-wrap:wrap;row-gap:0}
+.row.is-live > .l,.row.is-soon > .l,.row.is-ended > .l{flex:1 1 0}
+.is-live .state{color:var(--air)}
+.row.is-live{border-color:rgba(255,85,68,.45)}
+.row.is-soon{border-color:rgba(255,205,0,.4)}
+.row.is-ended{opacity:.6}
+.row.is-ended .outlet,.is-ended .state{color:var(--dim)}
+.sub.rec{margin:-6px 0 0}
+.sub.rec b{color:var(--gold)}
+
+/* ---------- game page (the sections under the card keep their layout until the game-page PR) ---------- */
+body.game main{padding-top:0}
+section.answer{position:relative;margin:0}
+.gp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 8px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
+.crumb a:hover{color:var(--gold-hi);text-decoration:none}
+.gp-bar .share-ic{margin-right:-12px}
+div.final{margin-top:14px;font-weight:700;font-size:15px}
+div.final.pending{color:var(--dim);font-weight:600}
+.src{font-weight:400;font-size:13px;color:var(--dim);margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.answer .actions .btn:not(.ghost){flex:1 1 100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border:0;border-radius:14px;cursor:pointer;
+  background:var(--gold);color:var(--bg);font:400 20px var(--big);letter-spacing:.02em;text-transform:uppercase}
+.btn:hover{color:var(--bg);text-decoration:none;background:var(--gold-hi)}
+.btn.ghost{min-height:48px;background:var(--glass);color:var(--ink);border:1px solid var(--line);font:700 15px var(--sans);letter-spacing:0;text-transform:none}
+.btn.ghost:hover{color:var(--ink);background:var(--glass);border-color:rgba(255,205,0,.4)}
+body.game .sheet{margin-top:18px}
+.facts .fact{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.facts .fact:first-of-type{border-top:0}
+.facts .k{color:var(--dim);font-size:14px}
+.facts .v{font-weight:600}
+.facts .v > .sig{margin-left:6px}
+.fact .v .radio-note{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--dim)}
+.time .dim{font-weight:400}
+.back{margin:8px 2px 24px}
+.src-more{margin-top:6px;font-size:13px;font-weight:400}
+.src-more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-weight:600;min-height:44px}
+.src-more summary::-webkit-details-marker{display:none}
+.src-more summary::after{content:"+";font-size:16px;line-height:1}
+.src-more[open] summary::after{content:"\2212"}
+.src-more .src{margin-top:4px}
+/* TV & stream, inside The details */
+.chnum{scroll-margin-top:16px}
+.chnum.flash{animation:flash 1.2s ease-out}@keyframes flash{0%{background:rgba(255,205,0,.12)}100%{background:transparent}}
 .cn-body{padding:0 0 12px;font-size:14px;line-height:1.5}
 .cn-part{padding:10px 0;border-top:1px solid var(--line)}
-.cn-sec{padding:10px 0 4px;border-top:1px solid var(--line)}
-.cn-sec h3{margin:0 0 2px;font-family:var(--big);font-weight:400;font-size:20px;letter-spacing:.02em;text-transform:uppercase;color:var(--gold)}
+.cn-sec{margin:0;padding:10px 0 4px;border-top:1px solid var(--line)}
+.cn-sec h3{margin:0 0 2px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .cn-part h4{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .cn-sec .cn-part{border-top:0;padding:6px 0}
 .cn-sec .cn-part + .cn-part{border-top:1px dashed var(--line)}
 .cn-foot{margin-top:8px!important;padding-top:10px;border-top:1px solid var(--line)}
 .cn-body a.app{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
+.cn-body a.app:hover{text-decoration-color:var(--gold)}
 .cn-body p{margin:4px 0}
 .cn-body .small{font-size:13px}
 .nums{width:100%;border-collapse:collapse;margin:4px 0}
@@ -328,135 +424,38 @@ html{background:#070707}
 .linkish{background:none;border:0;padding:0;color:var(--gold);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .zip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .zip label{width:100%;font-size:12px;color:var(--dim)}
-.zip input{width:8.5em;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);font:inherit;font-size:16px}
-.zip .btn{padding:10px 16px}
+.zip input{width:8.5em;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:16px}
 .local b.dim{font-weight:400}
-.zip[hidden]{display:none}
-.chan-tap{all:unset;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
-.chan-tap:hover,.chan-tap:active{opacity:.85}
-.chan-tap:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.tvs-link{margin:10px 0 0;font-size:15px}
-.tvs-link .linkish{font-weight:700;text-decoration:none}
-.tvs-link .linkish:hover{text-decoration:underline}
 
-/* Answer card (home + game pages): ON TV | STREAM side by side, start time and badge along the bottom.
-   The whole card is one tap target. */
-.hc-head{display:flex;align-items:center;gap:12px}
-.hc-head > :first-child{flex:1;min-width:0}
-.share-ic{flex:0 0 44px;width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.share-ic svg{width:18px;height:18px}
-.share-ic:hover{border-color:var(--gold-soft)}
-.wcard{display:block;width:100%;box-sizing:border-box;margin:16px 0 0;padding:0;text-align:left;font:inherit;color:var(--ink);text-decoration:none;cursor:pointer;
-  border:1px solid rgba(255,255,255,.12);border-radius:20px;background:rgba(255,255,255,.035);overflow:hidden;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
-.wcard:hover,.wcard:focus-visible{text-decoration:none;border-color:var(--gold-soft);background:rgba(255,205,0,.05)}
-.wcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.wcard.static{cursor:default}
-.wcard.warn{border-color:rgba(255,170,60,.5)}
-.wc-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-.wc-grid.one{grid-template-columns:1fr}
-.wc-cell{display:flex;flex-direction:column;justify-content:flex-start;padding:14px 16px 12px;min-width:0}
-.wc-cell + .wc-cell{border-left:1px solid rgba(255,255,255,.1);justify-content:flex-end}
-.wc-k{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.wc-k.warn{color:var(--warn)}
-.wc-ch{display:block;font-family:var(--big);font-weight:400;color:var(--gold);line-height:.95;margin-top:2px;overflow-wrap:anywhere}
-.wc-ch.xl{font-size:clamp(72px,22vw,120px)}.wc-ch.l{font-size:clamp(54px,16vw,92px)}
-.wc-ch.m{font-size:clamp(34px,10vw,56px);line-height:1.02}.wc-ch.s{font-size:clamp(26px,7.5vw,42px);line-height:1.05}
-.wc-grid.one .wc-ch.xl{font-size:clamp(110px,36vw,180px)}.wc-grid.one .wc-ch.l{font-size:clamp(90px,28vw,150px)}
-.wc-grid.one .wc-ch.m{font-size:clamp(52px,16vw,92px)}.wc-grid.one .wc-ch.s{font-size:clamp(40px,12vw,68px)}
-.wc-ch.tba,.wc-ch.past{color:#8e8e99}
-.wcard.warn .wc-ch{color:var(--warn)}
-.wc-app{display:block;font-family:var(--big);font-weight:400;font-size:clamp(28px,8.5vw,40px);line-height:1;margin-top:auto;text-transform:uppercase;overflow-wrap:anywhere}
-.wc-note{display:block;margin-top:6px;font-size:12px;color:var(--dim)}
-.wc-time{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:6px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
-.wc-time .big{font-family:var(--big);font-size:clamp(26px,8vw,34px);line-height:1}
-.wc-time .iowa{font-size:13px;color:var(--dim)}
-.wc-badge{align-self:center;font-size:12px}
-.wc-go{margin-left:auto;align-self:center;font-size:26px;line-height:1;color:var(--dim)}
-.wcard:hover .wc-go{color:var(--gold)}
-.hc.is-live .wc-k,.answer.is-live .wc-k{color:#ff6b5e}
-.hc.is-live .wc-time .big{color:#c9c9d2}
-body.game .answer .hc-head .h{margin:0}
+/* ---------- text pages: about, report, 404 ---------- */
+.prose p,.prose li{color:#DDD8CC}
+.prose h2{margin:24px 0 8px;font:800 19px/1.2 var(--sans);letter-spacing:-.01em;text-transform:none;color:var(--ink)}
+.key ul,ul.key{list-style:none;padding:0;margin:0}
+.key li{padding:8px 0;color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+.key li:first-child{border-top:0}
+.key li .sig,.key li .chip{margin-right:8px}
+.form label{display:block;margin:12px 0;font-size:14px;color:var(--dim)}
+.form input,.form textarea{display:block;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(0,0,0,.35);color:var(--ink);font:inherit}
+.hp{position:absolute;left:-9999px}
 
-/* Game pages: no full-screen hero. The card sits at the top and The details follow right under it,
-   with TV & stream already open, so everything shows the moment you tap in from the home page. */
-body.game section.answer{min-height:0;position:relative;opacity:1;transform:none;padding:6px 2px 4px;justify-content:flex-start}
-body.game .sheet{margin-top:18px}
-body.game .sheet::before{display:none}
-body.game .chnum{scroll-margin-top:16px}
-.chnum.flash{animation:flash 1.2s ease-out}@keyframes flash{0%{background:rgba(255,205,0,.12)}100%{background:transparent}}
-.src-more{margin-top:6px;font-size:13px;font-weight:400}
-.src-more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-weight:600;min-height:32px}
-.src-more summary::-webkit-details-marker{display:none}
-.src-more summary::after{content:"+";font-size:16px;line-height:1}
-.src-more[open] summary::after{content:"\2212"}
-.src-more .src{margin-top:4px}
-.mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--gold)}
-.updated{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#5fd38a;border:1px solid rgba(95,211,138,.35);background:rgba(95,211,138,.08);padding:3px 9px;border-radius:99px;white-space:nowrap}
-.updated i{width:6px;height:6px;border-radius:99px;background:#5fd38a}
-/* Share: a soft, plain icon in the card's top-right corner (no circle) */
-.wcard-wrap{position:relative;margin:16px 0 0}
-.wcard-wrap > .wcard{margin:0}
-.wcard-wrap > .share-ic{position:absolute;top:4px;right:4px;width:44px;height:44px;flex:none;border:0;background:none;border-radius:12px;color:rgba(255,255,255,.42);transition:color .15s}
-.wcard-wrap > .share-ic:hover,.wcard-wrap > .share-ic:focus-visible{color:var(--ink);border:0}
-.wcard-wrap > .share-ic:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
-.wcard-wrap > .share-ic svg{width:17px;height:17px}
-/* Time label (TIP-OFF / KICKOFF) on its own line above the time, like ON TV / STREAM above the channel */
-.wc-time{row-gap:2px}
-.wc-time .wc-k{flex-basis:100%}
-.facts .chnum{border-top:0}
+/* ---------- footer ---------- */
+footer{margin-top:28px;padding-top:18px;padding-bottom:40px;border-top:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--dim)}
+footer p{margin:0 0 8px}
+footer a{display:inline-block;padding:6px 0}
 
-/* Game page card jumps DOWN to TV & stream (not to another page), so its cue points down */
-.wc-go.down{display:flex;font-size:0;color:var(--dim)}
-.wc-go.down svg{display:block}
-/* Home: sport pills at the top of the sheet, so every schedule (and the bowl game) is one tap away */
-.sheet > section.sport-nav{margin-top:14px;margin-bottom:4px}
-.sheet > section.sport-nav nav.sports{margin:0}
-.fact .v .radio-note{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--dim)}
-/* Share sits in the title row, beside the matchup: a soft plain icon, clear of the card's tap area */
-.hc-head > .share-ic{border:0;background:none;color:rgba(255,255,255,.5);border-radius:12px;align-self:center;transition:color .15s}
-.hc-head > .share-ic:hover,.hc-head > .share-ic:focus-visible{color:var(--ink);border:0}
-.hc-head > .share-ic:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
-/* Flip card (Dec 2026): app.js adds .flip-on. Tap = 3D flip to every way to watch; mouse = tilt + soft gold shine;
-   a slow gold light circles the edge. Without JS the back stays hidden and the card works as before. */
-@property --wc-a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes wc-ring{to{--wc-a:360deg}}
-@keyframes wc-deal{from{opacity:0;transform:translateY(36px) rotateX(22deg) scale(.95)}to{opacity:1;transform:none}}
-.wflip{margin:16px 0 0;perspective:1200px;--rx:0deg;--ry:0deg;--mx:50%;--my:30%}
-.wflip-tilt{transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s ease-out}
-.wflip-in{display:grid;transform-style:preserve-3d;transform:rotateY(calc(var(--flips,0) * 180deg));transition:transform .9s cubic-bezier(.25,1.3,.4,1)}
-.wflip-in > .wcard,.wflip-in > .wback{grid-area:1 / 1;margin:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.wback{display:none}
-.wflip.flip-on{animation:wc-deal .65s cubic-bezier(.2,.9,.3,1.1) both}
-.flip-on .wback{display:flex;flex-direction:column;gap:12px;box-sizing:border-box;min-width:0;padding:14px 16px;transform:rotateY(180deg);
-  border:1px solid rgba(255,255,255,.12);border-radius:20px;background:linear-gradient(200deg,#151515,#0a0a0a 65%)}
-.flip-on .wcard,.flip-on .wback{position:relative;isolation:isolate}
-.flip-on .wcard::before,.flip-on .wback::before{content:"";position:absolute;inset:-1px;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;
-  background:conic-gradient(from var(--wc-a),rgba(255,205,0,.4),rgba(255,255,255,.06) 28%,rgba(255,255,255,.06) 72%,rgba(255,205,0,.4));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:wc-ring 14s linear infinite}
-.flip-on .wcard::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .35s;
-  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,226,140,.1),rgba(255,205,0,.03) 35%,transparent 60%)}
-.wflip.lit .wcard::after{opacity:1}
-.wb-h{margin:0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.wb-h b{font-weight:800;color:var(--ink)}
-.wb-row{display:flex;flex-direction:column;gap:7px}
-.wb-k{margin:0;font-size:13px;font-weight:700;color:var(--ink)}
-.wb-k span{font-weight:500;color:var(--dim)}
-.wb-chips{display:flex;flex-wrap:wrap;gap:7px}
-.wb-chip{display:inline-flex;align-items:baseline;gap:6px;min-height:34px;box-sizing:border-box;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
-  background:rgba(255,255,255,.04);font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}
-a.wb-chip:hover,a.wb-chip:focus-visible{text-decoration:none;color:var(--gold);border-color:rgba(255,205,0,.4)}
-a.wb-chip:focus-visible,.wb-flip:focus-visible,.wb-more:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.wb-n{font-size:12px;font-weight:500;color:var(--dim)}
-.wb-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
-.wb-flip,.wb-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
-.wb-flip{color:var(--dim)}.wb-flip:hover{color:var(--ink)}
-.wb-more{color:var(--gold)}.wb-more:hover{text-decoration:none;color:#ffe066}
-@media (prefers-reduced-motion:reduce){.wflip,.wflip *,.wflip *::before{animation:none!important;transition:none!important}.wflip-tilt{transform:none!important}}
-/* When the back is taller, the front grows: its channel area takes the extra room, the time row stays at the bottom. */
-.flip-on .wcard{display:flex;flex-direction:column;justify-content:stretch}
-.flip-on .wcard > .wc-grid{flex:1 1 auto}
-@media (max-width:600px){.wb-chip{min-height:32px;padding:6px 11px;font-size:13px}.flip-on .wback{gap:10px}}
-.flip-on .wc-cell,.flip-on .wc-cell + .wc-cell{justify-content:center}
-@media (min-width:700px){.wb-row{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;column-gap:12px}}
+/* ---------- accessibility + motion ---------- */
+.skip{position:absolute;left:12px;top:-60px;z-index:10;background:var(--gold);color:var(--bg);font-weight:800;padding:10px 14px;border-radius:10px}
+.skip:focus{top:12px;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row:focus-visible,.hrow:focus-visible{outline-offset:0}
+@media (max-width:420px){
+  h1.h{font-size:23px}
+  .facts .fact{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .wflip,.wflip *,.wflip *::before{animation:none!important;transition:none!important}
+  .wflip-tilt{transform:none!important}
+  .blink,.tally,.state .dot,.is-live .wcard,.is-live .wc-ch{animation:none!important}
+  .reveal{opacity:1;transform:none;transition:none}
+}
