@@ -477,15 +477,31 @@
       }
     });
   })();
-  // Game page: "Channel numbers" on the card (or the card itself, when it has no back) glides down to
-  // Every way to watch.
+  // Game page: "All the details" on the card (or the card itself, when it has no back) glides down to
+  // Every way to watch: the card moves up and the details rise in from the bottom.
   (function () {
     var card = document.querySelector('[data-chnum]');
     if (!card) return;
     document.querySelectorAll('[data-open-tvs]').forEach(function (t) {
       t.addEventListener('click', function (ev) {
         ev.preventDefault();   // a link to #tv-stream without JS; with JS it glides there
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // The card slides up (the page scrolls) while the details rise in from below, one block after another.
+        var sheet = card.closest('.sheet');
+        // Where to stop, measured before the details are lowered (scroll-margin keeps it clear of the header).
+        var top = card.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(card).scrollMarginTop) || 0);
+        if (sheet && !calm) {
+          var kids = Array.prototype.filter.call(sheet.children, function (k) { return k.offsetParent !== null; });
+          kids.forEach(function (k) { k.style.transition = 'none'; k.style.transform = 'translateY(120px)'; k.style.opacity = '0'; });
+          void sheet.offsetHeight;   // start from the lowered spot
+          kids.forEach(function (k, i) {
+            var d = (120 + i * 90) + 'ms';
+            k.style.transition = 'transform .75s cubic-bezier(.2,.9,.25,1) ' + d + ', opacity .5s ease ' + d;
+            k.style.transform = ''; k.style.opacity = '';
+          });
+          setTimeout(function () { kids.forEach(function (k) { k.style.transition = ''; }); }, 1600);
+        }
+        window.scrollTo({ top: Math.max(0, top), behavior: calm ? 'auto' : 'smooth' });
         card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200);
       });
     });

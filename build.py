@@ -899,7 +899,7 @@ def week_guide(root):
     rows = ""
     for sid in order:
         s = SPORTS[sid]
-        rows += f'<a class="g-s" href="{link(root, s["slug"] + "/")}">{e(nav_label(s))}</a>'
+        rows += f'<a class="g-s" href="{link(root, s["slug"] + "/")}">{e(s["name"])}</a>'
         wk = sorted([g for g in GAMES if g["sport"] == sid and g.get("date") and game_date(g) <= b and game_end(g) >= a],
                     key=lambda g: (g["date"], g["time"].get("value") or "99"))
         if not wk:
@@ -938,7 +938,7 @@ def last_game_card(g, root):
     d = game_date(g); day = dw(d, "cap") if game_end(g) == d else day_range(g)
     return (f'<a class="lastg" href="{link(root, game_path(g))}"><span class="lg-k">Last game</span>'
             f'<span class="lg-r">{big}<span class="lg-ch">{e(outlet(g)) if g["outlet"].get("value") else ""}</span></span>'
-            f'<span class="lg-m">{e(nav_label(SPORTS[g["sport"]]))} {e(matchup(g))} · {day}</span></a>')
+            f'<span class="lg-m">{e(SPORTS[g["sport"]]["name"])} · {e(matchup(g))} · {day}</span></a>')
 
 def signal_key():
     """Home on desktop: what the bars and chips mean, in a line each. About has the long version."""
@@ -1057,7 +1057,7 @@ def build_game(g):
     direct = (g["watch_url"], g["id"]) if g.get("watch_url") and os_ == "confirmed" and not done else None
     panels, foot, has_local = channel_card(g["outlet"].get("value"), root, direct) if not done and os_ in ("confirmed", "listed") else ("", "", False)
     card = watch_card(g, open_tvs=bool(panels), done=done, badge_html=badge(g["outlet"], short=True, past=done), htag="h1", game_page=True)
-    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(nav_label(s))}</a>'
+    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(s["name"])}</a>'
              f'<span aria-hidden="true">›</span><span>{e(g["tag"]) if g.get("tag") else (d.strftime("%b %-d") if d else "Date TBA")}</span></nav>')
     ways = ""
     if not done:
@@ -1269,7 +1269,7 @@ def build_404():
         elif os_ == "tba": ch = '<span class="ln-ch tba">TBA</span>'
         else: ch = f'<span class="ln-ch{" app" if outlet_kind(o.get("value")) == "streaming" else ""}{" long" if len(outlet(nxt)) >= 8 else ""}">{e(outlet(nxt))}</span>'
         nxt_html = (f'<a class="row lost-next"{window_attrs(nxt)} href="{link("/", game_path(nxt))}"><span class="ln-l">'
-                    f'<span class="ln-k">{day_range(nxt)} · {t} · {e(nav_label(SPORTS[nxt["sport"]]))}</span>'
+                    f'<span class="ln-k">{day_range(nxt)} · {t} · {e(SPORTS[nxt["sport"]]["name"])}</span>'
                     f'<span class="ln-o">{e(title_matchup(nxt))}</span></span>{ch}</a>')
     arrow = ('<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
              'stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>')
