@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Post one routine run to the private Brent HQ Alerts Discord server.
 
-Same file in every project repo, so every message looks the same:
+Same file in every project repo, so every message looks the same (each site posts under its own name and icon):
   #run-logs  one card per run (green ok, yellow partial, red failed)
   #alerts    a second card only when the run failed or needs Brent
 
@@ -19,6 +19,13 @@ Nested JSON works too: {outlets[confirmed]}. A missing value shows as a dash.
 import argparse, csv, datetime, json, os, string, sys, urllib.request
 
 SITE_EMOJI = {"Clubhouse Tonight": "🍸", "Iowa Game Today": "🏈", "North Pole Picks": "🎄"}
+# Each site posts as its own "bot": its name and its own app icon (Brent, Dec 10, 2026). Discord webhooks accept a
+# username and avatar_url on every message, so one webhook per channel is still enough. Unknown site = the webhook's default.
+SITE_PROFILE = {
+    "Clubhouse Tonight": ("Clubhouse Tonight", "https://clubhousetonight.com/icon-512.png"),
+    "Iowa Game Today": ("Iowa Game Today", "https://iowagametoday.com/icon-512.png"),
+    "North Pole Picks": ("North Pole Picks", "https://northpolepicks.com/icon-512.png"),
+}
 STATUS = {  # label, emoji, card colour
     "ok": ("ok", "✅", 0x2ECC71),
     "partial": ("partial", "🟡", 0xF1C40F),
@@ -128,6 +135,15 @@ def build(args, row):
     return log_card, alert_card
 
 
+def message(site, card):
+    """One Discord message: the card, sent as the site's own name and icon."""
+    payload = {"embeds": [card]}
+    profile = SITE_PROFILE.get(site)
+    if profile:
+        payload["username"], payload["avatar_url"] = profile
+    return payload
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--site", required=True)
@@ -143,11 +159,12 @@ def main():
     row = newest_row(args.from_csv, args.from_jsonl)
     log_card, alert_card = build(args, row)
     if args.dry_run:
-        print(json.dumps({"run_logs": log_card, "alerts": alert_card}, indent=2, ensure_ascii=False))
+        print(json.dumps({"run_logs": message(args.site, log_card),
+                          "alerts": message(args.site, alert_card) if alert_card else None}, indent=2, ensure_ascii=False))
         return
-    post(os.environ.get("DISCORD_RUNLOGS_WEBHOOK"), {"embeds": [log_card]}, "#run-logs")
+    post(os.environ.get("DISCORD_RUNLOGS_WEBHOOK"), message(args.site, log_card), "#run-logs")
     if alert_card:
-        post(os.environ.get("DISCORD_ALERTS_WEBHOOK"), {"embeds": [alert_card]}, "#alerts")
+        post(os.environ.get("DISCORD_ALERTS_WEBHOOK"), message(args.site, alert_card), "#alerts")
 
 
 if __name__ == "__main__":
