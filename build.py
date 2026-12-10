@@ -982,7 +982,7 @@ def build_game(g):
     direct = (g["watch_url"], g["id"]) if g.get("watch_url") and os_ == "confirmed" and not done else None
     panels, foot, has_local = channel_card(g["outlet"].get("value"), root, direct) if not done and os_ in ("confirmed", "listed") else ("", "", False)
     card = watch_card(g, open_tvs=bool(panels), done=done, badge_html=badge(g["outlet"], short=True, past=done), htag="h1", game_page=True)
-    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(nav_label(s))}</a>'
+    crumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="{link(root, s["slug"] + "/")}">{e(s["name"])}</a>'
              f'<span aria-hidden="true">›</span><span>{e(g["tag"]) if g.get("tag") else (d.strftime("%b %-d") if d else "Date TBA")}</span></nav>')
     ways = ""
     if not done:
