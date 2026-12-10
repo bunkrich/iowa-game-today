@@ -368,64 +368,107 @@ section.rows h2{margin:0 0 4px}
 .sub.rec{margin:-6px 0 0}
 .sub.rec b{color:var(--gold)}
 
-/* ---------- game page (the sections under the card keep their layout until the game-page PR) ---------- */
-body.game main{padding-top:0}
+/* ---------- game page: breadcrumb + share, the card, Every way to watch, the signal log ---------- */
+body.game main{padding-top:12px}
 section.answer{position:relative;margin:0}
-.gp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 8px}
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
-.crumb a:hover{color:var(--gold-hi);text-decoration:none}
-.gp-bar .share-ic{margin-right:-12px}
-div.final{margin-top:14px;font-weight:700;font-size:15px}
-div.final.pending{color:var(--dim);font-weight:600}
-.src{font-weight:400;font-size:13px;color:var(--dim);margin-top:4px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.answer .actions .btn:not(.ghost){flex:1 1 100%}
+.gp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0 0 16px}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.crumb a{display:inline-flex;align-items:center;min-height:44px;color:var(--dim)}
+.crumb a:hover{color:var(--ink);text-decoration:none}
+.gp-bar .share-ic{border:1px solid var(--line);background:var(--glass);color:var(--ink)}
+.gp-bar .share-ic:hover,.gp-bar .share-ic:focus-visible{border-color:rgba(255,205,0,.4)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border:0;border-radius:14px;cursor:pointer;
   background:var(--gold);color:var(--bg);font:400 20px var(--big);letter-spacing:.02em;text-transform:uppercase}
 .btn:hover{color:var(--bg);text-decoration:none;background:var(--gold-hi)}
 .btn.ghost{min-height:48px;background:var(--glass);color:var(--ink);border:1px solid var(--line);font:700 15px var(--sans);letter-spacing:0;text-transform:none}
 .btn.ghost:hover{color:var(--ink);background:var(--glass);border-color:rgba(255,205,0,.4)}
-body.game .sheet{margin-top:18px}
-.facts .fact{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
-.facts .fact:first-of-type{border-top:0}
-.facts .k{color:var(--dim);font-size:14px}
-.facts .v{font-weight:600}
-.facts .v > .sig{margin-left:6px}
-.fact .v .radio-note{display:block;margin-top:2px;font-weight:400;font-size:13px;color:var(--dim)}
+body.game .sheet{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+body.game .sheet section{margin:0}
 .time .dim{font-weight:400}
-.back{margin:8px 2px 24px}
-.src-more{margin-top:6px;font-size:13px;font-weight:400}
-.src-more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-weight:600;min-height:44px}
-.src-more summary::-webkit-details-marker{display:none}
-.src-more summary::after{content:"+";font-size:16px;line-height:1}
-.src-more[open] summary::after{content:"\2212"}
-.src-more .src{margin-top:4px}
-/* TV & stream, inside The details */
-.chnum{scroll-margin-top:16px}
-.chnum.flash{animation:flash 1.2s ease-out}@keyframes flash{0%{background:rgba(255,205,0,.12)}100%{background:transparent}}
-.cn-body{padding:0 0 12px;font-size:14px;line-height:1.5}
-.cn-part{padding:10px 0;border-top:1px solid var(--line)}
-.cn-sec{margin:0;padding:10px 0 4px;border-top:1px solid var(--line)}
-.cn-sec h3{margin:0 0 2px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.cn-part h4{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
-.cn-sec .cn-part{border-top:0;padding:6px 0}
-.cn-sec .cn-part + .cn-part{border-top:1px dashed var(--line)}
-.cn-foot{margin-top:8px!important;padding-top:10px;border-top:1px solid var(--line)}
-.cn-body a.app{color:inherit;text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
-.cn-body a.app:hover{text-decoration-color:var(--gold)}
-.cn-body p{margin:4px 0}
-.cn-body .small{font-size:13px}
-.nums{width:100%;border-collapse:collapse;margin:4px 0}
-.nums th{text-align:left;font-weight:600;color:var(--dim);padding:5px 10px 5px 0;width:38%;vertical-align:top}
-.nums td{padding:5px 0;font-weight:800;font-variant-numeric:tabular-nums}
-.nums td.dim{font-weight:400}
-.area{padding:4px 0 8px}
-.linkish{background:none;border:0;padding:0;color:var(--gold);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.zip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.back{margin:0 0 8px;font-weight:700;font-size:14px}
+.back a{display:inline-flex;align-items:center;min-height:44px}
+/* Every way to watch: TV, Stream and Radio panels */
+.ways{display:flex;flex-direction:column;gap:16px;scroll-margin-top:16px}
+.ways > h2{margin:0 0 -4px}
+.ways.flash .pn{animation:flash 1.2s ease-out}@keyframes flash{0%{border-color:rgba(255,205,0,.6);background:rgba(255,205,0,.08)}100%{border-color:var(--line);background:var(--panel)}}
+.pn{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;border:1px solid var(--line);background:var(--panel)}
+.pn-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pn-h h3{display:flex;align-items:center;gap:10px;margin:0;font:400 22px/1 var(--big);letter-spacing:.02em;text-transform:uppercase;color:var(--gold)}
+.pn-h svg{flex:none}
+.pn-n{font-size:12px;color:var(--dim);text-align:right}
+.pn-g{display:flex;flex-direction:column;gap:10px}
+.pn-k{margin:0;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-variant-ligatures:none}
+.pn-p{margin:0;font-size:14px;line-height:1.45;color:var(--dim)}
+.pn-foot{margin:-4px 2px 0;font-size:12px;line-height:1.5;color:var(--dim)}
+/* the local station box (FOX / CBS / NBC / ABC): app.js fills the station from the visitor's area or ZIP */
+.lt{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:rgba(255,205,0,.07);border:1px solid rgba(255,205,0,.25)}
+.lt-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lt-a{min-width:0}
+.lt-k{margin:0;font:600 12px/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);font-variant-ligatures:none}
+.lt-st{margin:6px 0 0;font:400 44px/1 var(--big);color:var(--ink);overflow-wrap:anywhere}
+.lt-st b{font-weight:400;color:var(--gold)}
+.lt-st.long{font-size:30px}
+.lt-st.txt{font-size:24px;line-height:1.1}
+.lt-n{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--dim)}
+.lt-z{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.lt-zk{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.lt-zb{min-width:86px;height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--ink);
+  font:700 16px var(--mono);cursor:pointer}
+.lt-zb:hover{border-color:rgba(255,205,0,.4)}
+.lt-how{margin:0;font-size:12px;line-height:1.4;color:var(--dim)}
+.zip{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .zip label{width:100%;font-size:12px;color:var(--dim)}
-.zip input{width:8.5em;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:16px}
-.local b.dim{font-weight:400}
+.zip input{width:8.5em;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--ink);font:700 16px var(--mono)}
+/* channel numbers: same everywhere on DirecTV and DISH, cable varies */
+.nums{margin:-8px 0 -10px}
+.nums > div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.nums > div:first-child{border-top:0}
+.pn-k + .nums{margin-top:-8px}.pn-k + .nums > div:first-child{border-top:1px solid var(--line)}
+.nums dt{font-size:14px;color:var(--dim)}
+.nums dd{margin:0;font:700 16px var(--mono);color:var(--ink);text-align:right;font-variant-ligatures:none}
+.nums dd span{font:500 12px var(--sans);color:var(--dim)}
+/* the big tap row: the network's app, or a checked link straight to the game */
+.pn-big{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);color:var(--ink)}
+a.pn-big:hover,a.pn-radio:hover,a.pn-chip:hover{color:var(--ink);text-decoration:none}
+a.pn-big:hover,a.pn-chip:hover{border-color:rgba(255,205,0,.4)}
+.pb-t{min-width:0}
+.pb-n{display:block;font:400 30px/1 var(--big);text-transform:uppercase;overflow-wrap:anywhere}
+.pb-s{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--dim)}
+.pb-go{flex:none;font:700 12px var(--mono);text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.pn-live{display:flex;flex-direction:column;gap:8px}
+.pn-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pn-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);
+  color:var(--ink);font-size:13px;font-weight:600}
+.pc-n{font-weight:400;color:var(--dim)}
+.pn-radio{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;color:var(--ink)}
+.pr-n{display:block;font-weight:700;font-size:15px}
+.pn-radio .pb-s{margin-top:3px}
+/* the game's own note */
+.gnote{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:18px;border:1px solid var(--line)}
+.gn-m{flex:none;min-width:14px;font:400 30px/1 var(--big);color:var(--gold);text-align:center}
+.gnote p{margin:0;font-size:14px;line-height:1.45}
+/* signal log: every source with its check date, then the meter and the plain reason */
+.slog{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.slog > h2{margin:0}
+.sl-g{display:flex;flex-direction:column;gap:10px}
+.sl-g + .sl-g{padding-top:14px;border-top:1px solid var(--line)}
+.sl-k{margin:0;font:700 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);font-variant-ligatures:none}
+.sl-k > span{display:block;margin-top:3px;font:600 14px/1.35 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink)}
+.sl-k .time .dim{color:var(--dim)}
+.sl-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sl-l li{position:relative;padding-left:24px;font-size:13px;line-height:1.4}
+.sl-l li::before{content:"";position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.sl-l li.alt::before{background:var(--air)}
+.sl-d{display:block;font:600 12px var(--mono);text-transform:uppercase;color:var(--dim);font-variant-ligatures:none}
+.sl-l a{display:inline-block;padding:5px 0;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(255,205,0,.45);text-underline-offset:3px}
+.sl-l a:hover{text-decoration-color:var(--gold)}
+.sl-v{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.sl-v p,.sl-note{margin:0;font-size:12px;line-height:1.45;color:var(--dim)}
+.sl-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.gp-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gp-btns.one{grid-template-columns:minmax(0,1fr)}
+.gp-btns .btn{padding:0 10px;text-align:center}
 
 /* ---------- text pages: about, report, 404 ---------- */
 .prose p,.prose li{color:#DDD8CC}
@@ -451,7 +494,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .row:focus-visible,.hrow:focus-visible{outline-offset:0}
 @media (max-width:420px){
   h1.h{font-size:23px}
-  .facts .fact{grid-template-columns:1fr;gap:2px}
 }
 @media (prefers-reduced-motion:reduce){
   .wflip,.wflip *,.wflip *::before{animation:none!important;transition:none!important}
