@@ -210,7 +210,11 @@ a.wc-hit:focus-visible::after{outline:2px solid var(--gold);outline-offset:-2px;
 /* the turning box itself never takes the click: under a mouse tilt it could sit in front of the face showing */
 .flip-on .wflip-in{pointer-events:none}
 .flip-on .wflip-in > .wcard,.flip-on .wflip-in > .wback{pointer-events:auto}
+/* Only the face you see takes taps. The tilt wrapper and the face turned away let them through: in 3D half
+   of a tilted card dips behind their plane, and they would swallow taps on that half. */
+.flip-on .wflip-tilt,.flip-on.flipped .wflip-in > .wcard,.flip-on:not(.flipped) .wflip-in > .wback{pointer-events:none}
 .wback{display:none}
+.flip-on .wback{cursor:pointer}
 .wflip.flip-on{animation:wc-deal .65s cubic-bezier(.2,.9,.3,1.1) both}
 .flip-on .wcard{display:flex;flex-direction:column}
 .flip-on .wcard > .wc-hit{flex:1 1 auto;display:flex;flex-direction:column}

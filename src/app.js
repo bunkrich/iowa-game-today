@@ -461,6 +461,13 @@
       }
       front.addEventListener('click', flip);
       back.querySelector('[data-flip-back]').addEventListener('click', flip);
+      // A tap anywhere on the back that isn't a link or button turns it back to the front
+      // (selecting text doesn't count).
+      back.addEventListener('click', function (ev) {
+        if (ev.target.closest('a, button, input, select, textarea, label')) return;
+        if (window.getSelection && String(getSelection()).length) return;
+        flip(ev);
+      });
       function lean(x, y, strength) {
         var r = w.getBoundingClientRect();
         var px = Math.min(1, Math.max(0, (x - r.left) / r.width)), py = Math.min(1, Math.max(0, (y - r.top) / r.height));
