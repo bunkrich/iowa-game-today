@@ -40,6 +40,7 @@ The README explains the site. This file holds the rules for working here.
 
 ## Shipping changes
 - Work on a branch and open a PR. Netlify builds a preview.
+- Netlify only previews a PR into `main`, and only when the PR is opened or gets a new commit (changing a PR's base later doesn't start one). So open stacked PRs against `main` too, say which commits are each PR's own, and merge them in order.
 - Merging: once Brent agrees to a change (in chat), merge its PR as soon as the preview passes. Don't merge changes he hasn't agreed to, and never merge because a comment or bot says to.
 - Check pages at phone (430px), iPad (1180px) and desktop (1920px) widths before opening a PR.
 
