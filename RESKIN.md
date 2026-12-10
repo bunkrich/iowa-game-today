@@ -1,6 +1,6 @@
 # RESKIN.md: the On Air reskin plan
 
-Written Dec 9, 2026. **Status: waiting for Brent's OK. No site code has changed yet.**
+Written Dec 9, 2026. **Status: OK'd by Brent on Dec 9 (his answers are in section 10). PR ① is being built.**
 
 Target design: the approved canvas, [Iowa Game Today · On Air redesign](https://claude.ai/artifact/5RnXV6vmPd6tbcKeZdEu93) (round 2, approved Dec 9, 22 boards, all 5 comment threads answered).
 
@@ -11,7 +11,7 @@ Target design: the approved canvas, [Iowa Game Today · On Air redesign](https:/
 - 🧪 **Every state tested** with `build.py --now` at 430 / 1180 / 1920 and put side by side with its board.
 - 🔒 **Proof of "no logic change":** titles, descriptions, JSON-LD, sitemap, calendar files, the URL list and the run-log line are compared before and after, and must match byte for byte.
 - 🚫 **Nothing merges before Sat Dec 19**, and only when Brent says "merge".
-- 💜 **6 questions for Brent** at the bottom. Each has my pick, so "go with your picks" is a full answer.
+- ✅ **Brent answered the questions on Dec 9.** His decisions are in section 10.
 
 ## 1. What must NOT change
 
@@ -132,7 +132,7 @@ Kept from the live card: 3D flip, mouse tilt with gold shine, touch press-tilt, 
 
 All of these are presentation, and all were decided Dec 9 or drawn on the approved boards. Listed here so nothing is a surprise.
 
-1. **Checked pill** shows the check date of that page's own game (today it shows the newest check on the whole site). On home it follows the card on screen.
+1. **Checked pill** shows the check date of that page's own game (today it shows the newest check on the whole site). On home it follows the card on screen. When that game has no check date, the pill is hidden (Brent, Dec 9). It never borrows another game's date.
 2. **"No Iowa game today."** goes away. A no-game day shows the next game's card with its countdown.
 3. **Today's other games** move from the first screen to just under the fold.
 4. **Gold Watch button** is cut everywhere. A verified direct watch link (2 games have one) becomes the big row in the game page's Stream panel, under the same rule as today (only when Confirmed).
@@ -180,11 +180,15 @@ Stacked, so each preview shows everything up to that point. Merge in order.
 
 No merge before Sat Dec 19. I merge nothing until Brent says "merge". The Dec 17/18 CFP recheck is a data PR and doesn't touch these files, so the two won't collide.
 
-## 10. 💜 Questions for Brent
+## 10. Brent's decisions (Dec 9)
 
-1. 💜 **Day word in the card.** The game-day board shows the plain date ("Thu, Dec 10 · Carver-Hawkeye Arena"). The live site says "Tonight". Should the card's date line turn into Today / Tonight / Tomorrow on the day, from the visitor's clock like now? **My pick: yes** ("Tonight · Carver-Hawkeye Arena", "Tomorrow · Wed, Dec 9 · …", plain date otherwise).
-2. 💜 **Checked pill when a game has no check date.** Many women's B1G+ games have none in the data, so "Checked today" would be untrue there. **My pick:** the pill reads "Independent fan guide" on those pages, and never borrows another game's date.
-3. 💜 **Signal bars on schedule rows.** The schedule board shows only the channel on each row, with a "Badge key" button up top. The live rows show Listed / Confirmed. **My pick:** add the small bars (no words) beside each upcoming channel, so trust still shows at a glance. Say "as drawn" and rows stay channel only.
-4. 💜 **Two more branches.** Three PRs need three branches, and this session may only push to `claude/epic-knuth-5utd42` without your say-so. **My pick:** PR ① from that branch, and OK to create `claude/reskin-2-game-pages` and `claude/reskin-3-schedule-desktop` for ② and ③.
-5. 💜 **Rankings in the CFP note.** You decided to drop rankings, but the Tennessee game's note in `games.json` still says "No. 11 Iowa (10–2) at No. 6 Tennessee". The reskin doesn't touch data. **My pick:** leave it for now and fix that one line in the Dec 17/18 CFP recheck, which edits that game anyway.
-6. 💜 **OK to start?** Say "go" (or "go with your picks") and I start PR ①.
+Brent answered on the questions page on Dec 9. These are his decisions:
+
+1. **Day word in the card: yes.** The card's date line turns into Today / Tonight / Tomorrow on the day, from the visitor's clock ("Tonight · Carver-Hawkeye Arena", "Tomorrow · Wed, Dec 9 · …", plain date otherwise).
+2. **Checked pill when a game has no check date: hide the pill on those pages.** (My pick was to show "Independent fan guide" there. Brent chose to hide it.) The pill never borrows another game's date.
+3. **Signal bars on schedule rows: yes.** Small bars, no words, beside each upcoming channel.
+4. **Two more branches: yes.** PR ① from `claude/epic-knuth-5utd42`; `claude/reskin-2-game-pages` and `claude/reskin-3-schedule-desktop` for ② and ③.
+5. **Rankings in the CFP note:** leave it for now and fix that one line in the Dec 17/18 CFP recheck.
+6. **OK to start: go.** PR ① is under way.
+
+Not part of the reskin: the men's Cy-Hawk recheck was done on Dec 9 in its own data PR (#29).
