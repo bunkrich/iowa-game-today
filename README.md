@@ -10,8 +10,12 @@ honest line to `data/run-log.jsonl` (ok / partial / failed, what changed, what n
 - Confirmed = Iowa's game notes or the network airing it list this exact game (or two independent listings agree), checked within 14 days of the game. The build works this out from each fact's sources and check date
 - Listed = on a season schedule or TV release, not confirmed yet
 - TBA = not announced, shown plainly
-- Sources disagree = both shown, no big Watch button
-- Past games say "scheduled on" (where it was listed before the game), with a source for the final score
+- Sources disagree = both shown, and the card does not flip
+- Past games show the channel they were listed on before the game ("Aired on"), with a source for the final score
+
+**The look:** "On Air" (Dec 2026): a near-black page, the channel big in gold, a four-bar signal meter for how
+sure we are. One answer card on the first screen; on desktop a week guide sits under it. `RESKIN.md` maps every
+page and card state to its design board.
 
 **Data today:** hand-entered from public listings (facts and links only, no copied text): the 2026 football
 season with results, the full 2026–27 men's and women's basketball schedules with channels and results so far,
