@@ -910,7 +910,8 @@
      "foxsports_mbb",
      "fantasydata_mbb"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-09",
+    "note": "FOX Sports' own Iowa schedule shows 7:00 PM ET (6 PM Iowa) for this game (rechecked Dec 9; on Dec 7 its time column still showed a placeholder)."
    },
    "outlet": {
     "value": "FS1",
@@ -919,8 +920,8 @@
      "iowa_mbb_tv_release",
      "foxsports_mbb"
     ],
-    "checked": "2026-12-07",
-    "note": "FOX Sports' own Iowa schedule lists this game on FS1 (rechecked Dec 7; its time column shows a placeholder, so the start time still comes from Iowa's release)."
+    "checked": "2026-12-09",
+    "note": "FOX Sports' own Iowa schedule lists this game on FS1 (rechecked Dec 9)."
    }
   },
   {
