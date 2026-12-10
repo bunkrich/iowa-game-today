@@ -768,49 +768,77 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2
     return el
 
 def card_back(g, href=None, open_tvs=False):
-    """Back of the flip card: every way to watch (the network's app, an antenna, live-TV apps, then any
-    'also on' way), plus radio. Uses the same freshness rule as TV & stream. '' if nothing to show."""
+    """Back of the flip card, in the fan's own words: ON TV (the channel, with its DirecTV/DISH numbers or
+    'free with an antenna'), STREAM IT (the network's own app, then live-TV apps that carry it), LISTEN FREE.
+    Same freshness rules as TV & stream on the game page. '' if there's nothing to show."""
+    outs = SERVICES.get("outlets", {})
     urls = SERVICES.get("web", {}).get("urls", {})
-    def chip(name, note=""):
-        base = name.split(" (")[0].strip()
+    def app_parts(name):   # 'FOX One (TV provider login or subscription)' -> (name, note, key, url)
+        base = name.split(" (")[0].strip(); note = name[len(base):].strip().strip("()")
         key = base if base in urls else ("Sling" if base.startswith("Sling") else None)
-        n = f'<span class="wb-n">{e(note)}</span>' if note else ""
-        if not key: return f'<span class="wb-chip">{e(base)}{n}</span>'
-        return (f'<a class="wb-chip" href="{e(urls[key])}" target="_blank" rel="noopener" '
-                f'data-track="service_link" data-app="{e(key)}">{e(base)}{n}</a>')
-    def group(label, what, chips):
-        return (f'<div class="wb-row"><p class="wb-k">{e(label)} <span>· {e(what)}</span></p>'
-                f'<div class="wb-chips">{"".join(chips)}</div></div>')
+        return base, note[:1].upper() + note[1:], key, (urls[key] if key else "")
     val = g["outlet"].get("value") or ""
-    parts = outlet_parts(val)
+    parts = [p for p in outlet_parts(val) if p in outs]
+    if not parts: return ""
+    cn = SERVICES.get("channel_numbers", {})
+    nums_ok = _fresh_block(cn, "national")
+    def how_tv(p):
+        sv = outs[p]
+        if p in cfg["local_tv_outlets"]:
+            return f"Your local {e(p)} station" + (" · free with an antenna" if sv.get("antenna") else "")
+        nums = cn.get("outlets", {}).get(p, {}) if nums_ok else {}
+        if not nums: return ""
+        bits = [f"{e(k)} <b>{e(str(v).split(' (')[0])}</b>" + (f" ({e(str(v).split(' (',1)[1])}" if " (" in str(v) else "") for k, v in nums.items()]
+        if any(c not in nums for c in cn.get("cable", [])): bits.append("Cable: varies")
+        return " · ".join(bits)
+    def app_row(x, sub_default=""):
+        base, note, key, url = app_parts(x)
+        sub = note or sub_default
+        inner = f'<span class="wb-an">{e(base)}</span>' + (f'<span class="wb-as">{e(sub)}</span>' if sub else "")
+        if not url: return f'<div class="wb-app"><span>{inner}</span></div>'
+        return (f'<a class="wb-app" href="{e(url)}" target="_blank" rel="noopener" data-track="service_link" data-app="{e(key)}">'
+                f'<span>{inner}</span><span class="wb-go" aria-hidden="true">&rsaquo;</span></a>')
+    def chip(x):
+        base, _, key, url = app_parts(x)
+        if not url: return f'<span class="wb-chip">{e(base)}</span>'
+        return (f'<a class="wb-chip" href="{e(url)}" target="_blank" rel="noopener" '
+                f'data-track="service_link" data-app="{e(key)}">{e(base)}</a>')
+    main = parts[0]; msv = outs[main]
+    tv_main = msv.get("kind") == "tv"
+    # Head: what you'd look for on the TV, or the app for a streaming-only game.
+    any_tv = any(outs[p].get("kind") == "tv" for p in parts)
+    head_k = "On TV" if tv_main else ("Stream on" if any_tv else "Stream only")
+    head_sub = how_tv(main) if tv_main else ("" if any_tv else "No TV channel")
+    also_tv = [f'<p class="wb-also">Also on <b>{e(p)}</b>{" · " + how_tv(p) if how_tv(p) else ""}</p>'
+               for p in parts[1:] if outs[p].get("kind") == "tv"]
+    head = (f'<div class="wb-head"><p class="wb-h">{head_k}</p><p class="wb-ch">{e(main)}</p>'
+            + (f'<p class="wb-sub">{head_sub}</p>' if head_sub else "") + "".join(also_tv) + '</div>')
+    # Stream it: each way's own app first, then the live-TV apps that carry its channel.
+    apps, live = [], []
+    for p in parts:
+        sv = outs[p]
+        if not _fresh(sv, p): continue
+        apps += [app_row(x, "Subscription" if sv.get("kind") == "streaming" else "") for x in sv.get("apps", [])]
+        lt = [x for x in sv.get("live_tv", []) if x not in live]
+        live += lt
     rows = []
-    for i, p in enumerate(parts):
-        sv = SERVICES.get("outlets", {}).get(p)
-        if not sv: continue
-        own, live, what = [], [], []
-        if sv.get("antenna"):
-            own.append('<span class="wb-chip">Antenna<span class="wb-n">free</span></span>'); what.append("antenna")
-        if _fresh(sv, p):
-            if sv.get("apps"): what.append("app only" if sv.get("kind") == "streaming" else "network app")
-            own += [chip(x) for x in sv.get("apps", [])]
-            live = [chip(x) for x in sv.get("live_tv", [])]
-        name = p if i == 0 else f"Also on {p}"
-        if own: rows.append(group(name, " or ".join(what), own))
-        if live: rows.append(group("Live-TV apps" if i == 0 else f"{p} on live-TV apps", "no channel numbers", live))
-    if not rows: return ""
+    if apps or live:
+        ch = " or ".join(p for p in parts if outs[p].get("kind") == "tv" and outs[p].get("live_tv"))
+        lt_html = (f'<p class="wb-or">Or a live-TV app with {e(ch)} · search &ldquo;{e(ch.split(" or ")[0])}&rdquo;</p><div class="wb-chips">{"".join(chip(x) for x in live)}</div>'
+                   if live else "")
+        rows.append(f'<div class="wb-row"><p class="wb-k">Stream it</p>{"".join(apps)}{lt_html}</div>')
     radio = cfg.get("radio", {})
-    r_url = radio.get("url", "") + radio.get("anchors", {}).get(g["sport"], "")
-    radio_html = (f'<div class="wb-row"><p class="wb-k">Listen <span>· free</span></p><div class="wb-chips">'
-                  f'<a class="wb-chip" href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">{e(radio["name"])}</a></div></div>'
-                  if radio.get("url") else "")
+    if radio.get("url"):
+        r_url = radio["url"] + radio.get("anchors", {}).get(g["sport"], "")
+        rows.append(f'<div class="wb-row"><p class="wb-k">Listen free</p>'
+                    f'<a class="wb-app" href="{e(r_url)}" target="_blank" rel="noopener" data-track="radio_click" data-game="{e(g["id"])}">'
+                    f'<span><span class="wb-an">{e(radio["name"])}</span><span class="wb-as">Free · Varsity app, TuneIn or a local station</span></span>'
+                    f'<span class="wb-go" aria-hidden="true">&rsaquo;</span></a></div>')
     if href: more = f'<a class="wb-more" href="{href}" data-track="card_back_more">All the details <span aria-hidden="true">&rsaquo;</span></a>'
-    elif open_tvs: more = '<a class="wb-more" href="#tv-stream" data-open-tvs data-track="card_back_more">Channel numbers <span aria-hidden="true">&darr;</span></a>'
+    elif open_tvs: more = '<a class="wb-more" href="#tv-stream" data-open-tvs data-track="card_back_more">All the details <span aria-hidden="true">&darr;</span></a>'
     else: more = ""
-    k = kickoff(g); d = game_date(g)
-    line = " · ".join(x for x in (e(title_matchup(g)), plain_date(d) if d else "", vtime(k) if k else e(g["time"].get("display") or "")) if x)
-    return (f'<div class="wback" aria-label="Ways to watch">'
-            f'<div class="wb-head"><p class="wb-h">Ways to watch</p><p class="wb-ch">{e(main_outlet(val))}</p><p class="wb-line">{line}</p></div>'
-            f'<div class="wb-body">{"".join(rows)}{radio_html}</div>'
+    return (f'<div class="wback" aria-label="Ways to watch">{head}'
+            f'<div class="wb-body">{"".join(rows)}</div>'
             f'<div class="wb-foot"><button type="button" class="wb-flip" data-flip-back>'
             f'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3"/></svg>Flip back</button>{more}</div></div>')
 
