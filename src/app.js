@@ -43,12 +43,30 @@
       : el.textContent;
   });
 
+  function nowMs() { return window.__IGT_NOW ? new Date(window.__IGT_NOW).getTime() : Date.now(); }
+
   // Header pill: "Checked today" / "Checked yesterday" in the viewer's own day (the date stays otherwise)
-  document.querySelectorAll('[data-day]').forEach(function (el) {
-    var today = dayKey(new Date(), viewer), y = new Date(); y.setDate(y.getDate() - 1);
+  function dayWord(el) {
+    var n = new Date(nowMs()), today = dayKey(n, viewer), y = new Date(n); y.setDate(y.getDate() - 1);
     var d = el.getAttribute('data-day');
     if (d === today) el.textContent = 'today'; else if (d === dayKey(y, viewer)) el.textContent = 'yesterday';
-  });
+  }
+  document.querySelectorAll('[data-day]').forEach(dayWord);
+  // Home: the pill follows the card on screen. It shows that game's own check date, goes gray when the
+  // game needs a fresh check, and hides when the game has no check date (never another game's date).
+  var pillCard = null;
+  function syncPill(card) {
+    var pill = document.querySelector('[data-pill]');
+    if (!pill || !card || card === pillCard) return;
+    pillCard = card;
+    var d = card.getAttribute('data-checked-day') || '', el = pill.querySelector('[data-day]');
+    pill.hidden = !d;
+    pill.classList.toggle('stale', card.hasAttribute('data-stale'));
+    if (!d || !el) return;
+    el.setAttribute('data-day', d);
+    el.textContent = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+    dayWord(el);
+  }
 
   // Day words from the visitor's clock, never the build's: the nightly can start hours late, so the
   // HTML holds the plain date ("Wed, Dec 9") and this adds "Today" / "Tonight" / "Tomorrow".
@@ -88,6 +106,13 @@
         el.textContent = (forms.label(rel(a)) || fmt(a)) + ' – ' + (forms.label(rel(b)) || fmt(b, long));
       }
     });
+    // Home, built after today's last game went final: once the next game's day arrives, the result card
+    // steps aside for that game's card (the build can be a day old by then).
+    var fin = document.querySelector('[data-final-before]'), nx = document.querySelector('.hc[data-hc]');
+    if (fin && nx && today >= fin.getAttribute('data-final-before')) {
+      fin.hidden = true; nx.hidden = false;
+      var hint = document.querySelector('[data-hint]'); if (hint) hint.textContent = 'This week';
+    }
     // Home, built on a day with no game: once the next game's day arrives, "No Iowa game today" is wrong.
     var lead = document.querySelector('[data-no-game-before]');
     if (lead && today >= lead.getAttribute('data-no-game-before')) {
@@ -107,7 +132,14 @@
   });
   document.querySelectorAll('[data-iowa-time]').forEach(function (el) {
     var d = new Date(el.getAttribute('data-iowa-time')); if (isNaN(d)) return;
-    if (sameZone(d)) el.hidden = true; else el.textContent = clock(d, IOWA) + ' in Iowa';
+    if (sameZone(d)) el.hidden = true; else el.textContent = clock(d, IOWA) + ' Iowa';
+  });
+  // A start time on its own, in the viewer's zone: "7 PM ET" (rows, the card back, "Next up")
+  document.querySelectorAll('[data-vtime]').forEach(function (el) {
+    var d = new Date(el.getAttribute('data-vtime')); if (isNaN(d)) return;
+    var t = clock(d, viewer);
+    if (dayKey(d, viewer) !== dayKey(d, IOWA)) t = weekday(d, viewer) + ' ' + t;
+    el.textContent = t + ' ' + tzShort(d, viewer);
   });
   document.querySelectorAll('[data-short-time]').forEach(function (el) {
     var d = new Date(el.getAttribute('data-short-time')); if (!isNaN(d)) el.textContent = clock(d, viewer);
@@ -153,12 +185,29 @@
     }
     return p;
   }
-  // Which home card to show: a game on now, else the next one that hasn't ended,
-  // else the last card (tomorrow's game). Status line gets a countdown or "On now".
-  function span(ms) {
-    var m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60);
-    return h ? h + 'H ' + ('0' + (m % 60)).slice(-2) + 'M' : m + ' MIN';
+  // The on-air look of a card: the label reads "On now" and the time label "Tipped off" / "Kicked off".
+  // It comes from the scheduled start and a typical game length. There is no live feed.
+  function look(box, s) {
+    box.classList.toggle('is-live', s === 'live');
+    var label = box.querySelector('[data-label]'), tl = box.querySelector('[data-time-label]');
+    if (label && !label.hasAttribute('data-orig')) label.setAttribute('data-orig', label.textContent);
+    if (tl && !tl.hasAttribute('data-orig')) tl.setAttribute('data-orig', tl.textContent);
+    if (label && !label.classList.contains('warn')) {
+      label.textContent = s === 'live' ? 'On now' : (s === 'ended' && box.classList.contains('answer')) ? 'Aired on' : label.getAttribute('data-orig');
+    }
+    if (tl) tl.textContent = s === 'live' ? (box.getAttribute('data-verb') || 'Started') : tl.getAttribute('data-orig');
   }
+  // Only one visible h1 at a time: the card on screen holds it
+  function swapTag(el, tag) { var n = document.createElement(tag); n.className = el.className; n.innerHTML = el.innerHTML; el.replaceWith(n); }
+  function oneH1() {
+    var all = [].slice.call(document.querySelectorAll('.hc')), vis = all.filter(function (c) { return !c.hidden; })[0];
+    var vh = vis && vis.querySelector('.hc-match');
+    if (!vh || vh.tagName === 'H1') return;
+    all.forEach(function (c) { var h = c.querySelector('.hc-match'); if (h && h.tagName === 'H1') swapTag(h, 'h2'); });
+    swapTag(vh, 'h1');
+  }
+  // Which home card to show: a game on now, else the next one that hasn't ended,
+  // else the last card (the next game). The card's countdown slot is filled by countTick().
   function heroTick(now) {
     var cards = [].slice.call(document.querySelectorAll('[data-hc]'));
     if (!cards.length) return;
@@ -174,42 +223,53 @@
     var note = document.querySelector('[data-ended-note]');
     if (note) note.hidden = !(anyEnded && pick.s !== 'live' && info.indexOf(pick) === info.length - 1 && cards.length > 1);
     info.forEach(function (x) {
-      var c = x.el, show = x === pick;
-      if (cards.length > 1) c.hidden = !show;
-      c.classList.toggle('is-live', x.s === 'live');
-      var status = c.querySelector('[data-status]'), label = c.querySelector('[data-label]');
-      var big = c.querySelector('[data-big-time]');
-      if (!status.hasAttribute('data-orig')) status.setAttribute('data-orig', status.textContent);
-      if (label && !label.hasAttribute('data-orig')) label.setAttribute('data-orig', label.textContent);
-      if (x.s === 'live') {
-        status.innerHTML = '<i class="dot" aria-hidden="true"></i>On now · started ' + span(now - x.st).toLowerCase() + ' ago';
-        if (label && !label.classList.contains('warn')) label.textContent = 'On now';
-        if (big) big.textContent = 'Started ' + big.getAttribute('data-orig');
-      } else {
-        var left = x.st - now;
-        status.textContent = (!isNaN(left) && left > 0 && left <= 24 * 3600000)
-          ? (status.getAttribute('data-orig').split(' · ')[0] + ' · ' + (c.getAttribute('data-status-verb') || 'Starts') + ' in ' + span(left))
-          : status.getAttribute('data-orig');
-        if (label) label.textContent = label.getAttribute('data-orig');
-        if (big && big.getAttribute('data-orig')) big.textContent = big.getAttribute('data-orig');
-      }
+      if (cards.length > 1) x.el.hidden = x !== pick;
+      look(x.el, x.s);
     });
-    // Only one visible h1 at a time: the card on screen holds it
-    cards.forEach(function (c) {
-      var h = c.querySelector('.hc-match');
-      if (h && h.tagName === 'H1' && c.hidden) {
-        var vis = cards.filter(function (k) { return !k.hidden; })[0], vh = vis && vis.querySelector('.hc-match');
-        if (vh && vh.tagName !== 'H1') {
-          var n1 = document.createElement('h1'); n1.className = vh.className; n1.textContent = vh.textContent; vh.replaceWith(n1);
-          var n2 = document.createElement('h2'); n2.className = h.className; n2.textContent = h.textContent; h.replaceWith(n2);
-        }
-      }
-    });
-    document.querySelectorAll('.strip-row[data-live-start]').forEach(function (r) {
+    oneH1();
+    syncPill(document.querySelector('.hc:not([hidden])'));
+    // The hint under the card says "2 games today" while more than one of today's games is still to come
+    // (today = Iowa's date right now, never the build's).
+    var hint = document.querySelector('[data-hint]');
+    if (hint) {
+      if (!hint.hasAttribute('data-orig')) hint.setAttribute('data-orig', hint.textContent);
+      var today = dayKey(new Date(now), IOWA);
+      var n = info.filter(function (x) { return x.s !== 'ended' && x.el.getAttribute('data-game-day') === today; }).length;
+      hint.textContent = n > 1 ? n + ' games today' : hint.getAttribute('data-orig');
+    }
+    document.querySelectorAll('.hrow[data-live-start]').forEach(function (r) {
       var st = new Date(r.getAttribute('data-live-start')).getTime(), en = new Date(r.getAttribute('data-live-end')).getTime();
       r.classList.toggle('is-live', now >= st && now < en);
       r.classList.toggle('is-ended', now >= en);
     });
+  }
+
+  // The countdown slot in the card's top row: T–02:14:09 under a day, T–1D 02H beyond, and a red ON AIR
+  // light while the game window is open. Ticks every second; the rest of the page re-checks every 30.
+  var COLON = '<span class="blink" aria-hidden="true">:</span>';
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function countTick() {
+    var now = nowMs(), flipped = false;
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var st = new Date(el.getAttribute('data-count')).getTime(); if (isNaN(st)) return;
+      var box = el.closest('[data-live-end]');
+      var en = box ? new Date(box.getAttribute('data-live-end')).getTime() : NaN;
+      var left = st - now, html, cls = 'wc-count', say, state;
+      if (left > 0) {
+        var sec = Math.floor(left / 1000), d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+        var verb = (box && box.getAttribute('data-status-verb')) || 'Starts';
+        state = 'later';
+        if (d >= 1) { html = 'T–' + d + 'D ' + two(h) + 'H'; say = verb + ' in ' + d + (d === 1 ? ' day ' : ' days ') + h + ' h'; }
+        else { html = 'T–' + two(h) + COLON + two(m) + COLON + two(sec % 60); say = verb + ' in ' + (h ? h + ' h ' : '') + m + ' min'; }
+      } else if (isNaN(en) || now < en) {
+        state = 'live'; cls += ' word on-air'; html = '<i class="tally" aria-hidden="true"></i>On air'; say = 'On air now';
+      } else { state = 'ended'; cls += ' word'; html = 'Likely final'; say = 'Likely final'; }
+      if (el.getAttribute('data-shown') !== html) { el.innerHTML = html; el.className = cls; el.setAttribute('data-shown', html); }
+      if (el.getAttribute('aria-label') !== say) el.setAttribute('aria-label', say);
+      if (el.getAttribute('data-state') && el.getAttribute('data-state') !== state) flipped = true;
+      el.setAttribute('data-state', state);
+    });
+    return flipped;
   }
 
   function tick() {
@@ -223,6 +283,11 @@
       el.classList.toggle('is-live', state === 'live');
       el.classList.toggle('is-soon', state === 'soon');
       el.classList.toggle('is-ended', state === 'ended');
+      if (el.classList.contains('answer')) {   // game page: the card shows the state itself (countdown slot, ON AIR)
+        look(el, state === 'soon' ? '' : state);
+        el.classList.toggle('is-live-answer', state === 'live');
+        return;
+      }
       if (!state) { var old = el.querySelector('.state-line') || el.querySelector('.state'); if (old) old.remove(); var k0 = el.querySelector('[data-label][data-orig]'); if (k0) k0.textContent = k0.getAttribute('data-orig'); return; }
       var p = pillFor(el), verb = el.getAttribute('data-verb') || 'Started';
       if (state === 'live') {
@@ -250,41 +315,28 @@
   }
   tick();
   setInterval(tick, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  if (document.querySelector('[data-count]')) {
+    countTick();
+    setInterval(function () { if (!document.hidden && countTick()) tick(); }, 1000);   // a game just started or ended: update the look now
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { tick(); countTick(); } });
 
   // Prefill the correction form from ?game=
   var g = document.getElementById('game');
   if (g) { var q = new URLSearchParams(location.search).get('game'); if (q) g.value = q; }
-  // The big answer + glass sheet (home and game pages).
-  // --above: how far down the answer starts, so it fills exactly the rest of the first screen.
-  // --p: 0 at the top, 1 once the sheet covers the answer; the answer fades back as it rises.
-  // Rows in the sheet glide up into place as they scroll in (skipped for reduced motion).
+  // Home: the hint under the card scrolls down to the rows, and the rows glide up into place as they
+  // scroll in (skipped for reduced motion).
   (function () {
     var sheet = document.querySelector('.sheet');
-    var hero = document.querySelector('.hero-full');   // home only: game pages have no full-screen hero
+    var hero = document.querySelector('.hero-full');   // home only
     if (!sheet || !hero) return;
-    var root = document.documentElement, ticking = false;
-    // The answer is the first thing in <main>, and <main> never moves, so its top is where the answer starts.
-    function measure() {
-      var m = hero.parentNode, pad = parseFloat(getComputedStyle(m).paddingTop) || 0;
-      root.style.setProperty('--above', Math.round(m.getBoundingClientRect().top + scrollY + pad) + 'px');
-    }
-    function fade() {
-      ticking = false;
-      var p = Math.max(0, Math.min(1, 1 - sheet.getBoundingClientRect().top / innerHeight));
-      p = p * p * (3 - 2 * p); // ease in and out so the fade starts and settles gently
-      hero.style.setProperty('--p', p.toFixed(3));
-    }
-    measure(); fade();
-    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(fade); } }, { passive: true });
-    addEventListener('resize', function () { measure(); fade(); });
-
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var cue = document.querySelector('.scroll-cue');
-    if (cue) cue.addEventListener('click', function (ev) { ev.preventDefault(); sheet.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    if (cue) cue.addEventListener('click', function (ev) { ev.preventDefault(); sheet.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); });
 
     if (!('IntersectionObserver' in window)) return;
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var items = sheet.querySelectorAll('section > h2, .row, nav.sports, section.facts, .back');
+    if (calm) return;
+    var items = sheet.querySelectorAll('section > h2, .hrow, nav.sports');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
@@ -299,7 +351,7 @@
     items.forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return; // already visible: no animation
       var sec = el.closest('section');
-      var i = sec && sec !== el ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .row, nav.sports'), el) : 0;
+      var i = sec && sec !== el ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .hrow, nav.sports'), el) : 0;
       el.style.setProperty('--d', Math.max(0, Math.min(i, 5)) * 60 + 'ms'); // small stagger within each section
       el.classList.add('reveal');
       io.observe(el);
@@ -367,24 +419,30 @@
       var inner = w.querySelector('.wflip-in'), tilt = w.querySelector('.wflip-tilt');
       var front = inner.querySelector('.wcard'), back = inner.querySelector('.wback');
       if (!front || !back) return;
+      var hit = front.querySelector('.wc-hit') || front;   // the link stretched over the card
       var flips = 0;
-      front.removeAttribute('data-open-tvs');
-      front.removeAttribute('aria-controls');
+      hit.removeAttribute('data-open-tvs');
+      hit.removeAttribute('aria-controls');
       var ch = (front.querySelector('.wc-ch') || {}).textContent || '';
-      front.setAttribute('aria-label', ('Show every way to watch ' + ch).trim());
+      var at = (front.querySelector('[data-big-time]') || {}).textContent || '';
+      hit.setAttribute('aria-label', ((ch ? ch + (at ? ', ' + at : '') + '. ' : '') + 'Show every way to watch').trim());
       w.classList.add('flip-on');
       function setFaces() {
         var showBack = flips % 2 === 1;
         inner.style.setProperty('--flips', flips);
         front.inert = showBack; back.inert = !showBack;
         w.classList.toggle('flipped', showBack);
+        // The back lists every way to watch and can be taller than the front: the card grows while it shows.
+        inner.style.minHeight = '';
+        if (showBack) inner.style.minHeight = back.offsetHeight + 'px';
       }
       setFaces();
+      addEventListener('resize', function () { if (flips % 2) setFaces(); });
       function flip(ev) {
         if (ev) ev.preventDefault();
         flips += 1; setFaces();
         if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
-        setTimeout(function () { (flips % 2 ? back.querySelector('a, button') : front).focus({ preventScroll: true }); }, 450);
+        setTimeout(function () { (flips % 2 ? back.querySelector('a, button') : hit).focus({ preventScroll: true }); }, 450);
       }
       front.addEventListener('click', flip);
       back.querySelector('[data-flip-back]').addEventListener('click', flip);
@@ -411,7 +469,8 @@
     var card = document.querySelector('[data-chnum]');
     if (!card) return;
     document.querySelectorAll('[data-open-tvs]').forEach(function (t) {
-      t.addEventListener('click', function () {
+      t.addEventListener('click', function (ev) {
+        ev.preventDefault();   // a link to #tv-stream without JS; with JS it glides there
         card.open = true;
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         card.classList.add('flash'); setTimeout(function () { card.classList.remove('flash'); }, 1200);
