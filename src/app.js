@@ -212,8 +212,9 @@
     var cards = [].slice.call(document.querySelectorAll('[data-hc]'));
     if (!cards.length) return;
     var info = cards.map(function (c) {
-      var st = new Date(c.getAttribute('data-live-start')).getTime();
-      var en = new Date(c.getAttribute('data-live-end')).getTime();
+      // A game with no start time yet has no window: it is still to come, not over.
+      var a = c.getAttribute('data-live-start'), b = c.getAttribute('data-live-end');
+      var st = a ? new Date(a).getTime() : NaN, en = b ? new Date(b).getTime() : NaN;
       var s = isNaN(st) ? 'later' : now >= en ? 'ended' : now >= st ? 'live' : 'later';
       return { el: c, st: st, s: s };
     });
