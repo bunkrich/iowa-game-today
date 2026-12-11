@@ -6,7 +6,7 @@
 @font-face{font-family:"JetBrains Mono";src:url("jetbrains-mono.woff2") format("woff2");font-display:swap;font-weight:600 700}
 :root{
   --bg:#07070A; --ink:#F5F2EA; --dim:#A9A598; --gold:#FFCD00; --gold-hi:#FFE066;
-  --air:#FF5544; --chg:#7FCBFF; --ok:#7DDB9A; --chip:#D8D4C8;
+  --air:#FF5544; --chg:#7FCBFF; --ok:#3FE07F; --chip:#D8D4C8;
   --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.04); --panel:rgba(255,255,255,.03);
   --frost:rgba(14,14,18,.24); --blur:blur(3px) saturate(160%) brightness(1.25); --off:rgba(255,255,255,.18);
   --card:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
@@ -52,6 +52,13 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .updated.stale i{background:var(--dim)}
 @media (max-width:359px){.updated .u-w{display:none}}
 .topnav{display:none}
+/* Home stays clean: the brand waits until you scroll, the Checked pill fades in after the card deals in */
+.js body.home .brand{opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.js body.home.scrolled .brand{opacity:1;transform:none;pointer-events:auto}
+.js body.home .updated{animation:pill-in .6s cubic-bezier(.34,1.56,.64,1) 1.6s both}
+@keyframes pill-in{from{opacity:0;transform:translateY(-8px) scale(.9)}to{opacity:1;transform:none}}
+body.home header.top{position:sticky;top:0;z-index:5;transition:background-color .3s}
+.js body.home.scrolled header.top{background:rgba(7,7,10,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media (min-width:700px){
   header.top{padding:24px var(--pad)}
   .brand{gap:12px;font-size:19px}
@@ -64,7 +71,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
   .topnav{display:flex;gap:28px}
   .topnav a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:15px;font-weight:600}
   .topnav a:hover{color:var(--gold-hi);text-decoration:none}
-  .topnav a[aria-current="page"]{color:var(--gold)}
+  .topnav a[aria-current="page"],.topnav a.on,.topnav a:active{color:var(--gold)}
+  .topnav.picking a[aria-current="page"]:not(.on){color:var(--ink)}
   body nav.sports,.sheet > section.sport-nav{display:none}
 }
 @media (min-width:1200px){
@@ -78,7 +86,10 @@ nav.sports{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px;padding-bottom:6
 nav.sports a{display:inline-flex;align-items:center;height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);
   color:var(--ink);font-size:13px;font-weight:700}
 nav.sports a:hover{text-decoration:none;border-color:rgba(255,205,0,.4);color:var(--ink)}
-nav.sports a[aria-current="page"]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+nav.sports a{transition:background-color .12s,border-color .12s,color .12s,transform .12s}
+nav.sports a[aria-current="page"],nav.sports a.on,nav.sports a:active{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+nav.sports a:active,nav.sports a.on{transform:scale(.96)}
+nav.picking a[aria-current="page"]:not(.on){background:none;border-color:var(--line);color:var(--ink)}
 
 /* ---------- shared bits ---------- */
 section{margin:18px 0}
@@ -94,7 +105,9 @@ section.glass{padding:18px}
 .sig-bars{display:inline-flex;align-items:flex-end;gap:2px;height:15px}
 .sig-bars i{width:4px;border-radius:1px;background:var(--off)}
 .sig-bars i:nth-child(1){height:6px}.sig-bars i:nth-child(2){height:9px}.sig-bars i:nth-child(3){height:12px}.sig-bars i:nth-child(4){height:15px}
-.sig.ok .sig-bars i,.sig.listed .sig-bars i:nth-child(-n+2){background:var(--gold)}
+.sig.ok .sig-bars i{background:var(--ok)}
+.sig.listed .sig-bars i:nth-child(-n+2){background:var(--gold)}
+.sig.ok .sig-w{color:var(--ok)}
 .sig.warn .sig-bars i{background:var(--air)}
 .sig-w{font:700 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
 .sig.tba .sig-w{color:var(--dim)}
@@ -106,7 +119,7 @@ section.glass{padding:18px}
 /* ---------- the answer card ---------- */
 @keyframes air{0%,100%{text-shadow:0 0 20px rgba(255,205,0,.30),0 0 2px rgba(255,205,0,.6)}50%{text-shadow:0 0 56px rgba(255,205,0,.80),0 0 10px rgba(255,205,0,.95)}}
 @keyframes tally{0%,100%{box-shadow:0 0 0 0 rgba(255,85,68,.75)}70%{box-shadow:0 0 0 14px rgba(255,85,68,0)}}
-@keyframes ring{0%,100%{box-shadow:0 0 0 1px rgba(255,85,68,.35),0 0 40px rgba(255,85,68,.10)}50%{box-shadow:0 0 0 1px rgba(255,85,68,.7),0 0 70px rgba(255,85,68,.28)}}
+@keyframes ring{0%,100%{border-color:rgba(255,205,0,.28);box-shadow:0 0 0 1px rgba(255,205,0,.10),0 0 28px rgba(255,205,0,.06)}50%{border-color:rgba(255,205,0,.85);box-shadow:0 0 0 1px rgba(255,205,0,.55),0 0 80px rgba(255,205,0,.30)}}
 @keyframes blink{50%{opacity:.2}}
 .wcard{position:relative;display:block;container-type:inline-size;overflow:hidden;color:var(--ink);text-align:left;
   border:1px solid var(--line);border-radius:22px;background:var(--card),var(--frost);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);transition:border-color .15s;
@@ -191,8 +204,8 @@ a.wc-hit:focus-visible::after{outline:2px solid var(--gold);outline-offset:-2px;
 .wc-strip b{color:var(--ink);font-weight:700}
 .live-note{display:none}
 /* on now (app.js adds .is-live from the start time; there is no live feed) */
-.is-live .wcard{border-color:rgba(255,85,68,.45);animation:ring 2.4s ease-in-out infinite}
-.is-live .wc-ch{animation:air 2.4s ease-in-out infinite}
+.is-live .wcard{border-color:rgba(255,205,0,.45);animation:ring 3.2s ease-in-out infinite}
+.is-live .wc-ch{animation:air 3.2s ease-in-out infinite}
 .is-live .wc-k[data-label]:not(.warn){color:var(--gold)}
 .is-live .live-note{display:block}
 
@@ -278,6 +291,12 @@ body.home main{max-width:none;padding:0}
 .scroll-cue{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;
   color:var(--dim);font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
 .scroll-cue svg{color:var(--gold)}
+/* "This week" deals in after the card, hops now and then, and its arrow keeps bobbing */
+.js .scroll-cue{animation:cue-in .7s cubic-bezier(.34,1.56,.64,1) 1.1s both,cue-hop 2.8s ease-in-out 2.4s infinite}
+.js .scroll-cue svg{animation:cue-bob 1.4s ease-in-out 1.8s infinite}
+@keyframes cue-in{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes cue-hop{0%,46%,100%{transform:none}12%{transform:translateY(-9px)}24%{transform:translateY(0) scaleY(.94)}32%{transform:translateY(-4px)}40%{transform:none}}
+@keyframes cue-bob{0%,100%{transform:none}50%{transform:translateY(5px)}}
 .scroll-cue:hover{text-decoration:none;color:var(--ink)}
 /* Share: a soft plain icon, clear of the card's tap area (home: bottom right of the first screen) */
 .share-ic{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:none;
@@ -285,9 +304,6 @@ body.home main{max-width:none;padding:0}
 .share-ic svg{width:18px;height:18px}
 .share-ic:hover,.share-ic:focus-visible{color:var(--ink)}
 .share.copied{color:var(--ok)}
-.hc > .share-ic{position:absolute;right:calc(var(--pad) - 12px);bottom:calc(100lvh - 100svh + 40px)}
-@media (min-width:700px){.hc > .share-ic{bottom:calc(100lvh - 100svh + 30px)}}
-@media (min-width:1600px){.hc > .share-ic{right:calc((100% - 1600px) / 2 + var(--pad) - 12px)}}
 
 .sheet{position:relative}
 body.home .sheet{max-width:calc(var(--col) + 2 * var(--pad));margin:0 auto;padding:16px var(--pad) 8px}
@@ -393,8 +409,8 @@ section.rows h2{margin:0 0 4px}
 .skey li > span:last-child{font-size:13px;color:var(--dim);text-align:right}
 
 /* scroll reveal (app.js adds .reveal, then .in when it scrolls into view) */
-.reveal{opacity:0;transform:translate3d(0,26px,0) scale(.985);
-  transition:opacity .55s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+.reveal{opacity:0;transform:translate3d(0,34px,0) scale(.94);
+  transition:opacity .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .8s cubic-bezier(.34,1.56,.64,1) var(--d,0ms)}
 .reveal.in{opacity:1;transform:none}
 
 /* ---------- sport pages: the schedule (the Schedule board) ---------- */
@@ -408,7 +424,9 @@ body.sport main{padding-top:20px}
 .sp-rec{flex:none;margin:0;text-align:right}
 .sp-rec b{display:block;font:400 44px/1 var(--big);color:var(--gold)}
 .sp-rec span{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.sp-key{display:flex;width:100%;margin-top:20px}
+.sp-key{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-variant-ligatures:none}
+.sp-key:hover{text-decoration:none;color:var(--ink);border-color:rgba(255,205,0,.4)}
 section.sched{margin:26px 0 0}
 section.sched.res{margin-top:22px}
 .sched h2{margin:0}
@@ -535,8 +553,17 @@ a.pn-big:hover,a.pn-chip:hover{border-color:rgba(255,205,0,.4)}
 .gn-m{flex:none;min-width:14px;font:400 30px/1 var(--big);color:var(--gold);text-align:center}
 .gnote p{margin:0;font-size:14px;line-height:1.45}
 /* signal log: every source with its check date, then the meter and the plain reason */
-.slog{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
-.slog > h2{margin:0}
+.slog{padding:0;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.slog > summary{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;min-height:56px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:inherit}
+.slog > summary::-webkit-details-marker{display:none}
+.slog > summary h2{margin:0}
+.sl-sub{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-right:auto}
+.sl-n{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-variant-ligatures:none}
+.sl-chev{flex:none;color:var(--gold);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.slog[open] .sl-chev{transform:rotate(180deg)}
+.sl-body{display:flex;flex-direction:column;gap:12px;padding:2px 16px 16px}
+.slog[open] .sl-body{animation:sl-open .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes sl-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .sl-g{display:flex;flex-direction:column;gap:10px}
 .sl-g + .sl-g{padding-top:14px;border-top:1px solid var(--line)}
 .sl-k{margin:0;font:700 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);font-variant-ligatures:none}
@@ -630,9 +657,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
   .wflip-tilt{transform:none!important}
   .blink,.tally,.state .dot,.is-live .wcard,.is-live .wc-ch{animation:none!important}
   .reveal{opacity:1;transform:none;transition:none}
+  .js .scroll-cue,.js .scroll-cue svg,.js body.home .updated,.slog[open] .sl-body{animation:none!important}
+  .js body.home .brand,nav.sports a,.hrow,.sl-chev{transition:none!important;transform:none!important}
 }
 /* Phones: the four sport pills sit in a tidy 2 × 2 grid (full names like "Women's basketball" wrap badly in a row). */
 @media (max-width:699px){
   nav.sports{display:grid;grid-template-columns:1fr 1fr}
   nav.sports a{justify-content:center;padding:0 8px;white-space:nowrap}
 }
+/* a row gives a little under your thumb */
+.hrow{transition:border-color .15s,transform .15s ease}
+.hrow:active,.hrow.reveal.in:active{transform:scale(.98);transition-duration:.1s}
+/* Desktop week guide: the day's cells pop in one after another (app.js adds .reveal and the delay) */
