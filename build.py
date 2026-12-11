@@ -270,6 +270,23 @@ def check_day(g):
     dates = [d for d in dates if d and d <= TODAY]
     return max(dates) if dates else None
 
+def check_at(g):
+    """The newest check of this game's channel or start time as a moment, when it was written with a time
+    ("2026-12-11T09:12", Iowa time). A plain date has no time: None."""
+    best = None
+    for k in ("outlet", "time"):
+        c = g.get(k, {}).get("checked") or ""
+        if "T" not in c: continue
+        dt = datetime.fromisoformat(c)
+        dt = dt.replace(tzinfo=HOME) if dt.tzinfo is None else dt
+        if dt.astimezone(HOME).date() <= TODAY and (best is None or dt > best): best = dt
+    return best
+
+def at_attr(g, name="data-at"):
+    """The check time for the Checked pill (and the home card), only when it belongs to the newest check day."""
+    at, day = check_at(g), check_day(g)
+    return f' {name}="{iso(at)}"' if at and day and at.astimezone(HOME).date() == day else ""
+
 def updated_pill(games=None, keep=False):
     """'Checked Dec 7' in the header: when this page's own game was last checked (a schedule page: the
     newest check of its games). It never borrows another game's date: with no check date the pill is
@@ -282,7 +299,7 @@ def updated_pill(games=None, keep=False):
     last = max(dates) if dates else None
     return (f'<span class="updated{" stale" if stale else ""}" data-pill title="When we last checked this game&#39;s channel or start time"'
             f'{"" if last else " hidden"}><i aria-hidden="true"></i><span class="u-w">Checked </span>'
-            f'<span data-day="{last.isoformat() if last else ""}">{last.strftime("%b %-d") if last else ""}</span></span>')
+            f'<span data-day="{last.isoformat() if last else ""}"{at_attr(games[0]) if len(games) == 1 else ""}>{last.strftime("%b %-d") if last else ""}</span></span>')
 
 def nav_label(s):
     """Menu names: the full sport name (Men's basketball), as Brent asked on Dec 10."""
@@ -326,7 +343,9 @@ def page(path, title, desc, body, jsonld=None, noindex=False, body_class="", top
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="{root}icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="{root}icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}apple-touch-icon.png"><link rel="manifest" href="{root}site.webmanifest"><meta name="apple-mobile-web-app-title" content="{e(SITE)}">
 <link rel="preload" href="{root}anton.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="{root}inter-tight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{root}styles.css?v={CSS_V}">{ld}{analytics}
+<link rel="stylesheet" href="{root}styles.css?v={CSS_V}">
+<script>document.documentElement.classList.add("js")</script>
+<script type="speculationrules">{{"prefetch":[{{"source":"document","where":{{"selector_matches":"nav a"}},"eagerness":"moderate"}}]}}</script>{ld}{analytics}
 </head><body{f' class="{body_class}"' if body_class else ''}>
 <a class="skip" href="#main">Skip to the games</a>
 <header class="top"><a class="brand" href="{link(root, '')}"><span class="mark" aria-hidden="true">{PLAY_MARK}</span>{e(SITE)}</a>
@@ -816,8 +835,8 @@ def hero_card(g, root, first=False, hidden=False, done=False, strip="", attrs=""
     card = watch_card(g, href=link(root, game_path(g)), done=done, htag="h1" if first else "h2", strip=strip,
                       badge_html="" if done else badge(o, short=True))
     return (f'<article class="hc{" final" if done else ""}"{"" if done else " data-hc"}{window_attrs(g)} data-status-verb="{verb}"'
-            f' data-game-day="{g.get("date") or ""}" data-checked-day="{cd.isoformat() if cd else ""}"{" data-stale" if o.get("_stale") else ""}'
-            f'{attrs}{" hidden" if hidden else ""}>{card}{share_icon_btn(g, f"{BASE_URL}/{game_path(g)}")}</article>')
+            f' data-game-day="{g.get("date") or ""}" data-checked-day="{cd.isoformat() if cd else ""}"{at_attr(g, "data-checked-at")}{" data-stale" if o.get("_stale") else ""}'
+            f'{attrs}{" hidden" if hidden else ""}>{card}</article>')
 
 def home_row(g, root, left=None, day=True):
     """A row under the fold on home: time | sport and opponent | channel (score for a result)."""
@@ -1034,7 +1053,7 @@ def build_sport(sid):
     chw = max([len(outlet(g)) for g in fin if g["outlet"].get("value")] or [3])   # the results' channel column, in letters
     show_all = f'<button class="sr-all" type="button" data-show-all hidden>Show all {n} upcoming games</button>' if fold else ""
     body = f"""{head}
-<a class="btn ghost sp-key" href="{link(root, 'about/')}#badges">Badge key</a>
+<a class="sp-key" href="{link(root, 'about/')}#badges"><span class="sig ok mini" aria-hidden="true"><span class="sig-bars"><i></i><i></i><i></i><i></i></span></span>Badge key</a>
 <section class="sched"><h2>Coming up</h2>{''.join(rows) or '<p class="dim">No upcoming games listed yet.</p>'}{show_all}</section>
 {f'<section class="sched res" style="--chw:{chw}"><h2 class="quiet">Results</h2>{"".join(row(g, root) for g in fin)}</section>' if fin else ''}"""
     # short enough that Google shows the whole title (~60 characters)
@@ -1116,13 +1135,14 @@ def build_game(g):
     page(path, game_title(g, s, d, done), desc, body, [b for b in (jsonld, crumbs(path, s, h1)) if b], body_class="game", top_nav=False, pill_games=[g])
     if k and not is_final(g) and not is_past(g): write_ics(g, k, o)
 
-def source_rows(ids, chk=None):
+def source_rows(ids, chk=None, at=None):
     """Signal-log lines: each source's own label as the link, with the date we last checked it."""
     rows = []
     for sid in ids:
         src = SOURCES.get(sid)
         if not src: errors.append(f"unknown source id {sid}"); continue
-        when = f'<span class="sl-d">Checked {chk.strftime("%b %-d")}</span>' if chk else ""
+        tm = f' · <span data-short-time="{iso(at)}">{clock(at.astimezone(HOME))}</span>' if at else ""
+        when = f'<span class="sl-d">Checked {chk.strftime("%b %-d")}{tm}</span>' if chk else ""
         rows.append(f'<li>{when}<a href="{e(src["url"])}" rel="nofollow noopener" target="_blank">{e(src["label"])}</a></li>')
     return "".join(rows)
 
@@ -1137,7 +1157,9 @@ def why_line(f, past=False):
 
 def log_group(label, value, f, past=False, meter=True):
     """One fact in the signal log: its sources, any other listing, then the meter and the reason."""
-    rows = source_rows(f.get("sources", []), d_(f.get("checked")))
+    c = f.get("checked") or ""
+    at = datetime.fromisoformat(c).replace(tzinfo=HOME) if "T" in c else None
+    rows = source_rows(f.get("sources", []), d_(c), at)
     for a in f.get("alternatives", []) if f.get("_status") == "conflict" else []:
         chk = d_(a.get("checked"))
         rows += (f'<li class="alt"><span class="sl-d">Also listed: {e(a["value"])}{" · checked " + chk.strftime("%b %-d") if chk else ""}</span>'
@@ -1173,7 +1195,14 @@ def signal_log(g, done=False):
         groups += log_group("Channel", e(o.get("value") or "TBA"), o, past=done)
         # A whole-day event shows its own words ("Sessions all day") and no meter.
         groups += log_group("Start time", time_html(g), t, past=done, meter=not t.get("display"))
-    return f'<section class="slog" aria-label="Signal log"><h2 class="quiet">Signal log</h2>{groups}</section>'
+    # Folded away under one line (Brent, Dec 11): the meter and how many sources, tap to see them all.
+    # A conflict or a game that needs a fresh check opens on its own, since that is news.
+    n = len(set(o.get("sources", [])) | set(t.get("sources", [])) | set(g.get("result", {}).get("sources", [])))
+    opn = " open" if (st(o) == "conflict" or o.get("_stale")) else ""
+    return (f'<details class="slog" id="signal-log"{opn}><summary><h2 class="quiet">Signal log</h2>'
+            f'<span class="sl-sub">{badge(o, short=True, past=done)}<span class="sl-n">{n} source{"" if n == 1 else "s"}</span></span>'
+            f'<svg class="sl-chev" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>'
+            f'<div class="sl-body">{groups}</div></details>')
 
 def game_title(g, s, d, done):
     """Under ~60 characters so Google shows all of it. Google adds the site name itself."""
@@ -1340,6 +1369,8 @@ def checks():
             if chk is None or (TODAY - chk).days > STALE_DAYS:
                 o["_stale"] = True   # today/tomorrow and not checked in 2+ days: say so on the page
                 warnings.append(f"STALE {g['id']}: outlet last checked {chk or 'never'}, recheck before the game")
+        if on_day(g, TODAY) and os_ != "tba" and not o.get("_stale") and (check_day(g) is None or check_day(g) < TODAY):
+            warnings.append(f"GAMEDAY {g['id']}: game is today but was last checked {check_day(g) or 'never'}; recheck it today and write checked with the time")
         if os_ == "conflict":
             warnings.append(f"CONFLICT {g['id']}: needs a human look")
         end = (k + GAME_LEN.get(g["sport"], timedelta(hours=3))) if k else None

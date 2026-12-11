@@ -48,8 +48,10 @@
   // Header pill: "Checked today" / "Checked yesterday" in the viewer's own day (the date stays otherwise)
   function dayWord(el) {
     var n = new Date(nowMs()), today = dayKey(n, viewer), y = new Date(n); y.setDate(y.getDate() - 1);
-    var d = el.getAttribute('data-day');
-    if (d === today) el.textContent = 'today'; else if (d === dayKey(y, viewer)) el.textContent = 'yesterday';
+    var d = el.getAttribute('data-day'), at = el.getAttribute('data-at') ? new Date(el.getAttribute('data-at')) : null;
+    // A check written with its time, made today: say the time ("Checked 9:12 AM"), in the viewer's zone
+    if (at && !isNaN(at) && dayKey(at, viewer) === today) el.textContent = clock(at, viewer);
+    else if (d === today) el.textContent = 'today'; else if (d === dayKey(y, viewer)) el.textContent = 'yesterday';
   }
   document.querySelectorAll('[data-day]').forEach(dayWord);
   // Home: the pill follows the card on screen. It shows that game's own check date, goes gray when the
@@ -64,6 +66,7 @@
     pill.classList.toggle('stale', card.hasAttribute('data-stale'));
     if (!d || !el) return;
     el.setAttribute('data-day', d);
+    if (card.getAttribute('data-checked-at')) el.setAttribute('data-at', card.getAttribute('data-checked-at')); else el.removeAttribute('data-at');
     el.textContent = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
     dayWord(el);
   }
@@ -155,6 +158,27 @@
       });
     });
   });
+
+  // Sport links light up the moment they're tapped (the next page can take a beat to arrive).
+  document.querySelectorAll('nav.sports, nav.topnav').forEach(function (nav) {
+    nav.addEventListener('pointerdown', function (ev) {
+      var a = ev.target.closest('a'); if (!a || ev.button > 0) return;
+      nav.querySelectorAll('a.on').forEach(function (x) { x.classList.remove('on'); });
+      a.classList.add('on'); nav.classList.add('picking');
+    });
+    nav.addEventListener('pointercancel', function () { nav.classList.remove('picking'); nav.querySelectorAll('a.on').forEach(function (x) { x.classList.remove('on'); }); });
+  });
+  // Coming back with the Back button shows the old page from memory: let go of the tapped look.
+  addEventListener('pageshow', function (ev) {
+    if (!ev.persisted) return;
+    document.querySelectorAll('nav.picking').forEach(function (n) { n.classList.remove('picking'); });
+    document.querySelectorAll('nav a.on').forEach(function (a) { a.classList.remove('on'); });
+  });
+  // Home opens clean: the brand slides back into the header once you start scrolling.
+  if (document.body.classList.contains('home')) {
+    var onScroll = function () { document.body.classList.toggle('scrolled', window.pageYOffset > 40); };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
 
   // Count key taps (only when Umami is loaded on the real site)
   document.addEventListener('click', function (ev) {
@@ -335,7 +359,7 @@
 
     if (!('IntersectionObserver' in window)) return;
     if (calm) return;
-    var items = sheet.querySelectorAll('section > h2, .hrow, nav.sports, .g-grid, .g-foot');
+    var items = sheet.querySelectorAll('section > h2, .hrow, nav.sports a, .g-h, .g-c, .g-foot > *');
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
@@ -350,8 +374,9 @@
     items.forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return; // already visible: no animation
       var sec = el.closest('section');
-      var i = sec && sec !== el ? Array.prototype.indexOf.call(sec.querySelectorAll('h2, .hrow, nav.sports'), el) : 0;
-      el.style.setProperty('--d', Math.max(0, Math.min(i, 5)) * 60 + 'ms'); // small stagger within each section
+      var box = el.closest('section, .g-foot, nav');
+      var i = box && box !== el ? Array.prototype.indexOf.call(box.querySelectorAll('h2, .hrow, nav.sports a, .g-h, .g-c, .g-foot > *'), el) : 0;
+      el.style.setProperty('--d', Math.max(0, Math.min(i, 8)) * 70 + 'ms'); // a playful stagger within each block
       el.classList.add('reveal');
       io.observe(el);
     });
@@ -485,13 +510,15 @@
     });
   })();
   // Game page: "All the details" on the card (or the card itself, when it has no back) glides down to
-  // Every way to watch: the card eases up the screen, then the details float up from below, one block
-  // after another. Our own easing, not the browser's smooth scroll, which is quick and differs by browser.
+  // Every way to watch, in two calm beats (Brent, Dec 11: the old version still felt like it popped):
+  // 1. the card eases up the screen while the details wait, hidden, so nothing races the scroll;
+  // 2. once the card has nearly settled, the details fade up a short way, one block after another.
+  // Our own easing, not the browser's smooth scroll, which is quick and differs by browser.
   (function () {
     var card = document.querySelector('[data-chnum]');
     if (!card) return;
-    var T = { scroll: 1100, riseAt: 380, rise: 1000, gap: 160, lift: 70 };   // ms, ms, ms, ms, px
-    var inOut = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+    var T = { scroll: 1000, fade: 200, riseAt: 820, rise: 900, gap: 150, lift: 28 };   // ms, ms, ms, ms, ms, px
+    var inOut = function (x) { return -(Math.cos(Math.PI * x) - 1) / 2; };   // a soft ease in and out
     function glide(to) {
       var from = window.pageYOffset, dist = to - from, t0 = null, stop = false;
       if (Math.abs(dist) < 2) return;
@@ -514,13 +541,18 @@
         var top = Math.max(0, card.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(card).scrollMarginTop) || 0));
         if (calm || !sheet) { window.scrollTo({ top: top, behavior: 'instant' }); return; }
         var kids = Array.prototype.filter.call(sheet.children, function (k) { return k.offsetParent !== null; });
-        kids.forEach(function (k) { k.style.transition = 'none'; k.style.transform = 'translateY(' + T.lift + 'px)'; k.style.opacity = '0'; });
-        void sheet.offsetHeight;   // start from the lowered spot
-        kids.forEach(function (k, i) {
-          var d = (T.riseAt + i * T.gap) + 'ms';
-          k.style.transition = 'transform ' + T.rise + 'ms cubic-bezier(.16,.84,.3,1) ' + d + ', opacity ' + Math.round(T.rise * .8) + 'ms ease-out ' + d;
-          k.style.transform = ''; k.style.opacity = '';
-        });
+        // Beat 1: whatever of the details already shows fades out softly (no blink), then waits lowered.
+        kids.forEach(function (k) { k.style.transition = 'opacity ' + T.fade + 'ms ease'; k.style.opacity = '0'; });
+        setTimeout(function () {
+          kids.forEach(function (k) { k.style.transition = 'none'; k.style.transform = 'translateY(' + T.lift + 'px)'; });
+          void sheet.offsetHeight;   // start from the lowered spot
+          // Beat 2: as the card settles, the blocks drift up into place one after another.
+          kids.forEach(function (k, i) {
+            var d = (T.riseAt - T.fade + i * T.gap) + 'ms';
+            k.style.transition = 'transform ' + T.rise + 'ms cubic-bezier(.22,1,.36,1) ' + d + ', opacity ' + Math.round(T.rise * .75) + 'ms ease ' + d;
+            k.style.transform = ''; k.style.opacity = '';
+          });
+        }, T.fade);
         var end = T.riseAt + (kids.length - 1) * T.gap + T.rise;
         setTimeout(function () { kids.forEach(function (k) { k.style.transition = ''; }); }, end + 50);
         glide(top);
