@@ -696,10 +696,9 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2
                         cells.append(stream(xa, f"Same broadcast on {x}" + (", or a live-TV app" if xl else "")))
                         break
     # ---- foot: start time + signal meter
-    # While the game is on, the chips speak in the present: a red "Live now" chip shows and the pre-game
-    # "Needs a fresh check" chip steps aside (styles.css, from .is-live / .is-ended that app.js sets).
-    live_chip = ' <span class="chip on-now"><i aria-hidden="true"></i>Live now</span>' if (badge_html and not done and kickoff(g)) else ""
-    sig = f'<span class="wc-sig{" wide" if "chip" in badge_html else ""}">{badge_html}{live_chip}</span>' if badge_html else ""
+    # While the game is on, the pre-game "Needs a fresh check" chip steps aside (styles.css, from the
+    # .is-live / .is-ended classes app.js sets). The ON AIR light up top is the one live signal.
+    sig = f'<span class="wc-sig{" wide" if "chip" in badge_html else ""}">{badge_html}</span>' if badge_html else ""
     if done: foot = f'<span class="wc-foot">{sig}</span>' if sig else ""
     else:
         if k:
