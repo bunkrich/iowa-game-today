@@ -22,3 +22,31 @@
   for = "/og.png"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Long cache for the files the pages ask for by version. styles.css and app.js are always requested as
+# ?v=<hash of their contents> (build.py, CSS_V), so a change gets a new address and is fetched fresh.
+# The fonts have no version in their address: if a font file ever changes, give it a new file name.
+[[headers]]
+  for = "/styles.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/app.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/anton.woff"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/inter-tight.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/jetbrains-mono.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -86,7 +86,7 @@
    "kind": "news"
   },
   "fox11_fb_wis": {
-   "label": "FOX 11: Badgers at Iowa set for 11 a.m. on FOX (Oct 19)",
+   "label": "FOX 11: Badgers at Iowa set for 11 AM on FOX (Oct 19)",
    "url": "https://fox11online.com/sports/college/wisconsin-badgers-iowa-hawkeyes-big-ten-football-game-october-31-2026-kickoff-time-tv-listing-schedule-fox-college-football-big-noon-kickoff",
    "kind": "broadcaster",
    "owns": [
@@ -367,7 +367,7 @@
     "sources": [
      "wsyx_fb_osu"
     ],
-    "note": "Listed as 3:30 p.m. by a Columbus station, read as Eastern time (2:30 PM Iowa)."
+    "note": "Listed as 3:30 PM by a Columbus station, read as Eastern time (2:30 PM Iowa)."
    },
    "outlet": {
     "value": "CBS",
@@ -910,7 +910,8 @@
      "foxsports_mbb",
      "fantasydata_mbb"
     ],
-    "checked": "2026-11-27"
+    "checked": "2026-12-09",
+    "note": "FOX Sports' own Iowa schedule shows 7:00 PM ET (6 PM Iowa) for this game (rechecked Dec 9; on Dec 7 its time column still showed a placeholder)."
    },
    "outlet": {
     "value": "FS1",
@@ -919,8 +920,8 @@
      "iowa_mbb_tv_release",
      "foxsports_mbb"
     ],
-    "checked": "2026-12-07",
-    "note": "FOX Sports' own Iowa schedule lists this game on FS1 (rechecked Dec 7; its time column shows a placeholder, so the start time still comes from Iowa's release)."
+    "checked": "2026-12-09",
+    "note": "FOX Sports' own Iowa schedule lists this game on FS1 (rechecked Dec 9)."
    }
   },
   {
@@ -992,7 +993,7 @@
      "iowa_mbb_tv_release",
      "fantasydata_mbb"
     ],
-    "note": "Iowa's release says 6 p.m. without a time zone; FantasyData shows 7 PM (ET). They agree, but neither is the broadcaster.",
+    "note": "Iowa's release says 6 PM without a time zone; FantasyData shows 7 PM (ET). They agree, but neither is the broadcaster.",
     "checked": "2026-11-27"
    },
    "outlet": {
