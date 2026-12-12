@@ -208,6 +208,14 @@ a.wc-hit:focus-visible::after{outline:2px solid var(--gold);outline-offset:-2px;
 .is-live .wc-ch{animation:air 3.2s ease-in-out infinite}
 .is-live .wc-k[data-label]:not(.warn){color:var(--gold)}
 .is-live .live-note{display:block}
+/* every chip and strip speaks for right now: pre-game warnings step aside once the game is on or over */
+.chip.on-now{display:none;color:var(--air);background:rgba(255,85,68,.1);border:1px solid rgba(255,85,68,.45)}
+.chip.on-now i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--air);margin-right:6px;vertical-align:1px;animation:tally 1.6s ease-out infinite}
+.is-live .chip.on-now{display:inline-block}
+.is-live .wcard .chip.stale,.is-ended .wcard .chip.stale{display:none}
+.stale-live{display:none}
+.is-live .stale-live{display:block}
+.is-live .stale-pre,.is-ended .stale-pre{display:none}
 
 /* Flip card: app.js adds .flip-on. Tap = 3D flip to every way to watch; a mouse tilts it with a soft gold shine;
    a slow gold light circles the edge. Without JS the back stays hidden and the card is a plain link.
@@ -655,7 +663,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (prefers-reduced-motion:reduce){
   .wflip,.wflip *,.wflip *::before{animation:none!important;transition:none!important}
   .wflip-tilt{transform:none!important}
-  .blink,.tally,.state .dot,.is-live .wcard,.is-live .wc-ch{animation:none!important}
+  .blink,.tally,.state .dot,.is-live .wcard,.is-live .wc-ch,.chip.on-now i{animation:none!important}
   .reveal{opacity:1;transform:none;transition:none}
   .js .scroll-cue,.js .scroll-cue svg,.js body.home .updated,.slog[open] .sl-body{animation:none!important}
   .js body.home .brand,nav.sports a,.hrow,.sl-chev{transition:none!important;transform:none!important}
