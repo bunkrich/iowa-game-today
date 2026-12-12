@@ -603,7 +603,7 @@ def card_date(g, long=False, done=False):
     return dw(d, "status", eve=bool(k and k.hour >= 17), long=long)
 
 TIME_LABEL = {"fb": "Kickoff", "mbb": "Tip-off", "wbb": "Tip-off", "wr": "Starts"}
-BEFORE = {"fb": "kickoff", "mbb": "tip-off", "wbb": "tip-off"}
+BEFORE = {"fb": "kickoff", "mbb": "tip-off", "wbb": "tip-off", "wr": "the first match"}
 
 def first_app(part):
     """The network's own app for a TV channel (e.g. FS1 -> Fox One), only while freshly checked."""
@@ -696,7 +696,10 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2
                         cells.append(stream(xa, f"Same broadcast on {x}" + (", or a live-TV app" if xl else "")))
                         break
     # ---- foot: start time + signal meter
-    sig = f'<span class="wc-sig{" wide" if "chip" in badge_html else ""}">{badge_html}</span>' if badge_html else ""
+    # While the game is on, the chips speak in the present: a red "Live now" chip shows and the pre-game
+    # "Needs a fresh check" chip steps aside (styles.css, from .is-live / .is-ended that app.js sets).
+    live_chip = ' <span class="chip on-now"><i aria-hidden="true"></i>Live now</span>' if (badge_html and not done and kickoff(g)) else ""
+    sig = f'<span class="wc-sig{" wide" if "chip" in badge_html else ""}">{badge_html}{live_chip}</span>' if badge_html else ""
     if done: foot = f'<span class="wc-foot">{sig}</span>' if sig else ""
     else:
         if k:
@@ -716,9 +719,14 @@ def watch_card(g, open_tvs=False, href=None, done=False, badge_html="", htag="h2
             strips.append(f'This moved from {e(o["changed_from"])}{" on " + on.strftime("%b %-d") if on else ""}.'
                           + (f' {e(why[:1].upper() + why[1:])}.' if why else ""))
         if o.get("_stale"):
-            chk = d_(o.get("checked"))
-            strips.append((f'Our last good check was {chk.strftime("%b %-d")}.' if chk else "We haven&#39;t checked this one yet.")
-                          + f' Give your app a quick look before {BEFORE.get(g["sport"], "it starts")}.')
+            # Every line speaks for the moment it's read: a pre-game version, and a live version that app.js
+            # swaps in once the start time passes (styles.css shows one; without JS the pre-game one shows).
+            chk = d_(o.get("checked")); main = main_outlet(outlet(g)) or "the listed channel"
+            last = f'Our last good check was {chk.strftime("%b %-d")}.' if chk else "We haven&#39;t checked this one yet."
+            strips.append(("stale-pre", last + f' Give your app a quick look before {BEFORE.get(g["sport"], "it starts")}.'))
+            strips.append(("stale-live", f'Live now on {e(main)}. '
+                           + (f'Our last check was {chk.strftime("%b %-d")}, so if it isn&#39;t there, check {e(main)}&#39;s own listings.'
+                              if chk else f'We haven&#39;t checked this one, so if it isn&#39;t there, check {e(main)}&#39;s own listings.')))
     if strip: strips.append(strip)
     strips_html = "".join(f'<span class="wc-strip {x[0]}">{x[1]}</span>' if isinstance(x, tuple) else f'<span class="wc-strip">{x}</span>' for x in strips)
     # ---- head (outside the link): sport + tag, countdown slot, matchup, date line
