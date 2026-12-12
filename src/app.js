@@ -93,7 +93,8 @@
       },
       cap: function (r) { return r === 0 ? 'Today' : r === 1 ? 'Tomorrow' : r === -1 ? 'Yesterday' : null; },
       lower: function (r) { return r === 0 ? 'today' : r === 1 ? 'tomorrow' : r === -1 ? 'yesterday' : null; },
-      note: function (r) { return r === 0 ? 'Today’s game' : r === -1 ? 'Yesterday’s game' : null; }
+      note: function (r) { return r === 0 ? 'Today’s game' : r === -1 ? 'Yesterday’s game' : null; },
+      notes: function (r) { return r === 0 ? 'Today’s games' : r === -1 ? 'Yesterday’s games' : null; }
     };
     document.querySelectorAll('[data-dw]').forEach(function (el) {
       var key = el.getAttribute('data-dw'), f = forms[el.getAttribute('data-dw-form')] || forms.label;
@@ -208,6 +209,7 @@
   // It comes from the scheduled start and a typical game length. There is no live feed.
   function look(box, s) {
     box.classList.toggle('is-live', s === 'live');
+    box.classList.toggle('is-ended', s === 'ended');   // the pre-game "fresh check" chip and strip step aside
     var label = box.querySelector('[data-label]'), tl = box.querySelector('[data-time-label]');
     if (label && !label.hasAttribute('data-orig')) label.setAttribute('data-orig', label.textContent);
     if (tl && !tl.hasAttribute('data-orig')) tl.setAttribute('data-orig', tl.textContent);
@@ -225,8 +227,9 @@
     all.forEach(function (c) { var h = c.querySelector('.hc-match'); if (h && h.tagName === 'H1') swapTag(h, 'h2'); });
     swapTag(vh, 'h1');
   }
-  // Which home card to show: a game on now, else the next one that hasn't ended,
-  // else the last card (the next game). The card's countdown slot is filled by countTick().
+  // Which home card to show: a game on now, else the next one that hasn't ended, else the last card.
+  // The build bakes a card for each game left today, each game on the next game day and the one after,
+  // so a page built yesterday still moves from game to game. The countdown slot is filled by countTick().
   function heroTick(now) {
     var cards = [].slice.call(document.querySelectorAll('[data-hc]'));
     if (!cards.length) return;
@@ -239,11 +242,16 @@
     });
     var pick = info.filter(function (x) { return x.s === 'live'; })[0] ||
                info.filter(function (x) { return x.s === 'later'; })[0] || info[info.length - 1];
-    var anyEnded = info.some(function (x) { return x.s === 'ended'; });
+    // "Today's game is over. Score coming soon." once every game the note speaks for (data-of-note) has
+    // ended and a later game holds the card.
     var note = document.querySelector('[data-ended-note]');
-    if (note) note.hidden = !(anyEnded && pick.s !== 'live' && info.indexOf(pick) === info.length - 1 && cards.length > 1);
+    var of = info.filter(function (x) { return x.el.hasAttribute('data-of-note'); });
+    if (note) note.hidden = !(of.length && pick.s !== 'live' && of.indexOf(pick) < 0 &&
+                              of.every(function (x) { return x.s === 'ended'; }));
+    // A result card (today's game has a score) holds the screen until the next game's day: leave it be.
+    var held = !!document.querySelector('.hc.final:not([hidden])');
     info.forEach(function (x) {
-      if (cards.length > 1) x.el.hidden = x !== pick;
+      if (cards.length > 1 && !held) x.el.hidden = x !== pick;
       look(x.el, x.s);
     });
     oneH1();

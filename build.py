@@ -845,6 +845,14 @@ def hero_card(g, root, first=False, hidden=False, done=False, strip="", attrs=""
             f' data-game-day="{g.get("date") or ""}" data-checked-day="{cd.isoformat() if cd else ""}"{at_attr(g, "data-checked-at")}{" data-stale" if o.get("_stale") else ""}'
             f'{attrs}{" hidden" if hidden else ""}>{card}</article>')
 
+def ended_note(d, n):
+    """Home: 'Today's game is over. Score coming soon.' app.js shows it once every card marked data-of-note
+    (that day's games) has ended and a later game holds the screen."""
+    if n > 1:
+        return (f'<p class="lead-note" data-ended-note hidden>{dw(d, "notes", f"The {plain_date(d)} games")} are over. '
+                f'Scores coming soon.</p>')
+    return f'<p class="lead-note" data-ended-note hidden>{dw(d, "note", f"The {plain_date(d)} game")} is over. Score coming soon.</p>'
+
 def home_row(g, root, left=None, day=True):
     """A row under the fold on home: time | sport and opponent | channel (score for a result)."""
     s = SPORTS[g["sport"]]; k = kickoff(g); o = g["outlet"]; os_ = st(o); d = game_date(g)
@@ -979,14 +987,20 @@ def build_home():
     left = [g for g in today if not is_final(g) and not g.get("event")] or [g for g in today if not is_final(g)]
     after = [g for g in upcoming if not on_day(g, TODAY)]
     nxt = after[0] if after else None
+    # The next game day's cards. A build can be a day old when that day arrives (the nightly starts late),
+    # so every game on it gets a card, plus the first game after it: app.js then moves from one to the
+    # next as each ends, the same as on a page built that morning.
+    nd = game_date(nxt) if nxt else None
+    nxt_day = ([nxt] + [g for g in after[1:] if nd and game_date(g) == nd and not g.get("event")]) if nxt else []
+    nxt_cards = nxt_day + [g for g in after if g not in nxt_day][:1]
     done_today = [g for g in today if is_final(g)]
     shown = None   # the game whose card the page opens on (app.js may move to another one)
     if left:
         # One card on screen. There is a card per game still to come today (app.js shows the one on now,
         # else the next up), plus the next game's card for after today's last one ends.
-        hero = "".join(hero_card(g, root, first=(i == 0), hidden=(i > 0)) for i, g in enumerate(left))
-        if nxt: hero += hero_card(nxt, root, hidden=True)
-        hero += (f'<p class="lead-note" data-ended-note hidden>{dw(TODAY, "note", f"The {plain_date(TODAY)} game")} is over. Score coming soon.</p>')
+        hero = "".join(hero_card(g, root, first=(i == 0), hidden=(i > 0), attrs=" data-of-note") for i, g in enumerate(left))
+        hero += "".join(hero_card(g, root, hidden=True) for g in nxt_cards)
+        hero += ended_note(TODAY, len(left))
         hint = "This week"; shown = left[0]
     elif done_today:
         # Today's last game has a score: the result card, with the next game in its strip. Once the next
@@ -994,11 +1008,13 @@ def build_home():
         fin = done_today[-1]
         hero = hero_card(fin, root, first=True, done=True, strip=next_up(nxt) if nxt else "",
                          attrs=f' data-final-before="{game_date(nxt).isoformat()}"' if nxt else "")
-        if nxt: hero += hero_card(nxt, root, hidden=True)
+        hero += "".join(hero_card(g, root, hidden=True) for g in nxt_cards)
         hint = "Up next"; shown = fin
     else:
-        # No game today: the next game's card with its countdown.
-        hero = hero_card(nxt, root, first=True) if nxt else '<h1 class="lead-big">No Iowa games on the schedule right now.</h1>'
+        # No game today: the next game's card with its countdown (and the cards that follow it, hidden).
+        hero = ("".join(hero_card(g, root, first=(i == 0), hidden=(i > 0), attrs=" data-of-note" if g in nxt_day else "")
+                        for i, g in enumerate(nxt_cards)) + (ended_note(nd, len(nxt_day)) if nd and len(nxt_cards) > 1 else "")
+                if nxt else '<h1 class="lead-big">No Iowa games on the schedule right now.</h1>')
         hint = "Coming up"; shown = nxt
     later = [g for g in after[1:] if (game_date(g) - TODAY).days <= 7] or after[1:5]
     if nxt and (left or done_today): later = [nxt] + later   # another card holds the screen, so the next game leads the rows
